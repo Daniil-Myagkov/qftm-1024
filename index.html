@@ -2022,7 +2022,7 @@ animation: fadeInUp 0.3s ease;
 (function() {
   const AUTHOR = 'Daniil Vasilievich Myagkov';
   const AUTHOR_RU = 'Мягков Даниил Васильевич';
-  const VERSION = '6.5';
+  const VERSION = '7.0';
   const RIGHTS_YEAR = '2026';
 
   // ===== Storage with migration from old fftm1024_* keys =====
@@ -4046,7 +4046,7 @@ langAutoDetected = true;
     'C=' + CONS_LETTERS.join(''),
     'N=' + NEURO_LETTERS.join(''),
     'facets=' + fullScales.map(function(s) { return s.id; }).join(','),
-    'Quadrotomy Factor Typology Model; Big Five only; requires original IPIP-NEO 120/300 first; no cognitive functions; no enneagram; no instincts; cat avatars with name stamp; compatibility UF-1..UF-5 with zone midpoints 15/40/60/85; Schulte max 12x12 with red fixation dot and reset; ColorMemory 3 speeds level*speed per click; ColorShape 8 colors unique options; 5 languages en/ru/es/fr/zh; mobile-android adapted'
+    'Quadrotomy Factor Typology Model; Big Five only; requires original IPIP-NEO 120/300 first; no cognitive functions; no enneagram; no instincts; cat avatars with name stamp; compatibility UF-1..UF-9 with UF-6 EDC life priorities, UF-7 attachment, UF-8 habits, UF-9 partner warmth; zone midpoints 15/40/60/85; Schulte max 12x12 with red fixation dot and reset; ColorMemory 3 speeds level*speed per click; ColorShape 8 colors unique options; 5 languages en/ru/es/fr/zh; mobile-android adapted'
   ].join('|');
   currentFingerprint = cyrb53Hex(CANONICAL);
 
@@ -7462,7 +7462,13 @@ var TPL={
 r1:{en:'Which of these is more important to you RIGHT NOW?',ru:'Что из этого для тебя важнее ПРЯМО СЕЙЧАС?',es:'¿Cuál de estos es más importante para ti AHORA?',fr:'Lequel est le plus important pour vous MAINTENANT ?',zh:'此刻哪个对你更重要？'},
 r2:{en:'Imagine your next year: which one will you put more energy into?',ru:'Представь свой следующий год: во что ты вложишь больше сил?',es:'Imagina tu próximo año: ¿en cuál pondrás más energía?',fr:'Imaginez votre prochaine année : auquel consacrerez-vous le plus d’énergie ?',zh:'想象你的下一年：你会把更多精力投入哪个？'}};
 var TK={ui:{
-btn:{en:'🧭 EDC',ru:'🧭 EDC',es:'🧭 EDC',fr:'🧭 EDC',zh:'🧭 EDC'},
+btn:{
+en:'🧭 EDC — Life Priorities Test',
+ru:'🧭 EDC — Тест жизненных приоритетов',
+es:'🧭 EDC — Test de prioridades vitales',
+fr:'🧭 EDC — Test des priorités de vie',
+zh:'🧭 EDC — 人生优先级测试'
+},
 title:{en:'EDC-3 · Where your life energy goes (11 domains)',ru:'EDC-3 · Куда течёт твоя жизненная энергия (11 доменов)',es:'EDC-3 · A dónde va tu energía vital (11 dominios)',fr:'EDC-3 · Où va votre énergie vitale (11 domaines)',zh:'EDC-3 · 生命能量流向（11 领域）'},
 sub:{en:'110 forced choices · 11 domains · 6 zones with cyan supercore · position-flexible · honest UF-6',ru:'110 принудительных выбора · 11 доменов · 6 зон с циан-суперъядром · позиционная гибкость · честный UF-6',es:'110 elecciones forzadas · 11 dominios · 6 zonas con superncleo cian · flexible por posición · UF-6 honesto',fr:'110 choix forcés · 11 domaines · 6 zones avec super-noyau cyan · flexible par position · UF-6 honnête',zh:'110 项强制选择 · 11 领域 · 含青色超核心 6 区 · 位置灵活 · 诚实 UF-6'},
 dynWarn:{en:'⚠️ Your priorities change with age and circumstances. This test captures your energy AS OF TODAY. It is not a life sentence — retake it whenever you feel you have changed.',ru:'⚠️ Ваши приоритеты меняются с возрастом и обстоятельствами. Этот тест фиксирует вашу энергию НА СЕГОДНЯ. Это не приговор на всю жизнь — проходите его заново, когда почувствуете, что изменились.',es:'⚠️ Tus prioridades cambian con la edad y las circunstancias. Este test captura tu energía A DÍA DE HOY. No es una sentencia — repítelo cuando sientas que has cambiado.',fr:'⚠️ Vos priorités changent avec l’âge et les circonstances. Ce test capture votre énergie À CE JOUR. Ce n’est pas une sentence — repassez-le quand vous sentez avoir changé.',zh:'⚠️ 你的优先级会随年龄和境遇改变。此测试捕捉的是你今天的能量。这不是判决——当你觉得自己变了就重测。'},
@@ -8143,5 +8149,741 @@ var sel=document.getElementById('languageSelect');
 if(sel)sel.addEventListener('change',function(){label();if(ov.classList.contains('open'))renderModal();});
 })();
 </script>
+  <!-- QFTM 7.0 EXTENSION START -->
+<script>
+/*
+QFTM-1024 v7.0 EXTENSION
+UF-7 ATT: Attachment / Привязанность
+UF-8 HAB: Household habits / Бытовые привычки
+UF-9 LOP: Love Orientation toward Partner / Тепло к партнёру
+
+Removable block:
+Delete everything between QFTM 7.0 EXTENSION START and END to rollback.
+
+© 2026 Daniil Vasilievich Myagkov.
+Experimental heuristic modules, not clinical tools.
+*/
+(function(){
+'use strict';
+
+const ENABLE_QFTM7 = true;
+if (!ENABLE_QFTM7) return;
+
+const Q7_VERSION = '7.0';
+const PREFIX = 'qftm1024_';
+
+function LSg(k){try{return localStorage.getItem(PREFIX+k);}catch(e){return null;}}
+function LSs(k,v){try{localStorage.setItem(PREFIX+k,v);}catch(e){}}
+function LSd(k){try{localStorage.removeItem(PREFIX+k);}catch(e){}}
+function Jget(k,def){try{const v=LSg(k);return v?JSON.parse(v):def;}catch(e){return def;}}
+function Jset(k,v){LSs(k,JSON.stringify(v));}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function c100(x){return clamp(x,0,100);}
+function validCode(s){return /^[IDAE][SMHN][TLCF][WPUJ]-[BRZV]$/.test(String(s||'').toUpperCase().trim());}
+function lang(){const l=LSg('lang')||document.documentElement.lang||'en';return ['en','ru','es','fr','zh'].indexOf(l)>=0?l:'en';}
+function pick(o){return o[lang()]||o.en;}
+function color(s){
+if(s>100)return '#ff4ddc';
+if(s<0)return '#7a0000';
+if(s>=93)return '#ff00c8';
+if(s>=84)return '#a855f7';
+if(s>=74)return '#4d7cff';
+if(s>=64)return '#22d3ee';
+if(s>=52)return '#3ddc84';
+if(s>=40)return '#ffd93d';
+if(s>=25)return '#ff9f43';
+return '#ff5c5c';
+}
+function verdictIndex(x){
+if(x>100)return 8;
+if(x<0)return 9;
+if(x>=93)return 7;
+if(x>=84)return 6;
+if(x>=74)return 5;
+if(x>=64)return 4;
+if(x>=52)return 3;
+if(x>=40)return 2;
+if(x>=25)return 1;
+return 0;
+}
+const VERDICT={
+ru:['Столкновение стихий','Зона трения','Хрупкое равновесие','Тёплая норма','Чистая гармония','Глубокий резонанс','Редкое совпадение','Абсолютный резонанс','Выше шкалы','Ниже шкалы'],
+en:['Elemental Clash','Friction Zone','Fragile Equilibrium','Warm Norm','Clean Harmony','Deep Resonance','Rare Alignment','Absolute Resonance','Above scale','Below scale'],
+es:['Choque de elementos','Zona de fricción','Equilibrio frágil','Norma cálida','Armonía limpia','Resonancia profunda','Alineación rara','Resonancia absoluta','Sobre escala','Bajo escala'],
+fr:['Choc élémentaire','Zone de friction','Équilibre fragile','Norme chaleureuse','Harmonie pure','Résonance profonde','Alignement rare','Résonance absolue','Hors échelle','Sous échelle'],
+zh:['元素冲突','摩擦区','脆弱平衡','温暖常态','纯净和谐','深度共鸣','罕见契合','绝对共鸣','超标','负值']
+};
+function verdict(x){return (VERDICT[lang()]||VERDICT.en)[verdictIndex(x)];}
+
+const TXT={
+title:{
+ru:'🧪 QFTM 7.0 · Расширенная совместимость',
+en:'🧪 QFTM 7.0 · Extended compatibility',
+es:'🧪 QFTM 7.0 · Compatibilidad extendida',
+fr:'🧪 QFTM 7.0 · Compatibilité étendue',
+zh:'🧪 QFTM 7.0 · 扩展兼容性'
+},
+note:{
+ru:'Экспериментальный слой поверх UF-1…UF-6. Можно отключить каждый модуль отдельно. Не клинический вердикт и не повод начинать или заканчивать отношения.',
+en:'Experimental layer above UF-1…UF-6. Each module can be disabled separately. Not a clinical verdict and not a reason to start or end a relationship.',
+es:'Capa experimental sobre UF-1…UF-6. Cada módulo puede desactivarse por separado. No es un veredicto clínico.',
+fr:'Couche expérimentale au-dessus de UF-1…UF-6. Chaque module peut être désactivé séparément. Pas un verdict clinique.',
+zh:'UF-1…UF-6 之上的实验层。每个模块可单独关闭。不是临床结论。'
+},
+attBtn:{ru:'🔗 ATT — Привязанность',en:'🔗 ATT — Attachment',es:'🔗 ATT — Apego',fr:'🔗 ATT — Attachement',zh:'🔗 ATT — 依恋'},
+habBtn:{ru:'🏠 UF-8 — Быт',en:'🏠 UF-8 — Habits',es:'🏠 UF-8 — Hábitos',fr:'🏠 UF-8 — Habitudes',zh:'🏠 UF-8 — 生活习惯'},
+lopBtn:{ru:'💘 LOP — Тепло партнёру',en:'💘 LOP — Partner warmth',es:'💘 LOP — Calidez a la pareja',fr:'💘 LOP — Chaleur au partenaire',zh:'💘 LOP — 伴侣温暖'},
+calc:{ru:'🔍 Рассчитать',en:'🔍 Calculate',es:'🔍 Calcular',fr:'🔍 Calculer',zh:'🔍 计算'},
+reset:{ru:'🗑 Сбросить',en:'🗑 Reset',es:'🗑 Reiniciar',fr:'🗑 Réinitialiser',zh:'🗑 重置'},
+close:{ru:'Закрыть',en:'Close',es:'Cerrar',fr:'Fermer',zh:'关闭'},
+saved:{ru:'Сохранено локально на этом устройстве.',en:'Saved locally on this device.',es:'Guardado localmente en este dispositivo.',fr:'Enregistré localement sur cet appareil.',zh:'已保存在本设备本地。'},
+incomplete:{ru:'Отвечены не все пункты. Первый пустой:',en:'Not all items answered. First empty:',es:'Faltan respuestas. Primera vacía:',fr:'Tous les items ne sont pas répondus. Premier vide :',zh:'尚有未答题目。第一个空项：'},
+needBase:{ru:'Сначала рассчитай совместимость кнопкой выше.',en:'Calculate compatibility first using the button above.',es:'Primero calcula la compatibilidad arriba.',fr:'Calcule d’abord la compatibilité ci-dessus.',zh:'请先点击上方按钮计算兼容性。'},
+base:{ru:'Базовый QCI',en:'Base QCI',es:'QCI base',fr:'QCI de base',zh:'基础 QCI'},
+final:{ru:'Итог QFTM 7.0',en:'QFTM 7.0 final',es:'Resultado QFTM 7.0',fr:'Résultat QFTM 7.0',zh:'QFTM 7.0 结果'},
+warningNow:{
+ru:'⚠️ Отвечай про то, что ты реально делал(а) последние 2–3 месяца, а не про идеальный образ себя. Если не помнишь конкретного случая — ставь середину.',
+en:'⚠️ Answer about what you actually did in the last 2–3 months, not your ideal self. If you cannot recall a concrete case, choose the middle.',
+es:'⚠️ Responde sobre lo que hiciste realmente en los últimos 2–3 meses, no sobre tu yo ideal.',
+fr:'⚠️ Répondez selon ce que vous avez réellement fait ces 2–3 derniers mois, pas selon votre moi idéal.',
+zh:'⚠️ 请按过去 2–3 个月真实发生的行为作答，而不是理想中的自己。'
+},
+habWarn:{
+ru:'⚠️ Отмечай то, что есть сейчас. «Я брошу курить» — это не «не курю». Низкий UF-8 — список задач, а не приговор.',
+en:'⚠️ Mark what is true now. “I will quit smoking” is not “non-smoker”. Low UF-8 is a task list, not a sentence.',
+es:'⚠️ Marca lo que existe ahora. “Dejaré de fumar” no es “no fumo”.',
+fr:'⚠️ Indiquez ce qui est vrai maintenant. « Je vais arrêter de fumer » n’est pas « non-fumeur ».',
+zh:'⚠️ 标记当前真实情况。“我会戒烟”不等于“不吸烟”。'
+},
+attTitle:{ru:'🔗 UF-7 · ATT-24: привязанность',en:'🔗 UF-7 · ATT-24: attachment',es:'🔗 UF-7 · ATT-24: apego',fr:'🔗 UF-7 · ATT-24 : attachement',zh:'🔗 UF-7 · ATT-24：依恋'},
+lopTitle:{ru:'💘 UF-9 · LOP-50: тепло к партнёру vs миру',en:'💘 UF-9 · LOP-50: partner warmth vs world',es:'💘 UF-9 · LOP-50: calidez a pareja vs mundo',fr:'💘 UF-9 · LOP-50 : chaleur partenaire vs monde',zh:'💘 UF-9 · LOP-50：伴侣温暖 vs 外界'},
+habTitle:{ru:'🏠 UF-8 · Бытовая совместимость',en:'🏠 UF-8 · Household compatibility',es:'🏠 UF-8 · Compatibilidad doméstica',fr:'🏠 UF-8 · Compatibilité domestique',zh:'🏠 UF-8 · 生活兼容性'},
+anx:{ru:'Тревожность отвержения',en:'Rejection anxiety',es:'Ansiedad de rechazo',fr:'Anxiété de rejet',zh:'被拒绝焦虑'},
+avo:{ru:'Избегание близости',en:'Avoidance of closeness',es:'Evitación de cercanía',fr:'Évitement de proximité',zh:'回避亲密'},
+secure:{
+ru:'Надёжная / устойчивая',
+en:'Secure / stable',
+es:'Segura / estable',
+fr:'Sécure / stable',
+zh:'安全稳定型'
+},
+preoccupied:{
+ru:'Тревожно-ищущая близости',
+en:'Anxious / closeness-seeking',
+es:'Ansiosa / busca cercanía',
+fr:'Anxieuse / recherche de proximité',
+zh:'焦虑求近型'
+},
+dismissing:{
+ru:'Избегающе-дистанцирующаяся',
+en:'Avoidant / distancing',
+es:'Evitativa / distante',
+fr:'Évitante / distante',
+zh:'回避疏离型'
+},
+fearful:{
+ru:'Тревожно-избегающая',
+en:'Anxious-avoidant',
+es:'Ansioso-evitativa',
+fr:'Anxieuse-évitante',
+zh:'焦虑回避型'
+},
+trap:{
+ru:'Обнаружен тревожно-избегающий цикл: один ищет контакта, другой отдаляется. Это не приговор, а паттерн, который можно обсуждать и менять.',
+en:'An anxious-avoidant cycle was detected: one seeks contact, the other withdraws. This is not a verdict, but a pattern that can be discussed and changed.',
+es:'Se detectó un ciclo ansioso-evitativo: uno busca contacto y el otro se distancia. No es una sentencia, sino un patrón que puede hablarse y cambiarse.',
+fr:'Un cycle anxieux-évitant a été détecté : l’un cherche le contact, l’autre se retire. Ce n’est pas un verdict, mais un schéma qui peut se discuter et changer.',
+zh:'检测到焦虑—回避循环：一方寻求接触，另一方退缩。这不是判决，而是可以沟通并改变的模式。'
+},
+w:{ru:'Тепло к партнёру W',en:'Partner warmth W',es:'Calidez a pareja W',fr:'Chaleur partenaire W',zh:'伴侣温暖 W'},
+o:{ru:'Тепло к другим O',en:'Warmth to others O',es:'Calidez a otros O',fr:'Chaleur aux autres O',zh:'对外界温暖 O'},
+h:{ru:'Приоритет партнёра H',en:'Partner priority H',es:'Prioridad pareja H',fr:'Priorité partenaire H',zh:'伴侣优先 H'},
+laser:{ru:'🔦 Лазер',en:'🔦 Laser',es:'🔦 Láser',fr:'🔦 Laser',zh:'🔦 激光'},
+sun:{ru:'🌞 Солнце',en:'🌞 Sun',es:'🌞 Sol',fr:'🌞 Soleil',zh:'🌞 太阳'},
+showcase:{ru:'🎭 Витрина: добр ко всем, дома холоден',en:'🎭 Showcase: kind to everyone, cold at home',es:'🎭 Vitrina: amable fuera, frío en casa',fr:'🎭 Vitrine : gentil dehors, froid à la maison',zh:'🎭 橱窗型：对外好，在家冷'},
+cold:{ru:'❄️ Рассеянный холод',en:'❄️ Diffuse cold',es:'❄️ Frío difuso',fr:'❄️ Froid diffus',zh:'❄️ 弥散寒冷'},
+valueClash:{ru:'Ценностный конфликт',en:'Value clash',es:'Choque de valores',fr:'Conflit de valeurs',zh:'价值冲突'},
+habit:{ru:'Привычка',en:'Habit',es:'Hábito',fr:'Habitude',zh:'习惯'},
+contrib:{ru:'Вклад',en:'Contribution',es:'Aporte',fr:'Contribution',zh:'贡献'},
+typeS:{ru:'симметричная',en:'symmetric',es:'simétrica',fr:'symétrique',zh:'对称'},
+typeD:{ru:'мешает партнёру',en:'disturbs partner',es:'molesta a pareja',fr:'gêne le partenaire',zh:'影响伴侣'}
+};
+
+const LIKERT={
+ru:['Совершенно нет','Скорее нет','Нейтрально','Скорее да','Совершенно да'],
+en:['Strongly no','Rather no','Neutral','Rather yes','Strongly yes'],
+es:['No fuerte','Más bien no','Neutral','Más bien sí','Sí fuerte'],
+fr:['Non fort','Plutôt non','Neutre','Plutôt oui','Oui fort'],
+zh:['强烈否','较否','中立','较是','强烈是']
+};
+
+const ATT_ITEMS=[
+{a:'anx',r:false,t:{ru:'Когда партнёр долго не отвечает, я начинаю думать, что между нами что-то не так.',en:'When my partner takes long to reply, I start thinking something is wrong between us.',es:'Si mi pareja tarda en responder, pienso que algo va mal entre nosotros.',fr:'Quand mon partenaire tarde à répondre, je pense que quelque chose va mal entre nous.',zh:'伴侣很久不回复时，我会觉得我们之间出了问题。'}},
+{a:'anx',r:true,t:{ru:'Я спокойно переношу, когда партнёр хочет побыть один.',en:'I stay calm when my partner wants time alone.',es:'Me mantengo tranquilo/a si mi pareja quiere estar sola.',fr:'Je reste calme quand mon partenaire veut être seul.',zh:'伴侣想独处时，我能保持平静。'}},
+{a:'anx',r:false,t:{ru:'Мне нужны регулярные подтверждения, что меня любят.',en:'I need regular reassurance that I am loved.',es:'Necesito confirmaciones frecuentes de que me quieren.',fr:'J’ai besoin d’être rassuré régulièrement sur le fait d’être aimé.',zh:'我需要经常确认自己被爱。'}},
+{a:'anx',r:true,t:{ru:'Я не проверяю, кто пишет или лайкает партнёра.',en:'I do not check who writes to or likes my partner.',es:'No reviso quién escribe o da like a mi pareja.',fr:'Je ne vérifie pas qui écrit ou aime mon partenaire.',zh:'我不会检查谁给伴侣发消息或点赞。'}},
+{a:'anx',r:false,t:{ru:'После ссоры я не могу успокоиться, пока мы не помиримся.',en:'After a fight I cannot calm down until we make peace.',es:'Tras una pelea no puedo calmarme hasta reconciliarnos.',fr:'Après une dispute, je ne peux pas me calmer avant la réconciliation.',zh:'吵架后，不和好我就无法平静。'}},
+{a:'anx',r:true,t:{ru:'Я могу заснуть, даже если между нами осталось напряжение.',en:'I can fall asleep even if tension remains between us.',es:'Puedo dormirme aunque quede tensión entre nosotros.',fr:'Je peux m’endormir même s’il reste une tension entre nous.',zh:'即使我们之间仍有紧张，我也能睡着。'}},
+{a:'anx',r:false,t:{ru:'Если партнёр стал холоднее, я сразу ищу причину в себе.',en:'If my partner becomes colder, I immediately look for the cause in myself.',es:'Si mi pareja se vuelve más fría, busco la causa en mí.',fr:'Si mon partenaire devient plus froid, j’en cherche aussitôt la cause en moi.',zh:'如果伴侣变冷淡，我会立刻从自己身上找原因。'}},
+{a:'anx',r:true,t:{ru:'Пауза в общении не кажется мне признаком нелюбви.',en:'A pause in communication does not feel like proof of not being loved.',es:'Una pausa en la comunicación no me parece prueba de desamor.',fr:'Une pause dans la communication ne me semble pas une preuve de désamour.',zh:'沟通暂停并不让我觉得是不被爱的证据。'}},
+{a:'anx',r:false,t:{ru:'Я могу перечитывать переписку, чтобы понять, не отдалился ли партнёр.',en:'I may reread messages to understand whether my partner has pulled away.',es:'Puedo releer mensajes para saber si mi pareja se ha distanciado.',fr:'Je peux relire les messages pour voir si mon partenaire s’éloigne.',zh:'我可能反复看聊天记录，判断伴侣是否疏远。'}},
+{a:'anx',r:true,t:{ru:'Я способен(на) выдержать дистанцию без паники и давления.',en:'I can tolerate distance without panic or pressure.',es:'Puedo tolerar distancia sin pánico ni presión.',fr:'Je peux tolérer la distance sans panique ni pression.',zh:'我能承受距离感，而不恐慌或施压。'}},
+{a:'anx',r:false,t:{ru:'Мне хочется писать снова, если партнёр не ответил на важное сообщение.',en:'I want to write again if my partner has not answered an important message.',es:'Quiero escribir otra vez si mi pareja no respondió a algo importante.',fr:'J’ai envie de réécrire si mon partenaire n’a pas répondu à un message important.',zh:'重要消息没被回复时，我想继续发。'}},
+{a:'anx',r:true,t:{ru:'Я не воспринимаю занятость партнёра как отвержение.',en:'I do not interpret my partner being busy as rejection.',es:'No interpreto que mi pareja esté ocupada como rechazo.',fr:'Je n’interprète pas le fait que mon partenaire soit occupé comme un rejet.',zh:'我不会把伴侣忙碌理解为拒绝。'}},
+
+{a:'avo',r:false,t:{ru:'Мне трудно говорить партнёру о своих слабостях.',en:'It is hard for me to tell my partner about my weaknesses.',es:'Me cuesta hablar a mi pareja de mis debilidades.',fr:'Il m’est difficile de parler de mes faiblesses à mon partenaire.',zh:'我很难向伴侣谈自己的弱点。'}},
+{a:'avo',r:true,t:{ru:'Мне комфортно просить поддержки, когда мне плохо.',en:'I feel comfortable asking for support when I feel bad.',es:'Me siento cómodo/a pidiendo apoyo cuando estoy mal.',fr:'Je suis à l’aise pour demander du soutien quand ça va mal.',zh:'我难受时，能自在地请求支持。'}},
+{a:'avo',r:false,t:{ru:'Когда становится слишком близко, мне хочется отдалиться.',en:'When things get too close, I want to pull away.',es:'Cuando hay demasiada cercanía, quiero distanciarme.',fr:'Quand cela devient trop proche, je veux m’éloigner.',zh:'关系太亲近时，我想退开。'}},
+{a:'avo',r:true,t:{ru:'Я делюсь переживаниями до того, как долго решаю, стоит ли.',en:'I share feelings before overthinking whether I should.',es:'Comparto lo que siento antes de pensar demasiado si debo hacerlo.',fr:'Je partage mes émotions avant de trop réfléchir si je dois le faire.',zh:'我会先分享感受，而不是过度纠结该不该说。'}},
+{a:'avo',r:false,t:{ru:'Я предпочитаю справляться сам, а не идти к партнёру.',en:'I prefer coping alone rather than going to my partner.',es:'Prefiero arreglármelas solo/a antes que acudir a mi pareja.',fr:'Je préfère gérer seul plutôt que d’aller vers mon partenaire.',zh:'我更愿自己处理，而不是找伴侣。'}},
+{a:'avo',r:true,t:{ru:'Физическая нежность без цели мне естественна.',en:'Non-goal physical tenderness feels natural to me.',es:'La ternura física sin objetivo me resulta natural.',fr:'La tendresse physique sans but m’est naturelle.',zh:'无目的的身体亲昵对我来说很自然。'}},
+{a:'avo',r:false,t:{ru:'Разговоры о чувствах часто кажутся мне лишними.',en:'Talks about feelings often seem unnecessary to me.',es:'Las conversaciones sobre sentimientos suelen parecerme innecesarias.',fr:'Les discussions sur les sentiments me semblent souvent inutiles.',zh:'谈感受常让我觉得多余。'}},
+{a:'avo',r:true,t:{ru:'Я могу сказать партнёру, что мне страшно или больно.',en:'I can tell my partner that I am scared or hurt.',es:'Puedo decir a mi pareja que tengo miedo o dolor.',fr:'Je peux dire à mon partenaire que j’ai peur ou mal.',zh:'我能告诉伴侣我害怕或受伤。'}},
+{a:'avo',r:false,t:{ru:'После очень близкого вечера мне хочется закрыться.',en:'After a very close evening I want to shut down.',es:'Después de una velada muy íntima quiero cerrarme.',fr:'Après une soirée très proche, je veux me fermer.',zh:'非常亲密的一晚后，我想封闭自己。'}},
+{a:'avo',r:true,t:{ru:'Я允许 себе быть зависимым(ой) от партнёра в трудный момент.',en:'I allow myself to depend on my partner in a difficult moment.',es:'Me permito depender de mi pareja en un momento difícil.',fr:'Je m’autorise à dépendre de mon partenaire dans un moment difficile.',zh:'困难时，我允许自己依赖伴侣。'}},
+{a:'avo',r:false,t:{ru:'Если партнёр нуждается во мне сильнее обычного, я напрягаюсь.',en:'If my partner needs me more than usual, I tense up.',es:'Si mi pareja me necesita más de lo habitual, me tenso.',fr:'Si mon partenaire a plus besoin de moi que d’habitude, je me tends.',zh:'伴侣比平时更需要我时，我会紧张。'}},
+{a:'avo',r:true,t:{ru:'Я могу обсуждать наши проблемы без ухода в молчание.',en:'I can discuss our problems without withdrawing into silence.',es:'Puedo hablar de nuestros problemas sin retirarme al silencio.',fr:'Je peux parler de nos problèmes sans me retirer dans le silence.',zh:'我能讨论我们的问题，而不是沉默逃避。'}}
+];
+
+/* Исправление возможной опечатки в одном пункте */
+ATT_ITEMS[21].t.ru='Я позволяю себе быть зависимым(ой) от партнёра в трудный момент.';
+
+const LOP_H=[
+['Последний час перед сном, сил почти нет.','Лечь рядом с партнёром и поговорить.','Побыть одному и восстановиться.',false],
+['Свободная суббота одна на месяц.','Провести её вдвоём, как партнёр давно просил.','Потратить её на друзей, родных или своё дело.',false],
+['Партнёр рассказывает тяжёлый день, но звонит друг с реальной проблемой.','Дослушать партнёра, другу перезвонить позже.','Ответить другу: у него ЧП.',false],
+['Есть свободные деньги.','Купить то, что порадует партнёра.','Помочь родственнику или другу — там нужнее.',false],
+['Ты пришёл выжатым, партнёр хочет внимания.','Дать внимание сейчас.','Честно взять час на восстановление.',false],
+['На вечеринке тебе интересно, партнёру скучно.','Уйти с ним, когда он попросит.','Остаться ещё — ты редко так включаешься.',false],
+['Партнёр зовёт на ужин, друзья на важную встречу.','Всегда выбрать партнёра без обсуждения.','Взвесить, что важнее именно сейчас.',true],
+['Коллега расстроен, партнёр пишет ерунду.','Ответить партнёру первым.','Выслушать коллегу, партнёру позже.',false],
+['Карьерный рывок отнимет год доступности.','Отказаться ради партнёра.','Взять шанс и договориться с партнёром.',false],
+['Партнёр просит неудобную мелочь.','Сделать, потому что ему важно.','Отказать и потратить время на более полезное другим.',false],
+['Годовщина совпала с важным днём друга.','Годовщина, другу отказать без вариантов.','Обсудить и, возможно, перенести годовщину.',true],
+['Интересный проект на выходные, партнёр намекает на планы.','Отказаться от проекта.','Взять проект, а вдвоём — в другой день.',false],
+['Партнёр слегка заболел, родителям нужна помощь.','Остаться с партнёром.','Поехать к родителям — партнёр справится.',false],
+['Ты душа компании, партнёр хочет внимания.','Повернуться к партнёру.','Продолжать быть душой компании.',false],
+['Одна неделя отпуска.','Туда, куда хочет партнёр.','Туда, где друзья, родня или место силы.',false],
+['Партнёр не любит твоих друзей.','Сократить общение до минимума.','Сохранить друзей и обсудить его чувства.',true],
+['Партнёр прислал длинное сообщение о чувствах во время живого разговора.','Прочитать и ответить сразу.','Ответить позже, закончив разговор.',false],
+['Ты полезен многим на мероприятии, партнёру неприятно.','Отказаться ради спокойствия партнёра.','Сделать полезное и обсудить дискомфорт.',false],
+['Одна вкусная вещь.','Отдать партнёру.','Разделить с теми, кто рядом сейчас.',false],
+['Партнёр хочет регулярный ритуал, тебе кажется лишним.','Ввести ритуал.','Не вводить: есть другие дела и люди.',false],
+['Партнёр просит геолокацию и отчёты.','Дать — ему спокойнее.','Отказать: близость не требует слежки.',true],
+['Друг переезжает, партнёр планировал день с тобой.','Остаться с партнёром.','Помогать другу — переезд редок.',false],
+['Волонтёрство сегодня, вечер обещан партнёру.','Отказать волонтёрам.','Поехать и объяснить партнёру.',false],
+['Партнёр и мама не ладят.','Публично встать на сторону партнёра.','Гасить конфликт с обеих сторон.',false],
+['Учёба вечерами отнимет вечера у партнёра.','Отказаться.','Учиться и компенсировать в другое время.',false],
+['Партнёр просит перестать общаться с неприятным ему человеком.','Прекратить.','Не прекращать, но учитывать чувства партнёра.',true],
+['Обещанный вечер vs редкая встреча важных людей.','Остаться с партнёром.','Пойти, честно предупредив.',false],
+['Партнёр третий раз за день просит поддержки, ты устал.','Дать поддержку снова.','Сказать, что сейчас не можешь.',false],
+['Анонимная серьёзная помощь незнакомцу, партнёр против.','Не делать без согласия партнёра.','Сделать — это важно для чужой жизни.',false],
+['Отпуск только вдвоём, без друзей и родни навсегда.','Согласиться: нам достаточно друг друга.','Не согласиться: у обоих должны быть свои люди.',true]
+];
+
+const LOP_W=[
+['За последнюю неделю я говорил(а) партнёру что-то тёплое просто так.',false],
+['Я могу резко ответить партнёру из-за мелочи.',true],
+['Когда партнёр говорит, я убираю телефон и смотрю на него.',false],
+['Я позволяю себе шутки про внешность, вес или ум партнёра, которые его задевают.',true],
+['Я замечаю усталость или грусть партнёра раньше, чем он скажет.',false],
+['После ссоры я жду первого шага от партнёра, даже если виноват(а) я.',true],
+['Я прикасаюсь к партнёру без цели: обнять, взять за руку, погладить.',false],
+['Я говорю партнёру «не выдумывай», когда он делится переживанием.',true],
+['Я благодарю партнёра вслух за обычные бытовые вещи.',false],
+['Самый резкий тон за день достаётся партнёру.',true],
+['Если партнёру важно то, что мне безразлично, я всё равно вникаю.',false],
+['Я могу назвать партнёра обидным словом и не извиниться потом.',true]
+];
+
+const LOP_O=[
+['Я говорю тёплые слова коллегам или знакомым просто так.',false],
+['Я готов(а) потратить вечер на проблему не близкого человека.',false],
+['Я замечаю настроение людей вокруг и подстраиваюсь, чтобы им было легче.',false],
+['Я благодарю вслух продавцов, водителей, официантов, курьеров.',false],
+['Мне искренне интересны переживания людей вне близкого круга.',false],
+['Я жертвую комфортом ради незнакомого человека, которому плохо.',false],
+['Я сдерживаю раздражение с посторонними, даже когда хочется вспылить.',false],
+['Я помогаю другим, даже когда меня не просят.',false]
+];
+
+const HABITS=[
+{id:'CHR',kind:'S',w:1.4,n:{ru:'Хронотип',en:'Chronotype'},o:[{ru:'жаворонок',en:'morning'},{ru:'середина',en:'middle'},{ru:'сова',en:'night'}]},
+{id:'TID',kind:'S',w:1.3,n:{ru:'Порядок в доме',en:'Home order'},o:[{ru:'неряха',en:'messy'},{ru:'норма',en:'normal'},{ru:'чистюля',en:'tidy'}]},
+{id:'TMP',kind:'S',w:0.9,n:{ru:'Температура сна',en:'Sleep temperature'},o:[{ru:'холодно',en:'cold'},{ru:'норма',en:'normal'},{ru:'жарко',en:'warm'}]},
+{id:'NOI',kind:'S',w:1.0,n:{ru:'Шум и тишина',en:'Noise / silence'},o:[{ru:'тишина',en:'silence'},{ru:'норма',en:'normal'},{ru:'фон',en:'background noise'}]},
+{id:'SOC',kind:'S',w:1.2,n:{ru:'Дом как место',en:'Home social style'},o:[{ru:'крепость',en:'fortress'},{ru:'норма',en:'normal'},{ru:'проходной двор',en:'open house'}]},
+{id:'MON',kind:'S',w:1.3,n:{ru:'Траты',en:'Spending'},o:[{ru:'экономный',en:'frugal'},{ru:'норма',en:'normal'},{ru:'тратит легко',en:'spends easily'}]},
+{id:'SNR',kind:'D',w:1.5,n:{ru:'Храп',en:'Snoring'},o:[{ru:'нет',en:'none'},{ru:'лёгкий',en:'light'},{ru:'громкий',en:'loud'}]},
+{id:'SMK',kind:'D',w:1.8,n:{ru:'Курение',en:'Smoking'},o:[{ru:'нет',en:'none'},{ru:'редко',en:'rarely'},{ru:'регулярно',en:'regularly'}]},
+{id:'ALC',kind:'D',w:2.2,n:{ru:'Алкоголь',en:'Alcohol'},o:[{ru:'не пьёт',en:'does not drink'},{ru:'умеренно',en:'moderate'},{ru:'часто',en:'often'}]},
+{id:'SLP',kind:'D',w:1.3,n:{ru:'Ночные приходы / смены',en:'Late arrivals / shifts'},o:[{ru:'нет',en:'none'},{ru:'иногда',en:'sometimes'},{ru:'постоянно',en:'constant'}]},
+{id:'PET',kind:'D',w:0.7,n:{ru:'Животные в постели',en:'Pets in bed'},o:[{ru:'нет',en:'none'},{ru:'да',en:'yes'},{ru:'много',en:'many'}]},
+{id:'SCR',kind:'D',w:0.9,n:{ru:'Экран в постели',en:'Screen in bed'},o:[{ru:'нет',en:'none'},{ru:'иногда',en:'sometimes'},{ru:'always',en:'always'}]},
+{id:'CUS1',kind:'S',custom:true,w:1.0,n:{ru:'Своя привычка 1',en:'Custom habit 1'},o:[{ru:'нет',en:'none'},{ru:'иногда',en:'sometimes'},{ru:'постоянно',en:'constant'}]},
+{id:'CUS2',kind:'D',custom:true,w:1.0,n:{ru:'Своя привычка 2',en:'Custom habit 2'},o:[{ru:'нет',en:'none'},{ru:'иногда',en:'sometimes'},{ru:'постоянно',en:'constant'}]}
+];
+
+let state={
+att:Jget('q7_att',{A:null,B:null}),
+lop:Jget('q7_lop',{A:null,B:null}),
+hab:Jget('q7_hab',{}),
+flags:Jget('q7_flags',{att:false,hab:false,lop:false})
+};
+
+function saveAll(){Jset('q7_att',state.att);Jset('q7_lop',state.lop);Jset('q7_hab',state.hab);Jset('q7_flags',state.flags);}
+
+function scoreATT(ans){
+let sum={anx:0,avo:0},cnt={anx:0,avo:0};
+for(let i=0;i<ATT_ITEMS.length;i++){
+const it=ATT_ITEMS[i],v=ans[i];
+const val=it.r?(5-v):(v-1);
+sum[it.a]+=val*25;cnt[it.a]++;
+}
+const anx=Math.round(sum.anx/cnt.anx);
+const avo=Math.round(sum.avo/cnt.avo);
+let q='secure';
+if(anx>=50&&avo>=50)q='fearful';
+else if(anx>=50)q='preoccupied';
+else if(avo>=50)q='dismissing';
+return {anx,avo,q,date:new Date().toISOString()};
+}
+
+function attLabel(q){
+return q==='secure'?pick(TXT.secure):q==='preoccupied'?pick(TXT.preoccupied):q==='dismissing'?pick(TXT.dismissing):pick(TXT.fearful);
+}
+
+function computeATT(A,B){
+if(!A||!B)return null;
+const trap=(Math.max(0,A.anx-50)*Math.max(0,B.avo-50)+Math.max(0,B.anx-50)*Math.max(0,A.avo-50))/100;
+const secureA=Math.max(0,50-Math.max(A.anx,A.avo));
+const secureB=Math.max(0,50-Math.max(B.anx,B.avo));
+const buffer=secureA+secureB;
+const k=clamp(0.80,1.10,1+(buffer-trap)/400);
+const score=c100(50+(buffer-trap)*0.8);
+return {score,k,trap,buffer};
+}
+
+function scoreLOP(hAns,wAns,oAns){
+let hSum=0;
+for(let i=0;i<LOP_H.length;i++){
+const rev=LOP_H[i][3];
+const raw=[25,12,-12,-25][hAns[i]];
+hSum+=rev?-raw:raw;
+}
+const H=Math.round((hSum+750)/1500*100);
+function avgLikert(items,arr){
+let s=0;
+for(let i=0;i<items.length;i++){
+const rev=items[i][1];
+const v=arr[i];
+s+=(rev?(5-v):(v-1))*25;
+}
+return Math.round(s/items.length);
+}
+const W=avgLikert(LOP_W,wAns);
+const O=avgLikert(LOP_O,oAns);
+const diff=((W-O)+100)/2;
+const selectivity=Math.round(0.45*H+0.55*diff);
+let q='cold';
+if(W>=60&&O<50)q='laser';
+else if(W>=60&&O>=50)q='sun';
+else if(W<50&&O>=60)q='showcase';
+return {W,O,H,selectivity,q,date:new Date().toISOString()};
+}
+
+function lopLabel(q){
+return q==='laser'?pick(TXT.laser):q==='sun'?pick(TXT.sun):q==='showcase'?pick(TXT.showcase):pick(TXT.cold);
+}
+
+function lopAdjust(letter,L){
+if(!L)return 0;
+if(L.q==='laser'){
+if(letter==='T')return 14;
+if(letter==='L')return 10;
+if(letter==='C')return 6;
+return 4;
+}
+if(L.q==='showcase'){
+if(letter==='F')return -16;
+if(letter==='C')return -8;
+if(letter==='L')return -6;
+return -4;
+}
+if(L.q==='cold'){
+if(letter==='T')return -4;
+if(letter==='L')return -6;
+if(letter==='C')return -8;
+return -10;
+}
+return 0;
+}
+
+function computeLOP(codeA,codeB,A,B){
+if(!A||!B||!validCode(codeA)||!validCode(codeB))return null;
+const adjA=lopAdjust(codeA[2],A);
+const adjB=lopAdjust(codeB[2],B);
+const avgAdj=(adjA+adjB)/2;
+const score=c100(50+avgAdj*2.5);
+return {score,adjA,adjB,avgAdj,qciDelta:avgAdj*0.25};
+}
+
+function getHab(){
+const h=state.hab||{};
+HABITS.forEach(function(x){
+if(!h[x.id])h[x.id]={a:1,b:1,name:'',kind:x.kind};
+});
+return h;
+}
+
+function computeHAB(){
+const h=getHab();
+let S=0,rows=[],warnings=[];
+HABITS.forEach(function(x){
+const row=h[x.id]||{a:1,b:1};
+const a=Number(row.a||0),b=Number(row.b||0);
+const kind=x.custom?(row.kind||x.kind):x.kind;
+let c=0;
+if(kind==='S'){
+const gap=Math.abs(a-b);
+c=x.w*(gap===0?4:gap===1?-3:-9);
+}else{
+const harm=(a+b)*x.w*(-2);
+const asym=Math.abs(a-b)*x.w*(-3);
+const match=(a===b&&a>0)?x.w*1.5:0;
+c=harm+asym+match;
+if((x.id==='ALC'||x.id==='SMK')&&((a===0&&b===2)||(a===2&&b===0))){
+c*=2;
+warnings.push(pick(TXT.valueClash)+': '+pick(x.n));
+}
+}
+S+=c;
+rows.push({id:x.id,name:pick(x.n),a,b,c});
+});
+const k=clamp(0.70,1.06,1+S/300);
+const score=c100((k-0.70)/(1.06-0.70)*100);
+return {S,k,score,rows,warnings};
+}
+
+function addHeaderButtons(){
+const anchor=document.getElementById('btnEdc')||document.getElementById('btnRights');
+if(!anchor||!anchor.parentElement)return;
+['btnQ7ATT','btnQ7HAB','btnQ7LOP'].forEach(function(id){const old=document.getElementById(id);if(old)old.remove();});
+const b1=document.createElement('button');b1.className='hdr-btn';b1.id='btnQ7ATT';b1.textContent=pick(TXT.attBtn);
+const b2=document.createElement('button');b2.className='hdr-btn';b2.id='btnQ7HAB';b2.textContent=pick(TXT.habBtn);
+const b3=document.createElement('button');b3.className='hdr-btn';b3.id='btnQ7LOP';b3.textContent=pick(TXT.lopBtn);
+anchor.insertAdjacentElement('afterend',b3);
+anchor.insertAdjacentElement('afterend',b2);
+anchor.insertAdjacentElement('afterend',b1);
+b1.onclick=function(){openTestModal('att');};
+b2.onclick=function(){openHabModal();};
+b3.onclick=function(){openTestModal('lop');};
+}
+
+function ensureOverlay(){
+let ov=document.getElementById('q7Overlay');
+if(ov)return ov;
+ov=document.createElement('div');
+ov.className='modal-overlay';
+ov.id='q7Overlay';
+ov.innerHTML='<div class="modal"><button class="modal-close" id="q7Close">✕</button><h2 id="q7Title"></h2><div id="q7Body"></div></div>';
+document.body.appendChild(ov);
+ov.addEventListener('click',function(e){if(e.target===ov)closeQ7();});
+document.getElementById('q7Close').addEventListener('click',closeQ7);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('open'))closeQ7();});
+return ov;
+}
+function openQ7(title){
+const ov=ensureOverlay();
+document.getElementById('q7Title').textContent=title;
+ov.classList.add('open');
+document.body.style.overflow='hidden';
+}
+function closeQ7(){
+const ov=document.getElementById('q7Overlay');
+if(ov)ov.classList.remove('open');
+document.body.style.overflow='';
+}
+
+function personTabs(active){
+return '<div style="display:flex;gap:8px;margin:10px 0;"><button class="btn '+(active==='A'?'':'btn-outline')+'" id="q7PersonA">A</button><button class="btn '+(active==='B'?'':'btn-outline')+'" id="q7PersonB">B</button></div>';
+}
+
+function openTestModal(kind,person){
+person=person||'A';
+const key=kind==='att'?'q7_att_answers':'q7_lop_answers';
+const store=Jget(key,{A:{},B:{}});
+if(!store.A)store.A={};if(!store.B)store.B={};
+const ans=store[person]||(store[person]={});
+const title=kind==='att'?pick(TXT.attTitle):pick(TXT.lopTitle);
+openQ7(title);
+let h='<div class="t120-warn">'+esc(pick(TXT.warningNow))+'</div>'+personTabs(person);
+if(kind==='att'){
+h+='<div style="color:#aaa;font-size:0.8rem;margin-bottom:10px;">24 items · ANX / AVO · 0–100</div>';
+ATT_ITEMS.forEach(function(it,i){
+h+='<div class="t120-row" id="q7Row'+i+'"><div class="t120-q"><span class="t120-num">'+(i+1)+'.</span>'+esc(pick(it.t))+'</div><div class="t120-opts">';
+for(let v=1;v<=5;v++)h+='<button type="button" class="t120-opt'+(ans[i]===v?' sel':'')+'" data-q7="'+i+'" data-v="'+v+'">'+v+'</button>';
+h+='</div></div>';
+});
+}else{
+h+='<h3 style="color:#fff;margin:12px 0 8px;">H · 30 forced choices</h3>';
+LOP_H.forEach(function(it,i){
+const labels=[
+'Определённо A','Скорее A','Скорее B','Определённо B'
+];
+h+='<div class="t120-row" id="q7Row'+i+'"><div class="t120-q"><span class="t120-num">'+(i+1)+'.</span><strong>'+esc(it[0])+'</strong><br>A) '+esc(it[1])+'<br>B) '+esc(it[2])+'</div><div class="t120-opts">';
+for(let v=0;v<4;v++)h+='<button type="button" class="t120-opt'+(ans['h'+i]===v?' sel':'')+'" data-q7="h'+i+'" data-v="'+v+'">'+labels[v]+'</button>';
+h+='</div></div>';
+});
+h+='<h3 style="color:#fff;margin:12px 0 8px;">W · warmth to partner</h3>';
+LOP_W.forEach(function(it,i){
+h+='<div class="t120-row" id="q7Roww'+i+'"><div class="t120-q"><span class="t120-num">W'+(i+1)+'.</span>'+esc(it[0])+'</div><div class="t120-opts">';
+for(let v=1;v<=5;v++)h+='<button type="button" class="t120-opt'+(ans['w'+i]===v?' sel':'')+'" data-q7="w'+i+'" data-v="'+v+'">'+v+'</button>';
+h+='</div></div>';
+});
+h+='<h3 style="color:#fff;margin:12px 0 8px;">O · warmth to others</h3>';
+LOP_O.forEach(function(it,i){
+h+='<div class="t120-row" id="q7Rowo'+i+'"><div class="t120-q"><span class="t120-num">O'+(i+1)+'.</span>'+esc(it[0])+'</div><div class="t120-opts">';
+for(let v=1;v<=5;v++)h+='<button type="button" class="t120-opt'+(ans['o'+i]===v?' sel':'')+'" data-q7="o'+i+'" data-v="'+v+'">'+v+'</button>';
+h+='</div></div>';
+});
+}
+h+='<div style="text-align:center;margin:16px 0;"><button class="btn" id="q7CalcTest">'+esc(pick(TXT.calc))+'</button><button class="btn btn-outline" id="q7ResetTest">'+esc(pick(TXT.reset))+'</button></div><div id="q7Result"></div>';
+document.getElementById('q7Body').innerHTML=h;
+
+document.getElementById('q7PersonA').onclick=function(){openTestModal(kind,'A');};
+document.getElementById('q7PersonB').onclick=function(){openTestModal(kind,'B');};
+
+document.querySelectorAll('[data-q7]').forEach(function(b){
+b.onclick=function(){
+const k=b.getAttribute('data-q7');
+const v=Number(b.getAttribute('data-v'));
+ans[k]=v;
+store[person]=ans;
+Jset(key,store);
+const row=b.closest('.t120-row');
+row.querySelectorAll('[data-q7]').forEach(function(x){x.classList.toggle('sel',Number(x.getAttribute('data-v'))===v);});
+row.classList.add('done');
+};
+});
+
+document.getElementById('q7ResetTest').onclick=function(){
+store[person]={};Jset(key,store);
+if(kind==='att'){state.att[person]=null;}else{state.lop[person]=null;}
+saveAll();renderQ7();openTestModal(kind,person);
+};
+
+document.getElementById('q7CalcTest').onclick=function(){
+if(kind==='att'){
+const arr=[];
+for(let i=0;i<ATT_ITEMS.length;i++){
+if(!ans[i]){alert(pick(TXT.incomplete)+' '+(i+1));return;}
+arr.push(ans[i]);
+}
+state.att[person]=scoreATT(arr);
+saveAll();
+showAttResult(person,state.att[person]);
+renderQ7();
+}else{
+const hA=[],wA=[],oA=[];
+for(let i=0;i<LOP_H.length;i++){if(ans['h'+i]==null){alert(pick(TXT.incomplete)+' H'+(i+1));return;}hA.push(ans['h'+i]);}
+for(let i=0;i<LOP_W.length;i++){if(!ans['w'+i]){alert(pick(TXT.incomplete)+' W'+(i+1));return;}wA.push(ans['w'+i]);}
+for(let i=0;i<LOP_O.length;i++){if(!ans['o'+i]){alert(pick(TXT.incomplete)+' O'+(i+1));return;}oA.push(ans['o'+i]);}
+state.lop[person]=scoreLOP(hA,wA,oA);
+saveAll();
+showLopResult(person,state.lop[person]);
+renderQ7();
+}
+};
+}
+
+function showAttResult(p,r){
+const el=document.getElementById('q7Result');
+if(!el||!r)return;
+
+const softNote = {
+ru:'Это не диагноз и не ярлык. Результат показывает, как ты обычно реагируешь на дистанцию, стресс и неопределённость в близких отношениях. Привязанность может меняться с опытом и безопасной коммуникацией.',
+en:'This is not a diagnosis or a label. It describes how you usually respond to distance, stress and uncertainty in close relationships. Attachment can change with experience and safe communication.',
+es:'No es un diagnóstico ni una etiqueta. Describe cómo sueles responder a la distancia, el estrés y la incertidumbre en relaciones cercanas. El apego puede cambiar con experiencia y comunicación segura.',
+fr:'Ce n’est pas un diagnostic ni une étiquette. Cela décrit votre réaction habituelle à la distance, au stress et à l’incertitude dans les relations proches. L’attachement peut évoluer avec l’expérience et une communication sûre.',
+zh:'这不是诊断，也不是标签。它描述你在亲密关系中面对距离、压力和不确定性时的常见反应。依恋模式会随着经验和安全沟通而改变。'
+};
+
+el.innerHTML='<div class="compat-overall"><div class="qci" style="font-size:1.6rem;color:'+color(100-Math.max(r.anx,r.avo))+'">'+esc(attLabel(r.q))+'</div>'+
+'<div>'+pick(TXT.anx)+': <strong>'+r.anx+'</strong> · '+pick(TXT.avo)+': <strong>'+r.avo+'</strong></div>'+
+'<div style="color:#bbb;font-size:0.78rem;line-height:1.5;margin-top:10px;">'+esc(pick(softNote))+'</div>'+
+'<div style="color:#6bcb77;font-size:0.78rem;margin-top:8px;">✓ '+esc(pick(TXT.saved))+' · '+p+'</div></div>';
+}
+
+function showLopResult(p,r){
+const el=document.getElementById('q7Result');
+if(!el||!r)return;
+el.innerHTML='<div class="compat-overall"><div class="qci" style="font-size:1.6rem;color:'+color(r.selectivity)+'">'+esc(lopLabel(r.q))+'</div>'+
+'<div>'+pick(TXT.w)+': <strong>'+r.W+'</strong> · '+pick(TXT.o)+': <strong>'+r.O+'</strong> · '+pick(TXT.h)+': <strong>'+r.H+'</strong></div>'+
+'<div>Selectivity: <strong>'+r.selectivity+'</strong></div>'+
+'<div style="color:#6bcb77;font-size:0.78rem;margin-top:8px;">✓ '+esc(pick(TXT.saved))+' · '+p+'</div></div>';
+}
+
+function openHabModal(){
+openQ7(pick(TXT.habTitle));
+const h=getHab();
+let html='<div class="t120-warn">'+esc(pick(TXT.habWarn))+'</div>';
+html+='<table class="compat-table"><tr><th>'+pick(TXT.habit)+'</th><th>A</th><th>B</th></tr>';
+HABITS.forEach(function(x){
+const row=h[x.id]||{a:1,b:1,name:'',kind:x.kind};
+html+='<tr><td style="color:#fff;font-weight:700;">'+esc(pick(x.n))+(x.custom?'<br><input id="q7Name_'+x.id+'" value="'+esc(row.name||'')+'" placeholder="name" style="margin-top:4px;background:#111;color:#fff;border:1px solid #444;border-radius:8px;padding:4px;width:130px;">':'')+'</td>';
+['a','b'].forEach(function(side){
+html+='<td><select data-hab="'+x.id+'" data-side="'+side+'" style="background:#111;color:#fff;border:1px solid #444;border-radius:8px;padding:6px;">';
+x.o.forEach(function(op,idx){html+='<option value="'+idx+'"'+(Number(row[side])===idx?' selected':'')+'>'+esc(pick(op))+'</option>';});
+html+='</select></td>';
+});
+html+='</tr>';
+});
+html+='</table><div style="text-align:center;margin:14px 0;"><button class="btn" id="q7HabCalc">'+esc(pick(TXT.calc))+'</button></div><div id="q7HabOut"></div>';
+document.getElementById('q7Body').innerHTML=html;
+document.querySelectorAll('[data-hab]').forEach(function(sel){
+sel.onchange=function(){
+const id=sel.getAttribute('data-hab'),side=sel.getAttribute('data-side');
+if(!h[id])h[id]={a:1,b:1};
+h[id][side]=Number(sel.value);
+state.hab=h;saveAll();renderQ7();
+};
+});
+HABITS.filter(function(x){return x.custom;}).forEach(function(x){
+const inp=document.getElementById('q7Name_'+x.id);
+if(inp)inp.oninput=function(){if(!h[x.id])h[x.id]={a:1,b:1};h[x.id].name=inp.value;state.hab=h;saveAll();};
+});
+document.getElementById('q7HabCalc').onclick=function(){renderHabOut();renderQ7();};
+renderHabOut();
+}
+
+function renderHabOut(){
+const out=document.getElementById('q7HabOut');
+if(!out)return;
+const r=computeHAB();
+let h='<div class="compat-overall"><div style="color:#aaa;">K_hab</div><div class="qci" style="font-size:2rem;color:'+color(r.score)+'">'+r.k.toFixed(3)+'</div><table class="compat-table"><tr><th>'+pick(TXT.habit)+'</th><th>'+pick(TXT.contrib)+'</th></tr>';
+r.rows.forEach(function(row){
+h+='<tr><td>'+esc(row.name)+'</td><td style="color:'+(row.c>=0?'#6bcb77':'#ff6b6b')+';font-weight:800;">'+(row.c>0?'+':'')+row.c.toFixed(2)+'</td></tr>';
+});
+h+='</table>';
+r.warnings.forEach(function(w){h+='<div style="color:#ff6b6b;font-weight:800;margin-top:6px;">⛔ '+esc(w)+'</div>';});
+h+='</div>';
+out.innerHTML=h;
+}
+
+function ensureCompatBox(){
+const cp=document.getElementById('panel-compat');
+if(!cp)return;
+let box=document.getElementById('q7CompatBox');
+if(box)return box;
+box=document.createElement('div');
+box.id='q7CompatBox';
+box.style.cssText='background:#101826;border:1px solid #4a90d966;border-radius:14px;padding:12px 16px;margin:14px 0;font-size:0.82rem;color:#cfe2ff;line-height:1.55;';
+const overall=document.getElementById('compatOverall');
+if(overall&&overall.parentElement===cp)cp.insertBefore(box,overall);
+else cp.appendChild(box);
+box.innerHTML='<div style="font-weight:900;color:#8fd0f5;margin-bottom:6px;">'+pick(TXT.title)+'</div>'+
+'<div style="color:#9bb8d8;font-size:0.74rem;margin-bottom:10px;">'+pick(TXT.note)+'</div>'+
+'<label style="display:block;margin:6px 0;"><input type="checkbox" id="q7ChkATT"> 🔗 UF-7 · ATT</label>'+
+'<label style="display:block;margin:6px 0;"><input type="checkbox" id="q7ChkHAB"> 🏠 UF-8 · HAB</label>'+
+'<label style="display:block;margin:6px 0;"><input type="checkbox" id="q7ChkLOP"> 💘 UF-9 · LOP</label>'+
+'<div id="q7Out" style="margin-top:10px;"></div>';
+['ATT','HAB','LOP'].forEach(function(k){
+const chk=document.getElementById('q7Chk'+k);
+chk.checked=!!state.flags[k.toLowerCase()];
+chk.onchange=function(){state.flags[k.toLowerCase()]=chk.checked;saveAll();renderQ7();};
+});
+return box;
+}
+
+function currentCodes(){
+const a=document.getElementById('compatAInput'),b=document.getElementById('compatBInput');
+return {
+A:String(a?a.value:'').toUpperCase().trim(),
+B:String(b?b.value:'').toUpperCase().trim()
+};
+}
+
+function renderQ7(){
+addHeaderButtons();
+const box=ensureCompatBox();
+if(!box)return;
+const out=document.getElementById('q7Out');
+const codes=currentCodes();
+const base=(window.QFTM_COMPAT&&validCode(codes.A)&&validCode(codes.B))?window.QFTM_COMPAT(codes.A,codes.B):null;
+const uf6chk=document.querySelector('#edcCompatBox #edcUf6Chk');
+const uf6=(uf6chk&&uf6chk.checked&&typeof window.QFTM_UF6==='number')?window.QFTM_UF6:null;
+let q=base?base.overall:null;
+if(q!=null&&uf6!=null)q=(q+0.5*uf6)/1.5;
+
+const att=(state.flags.att&&state.att.A&&state.att.B)?computeATT(state.att.A,state.att.B):null;
+const hab=state.flags.hab?computeHAB():null;
+const lop=(state.flags.lop&&state.lop.A&&state.lop.B)?computeLOP(codes.A,codes.B,state.lop.A,state.lop.B):null;
+
+let final=q;
+if(final!=null&&lop)final+=lop.qciDelta;
+if(final!=null&&att)final*=att.k;
+if(final!=null&&hab)final*=hab.k;
+
+window.QFTM7_RESULT={base:base?base.overall:null,withUf6:q,att,hab,lop,final};
+
+let h='';
+if(!base){
+out.innerHTML='<div style="color:#ffd93d;">'+pick(TXT.needBase)+'</div>';
+return;
+}
+h+='<table class="compat-table"><tr><th>Layer</th><th>Value</th></tr>';
+h+='<tr><td>'+pick(TXT.base)+'</td><td>'+base.overall.toFixed(3)+'</td></tr>';
+if(uf6!=null)h+='<tr><td>UF-6 EDC</td><td>'+uf6.toFixed(3)+'</td></tr>';
+if(att)h+='<tr><td>UF-7 ATT</td><td>K='+att.k.toFixed(3)+' · trap='+att.trap.toFixed(2)+'</td></tr>';
+if(hab)h+='<tr><td>UF-8 HAB</td><td>K='+hab.k.toFixed(3)+' · S='+hab.S.toFixed(2)+'</td></tr>';
+if(lop)h+='<tr><td>UF-9 LOP</td><td>ΔQCI='+(lop.qciDelta>=0?'+':'')+lop.qciDelta.toFixed(3)+'</td></tr>';
+h+='</table>';
+if(att&&att.trap>5)h+='<div style="color:#ff6b6b;font-weight:800;margin-top:6px;">⛔ '+pick(TXT.trap)+'</div>';
+if(hab)hab.warnings.forEach(function(w){h+='<div style="color:#ff6b6b;font-weight:800;margin-top:6px;">⛔ '+esc(w)+'</div>';});
+if(lop){
+h+='<div style="margin-top:8px;color:#bbb;">A: '+esc(lopLabel(state.lop.A.q))+' · B: '+esc(lopLabel(state.lop.B.q))+'</div>';
+}
+if(final!=null&&(att||hab||lop)){
+const col=color(final);
+h+='<div class="compat-overall" style="margin-top:12px;"><div style="color:#8fd0f5;font-weight:900;">'+pick(TXT.final)+'</div><div class="qci" style="color:'+col+';text-shadow:0 0 14px '+col+';">'+final.toFixed(3)+'</div><div class="verdict" style="color:'+col+';">'+esc(verdict(final))+'</div></div>';
+const ov=document.getElementById('compatOverall');
+if(ov){
+ov.innerHTML='<div class="compat-overall"><div style="color:#8fd0f5;font-size:0.8rem;font-weight:900;">🧪 '+pick(TXT.title)+'</div><div class="qci" style="color:'+col+';text-shadow:0 0 14px '+col+';">'+final.toFixed(3)+'</div><div class="verdict" style="color:'+col+';">'+esc(verdict(final))+'</div><div class="ranges">'+pick(TXT.base)+': '+base.overall.toFixed(3)+(uf6!=null?' · UF-6: '+uf6.toFixed(3):'')+'</div></div>';
+}
+}
+out.innerHTML=h;
+}
+
+function hookCompat(){
+['btnCompatCalc','btnCompatSwap'].forEach(function(id){
+const el=document.getElementById(id);
+if(el)el.addEventListener('click',function(){setTimeout(renderQ7,120);});
+});
+['compatAInput','compatBInput','compatNameAInput','compatNameBInput'].forEach(function(id){
+const el=document.getElementById(id);
+if(el)el.addEventListener('input',function(){setTimeout(renderQ7,160);});
+});
+const tab=document.querySelector('[data-tab="compat"]');
+if(tab)tab.addEventListener('click',function(){setTimeout(renderQ7,160);});
+const sel=document.getElementById('languageSelect');
+if(sel)sel.addEventListener('change',function(){setTimeout(function(){addHeaderButtons();ensureCompatBox();renderQ7();},80);});
+}
+
+function initQ7(){
+addHeaderButtons();
+ensureCompatBox();
+hookCompat();
+renderQ7();
+console.log('QFTM 7.0 extension loaded: UF-7 ATT, UF-8 HAB, UF-9 LOP');
+}
+
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initQ7);
+else initQ7();
+
+})();
+</script>
+<!-- QFTM 7.0 EXTENSION END -->
 </body>
 </html>
