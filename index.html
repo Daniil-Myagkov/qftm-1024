@@ -8149,20 +8149,18 @@ var sel=document.getElementById('languageSelect');
 if(sel)sel.addEventListener('change',function(){label();if(ov.classList.contains('open'))renderModal();});
 })();
 </script>
-  <!-- QFTM 7.0 EXTENSION START (v3, clamp-order + live-score fix) -->
+  <!-- QFTM 7.0 EXTENSION START (v4: point-deltas, live cats, full PNG) -->
 <script>
 (function(){
 'use strict';
-const ENABLE_QFTM7 = true;
-if (!ENABLE_QFTM7) return;
+const ENABLE_QFTM7=true; if(!ENABLE_QFTM7)return;
 const PREFIX='qftm1024_';
 function LSg(k){try{return localStorage.getItem(PREFIX+k);}catch(e){return null;}}
 function LSs(k,v){try{localStorage.setItem(PREFIX+k,v);}catch(e){}}
 function Jget(k,d){try{const v=LSg(k);return v?JSON.parse(v):d;}catch(e){return d;}}
 function Jset(k,v){LSs(k,JSON.stringify(v));}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-/* ВАЖНО: clamp(ЗНАЧЕНИЕ, min, max) — значение ПЕРВЫМ */
-function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}   // значение ПЕРВЫМ
 function c100(x){return clamp(x,0,100);}
 function validCode(s){return /^[IDAE][SMHN][TLCF][WPUJ]-[BRZV]$/.test(String(s||'').toUpperCase().trim());}
 function lang(){const l=LSg('lang')||document.documentElement.lang||'en';return ['en','ru','es','fr','zh'].indexOf(l)>=0?l:'en';}
@@ -8171,27 +8169,15 @@ function color(s){if(s>100)return '#ff4ddc';if(s<0)return '#7a0000';if(s>=93)ret
 function vIdx(x){if(x>100)return 8;if(x<0)return 9;if(x>=93)return 7;if(x>=84)return 6;if(x>=74)return 5;if(x>=64)return 4;if(x>=52)return 3;if(x>=40)return 2;if(x>=25)return 1;return 0;}
 const VERDICT={ru:['Столкновение стихий','Зона трения','Хрупкое равновесие','Тёплая норма','Чистая гармония','Глубокий резонанс','Редкое совпадение','Абсолютный резонанс','Выше шкалы','Ниже шкалы'],en:['Elemental Clash','Friction Zone','Fragile Equilibrium','Warm Norm','Clean Harmony','Deep Resonance','Rare Alignment','Absolute Resonance','Above scale','Below scale'],es:['Choque','Fricción','Equilibrio frágil','Norma cálida','Armonía','Resonancia','Alineación rara','Resonancia absoluta','Sobre escala','Bajo escala'],fr:['Choc','Friction','Équilibre fragile','Norme chaude','Harmonie','Résonance','Alignement rare','Résonance absolue','Hors échelle','Sous échelle'],zh:['冲突','摩擦','脆弱平衡','温暖常态','和谐','深度共鸣','罕见契合','绝对共鸣','超标','负值']};
 function verdict(x){return (VERDICT[lang()]||VERDICT.en)[vIdx(x)];}
+function sgn(x){return (x>=0?'+':'')+x.toFixed(2);}
 
 const st=document.createElement('style');
-st.textContent=
-'.q7-hopt{flex:1;min-width:110px;text-align:center;background:#1c1c1c;border:1px solid #3a3a3a;color:#bbb;border-radius:10px;padding:8px 6px;font-size:0.74rem;cursor:pointer;transition:all .15s;}'+
-'.q7-hopt:hover{border-color:#8fd0f5;color:#fff;}'+
-'.q7-hopt.sel{background:#4a90d9;border-color:#4a90d9;color:#000;font-weight:800;box-shadow:0 0 12px rgba(74,144,217,.4);}'+
-'.q7-legend{background:#101826;border:1px solid #4a90d944;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:0.74rem;color:#cfe2ff;line-height:1.7;}'+
-'.q7-legend b{color:#fff;}'+
-'.q7-ptabs{display:flex;gap:8px;margin:10px 0;}'+
-'.q7-ptabs .btn{flex:1;}'+
-'#q7TopScore{text-align:center;background:linear-gradient(135deg,#101826,#0f1a12);border:1px solid #4a90d9;border-radius:16px;padding:14px 16px;margin:0 0 14px;}'+
-'#q7TopScore .q7ts-num{font-size:2.6rem;font-weight:900;letter-spacing:.04em;line-height:1.1;}'+
-'#q7TopScore .q7ts-verdict{font-size:1rem;font-weight:800;margin-top:2px;}'+
-'#q7TopScore .q7ts-chips{margin-top:6px;font-size:0.72rem;color:#9bb8d8;}'+
-'.q7-edc-legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;background:#151228;border:1px solid #8b5cff44;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:0.72rem;color:#e6dcff;}'+
-'.q7-edc-legend b{color:#c9b6ff;font-family:ui-monospace,monospace;}';
+st.textContent='.q7-hopt{flex:1;min-width:110px;text-align:center;background:#1c1c1c;border:1px solid #3a3a3a;color:#bbb;border-radius:10px;padding:8px 6px;font-size:0.74rem;cursor:pointer;transition:all .15s;}.q7-hopt:hover{border-color:#8fd0f5;color:#fff;}.q7-hopt.sel{background:#4a90d9;border-color:#4a90d9;color:#000;font-weight:800;box-shadow:0 0 12px rgba(74,144,217,.4);}.q7-legend{background:#101826;border:1px solid #4a90d944;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:0.74rem;color:#cfe2ff;line-height:1.7;}.q7-legend b{color:#fff;}.q7-ptabs{display:flex;gap:8px;margin:10px 0;}.q7-ptabs .btn{flex:1;}#q7TopScore{text-align:center;background:linear-gradient(135deg,#101826,#0f1a12);border:1px solid #4a90d9;border-radius:16px;padding:14px 16px;margin:0 0 14px;}#q7TopScore .q7ts-num{font-size:2.6rem;font-weight:900;letter-spacing:.04em;line-height:1.1;}#q7TopScore .q7ts-verdict{font-size:1rem;font-weight:800;margin-top:2px;}#q7TopScore .q7ts-chips{margin-top:6px;font-size:0.72rem;color:#9bb8d8;}.q7-edc-legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;background:#151228;border:1px solid #8b5cff44;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:0.72rem;color:#e6dcff;}.q7-edc-legend b{color:#c9b6ff;font-family:ui-monospace,monospace;}';
 document.head.appendChild(st);
 
 const TXT={
 title:{ru:'🧪 QFTM 7.0 · Расширенная совместимость',en:'🧪 QFTM 7.0 · Extended compatibility',es:'🧪 QFTM 7.0 · Compatibilidad extendida',fr:'🧪 QFTM 7.0 · Compatibilité étendue',zh:'🧪 QFTM 7.0 · 扩展兼容性'},
-note:{ru:'Экспериментальный мягкий слой поверх UF-1…UF-6. Каждый модуль отключается отдельно, балл пересчитывается сразу. Не клинический вердикт.',en:'Experimental soft layer above UF-1…UF-6. Each module toggles separately; score recalculates instantly. Not a clinical verdict.',es:'Capa experimental suave. Cada módulo se activa por separado.',fr:'Couche expérimentale douce. Chaque module séparé.',zh:'实验性柔和层。各模块独立开关。'},
+note:{ru:'Экспериментальный слой поверх UF-1…UF-6. Каждый модуль добавляет/вычитает до ~8 пунктов; вклад виден в таблице и пересчитывается сразу. Не клинический вердикт.',en:'Experimental layer above UF-1…UF-6. Each module adds/subtracts up to ~8 points; contribution shown in the table and recalculated instantly. Not a clinical verdict.',es:'Capa experimental. Cada módulo aporta hasta ~8 puntos.',fr:'Couche expérimentale. Chaque module apporte jusqu’à ~8 points.',zh:'实验层。每个模块最多 ±8 分。'},
 partnerA:{ru:'Партнёр A',en:'Partner A',es:'Pareja A',fr:'Partenaire A',zh:'伴侣 A'},
 partnerB:{ru:'Партнёр B',en:'Partner B',es:'Pareja B',fr:'Partenaire B',zh:'伴侣 B'},
 attBtn:{ru:'🔗 ATT — Привязанность',en:'🔗 ATT — Attachment',es:'🔗 ATT — Apego',fr:'🔗 ATT — Attachement',zh:'🔗 ATT — 依恋'},
@@ -8206,10 +8192,9 @@ base:{ru:'Базовый QCI',en:'Base QCI',es:'QCI base',fr:'QCI de base',zh:'�
 final:{ru:'Итог QFTM 7.0',en:'QFTM 7.0 final',es:'Resultado 7.0',fr:'Résultat 7.0',zh:'7.0 结果'},
 overallBase:{ru:'Общий синтез (QCI)',en:'Overall synthesis (QCI)',es:'Síntesis global (QCI)',fr:'Synthèse globale (QCI)',zh:'总体合成 (QCI)'},
 overallUf6:{ru:'Общий синтез (QCI) — с UF-6',en:'Overall synthesis (QCI) — with UF-6',es:'Síntesis (QCI) — con UF-6',fr:'Synthèse (QCI) — avec UF-6',zh:'总体合成（含 UF-6）'},
-soft:{ru:'Мягкий режим: UF-7 ≤ ±4–6%, UF-8 ≤ ±12%, UF-9 ≤ ±1.6 пункта.',en:'Soft mode: UF-7 ≤ ±4–6%, UF-8 ≤ ±12%, UF-9 ≤ ±1.6 pts.',es:'Modo suave: impacto limitado.',fr:'Mode doux : impact limité.',zh:'柔和模式：影响有限。'},
+soft:{ru:'Вклад в пунктах: UF-7 / UF-8 / UF-9 каждый ≤ ~±8. Сумма видна в итоге.',en:'Point contributions: UF-7 / UF-8 / UF-9 each ≤ ~±8. Sum shown in final.',es:'Aporte en puntos: cada uno ≤ ~±8.',fr:'Apport en points : chacun ≤ ~±8.',zh:'分数贡献：各 ≤ ~±8。'},
 warningNow:{ru:'⚠️ Отвечай про то, что ты реально делал(а) последние 2–3 месяца, а не про идеальный образ себя. Не помнишь конкретного случая — ставь середину (3).',en:'⚠️ Answer about what you actually did in the last 2–3 months, not your ideal self. No concrete case → choose 3.',es:'⚠️ Responde sobre lo real de los últimos 2–3 meses.',fr:'⚠️ Répondez selon vos actes réels des 2–3 derniers mois.',zh:'⚠️ 按过去 2–3 个月真实行为作答。'},
-habWarn:{ru:'⚠️ Отмечай то, что есть СЕЙЧАС. «Я брошу курить» — не «не курю». Изменения применяются сразу.',en:'⚠️ Mark what is true NOW. “I will quit” ≠ “non-smoker”. Changes apply instantly.',es:'⚠️ Marca lo real AHORA.',fr:'⚠️ Indiquez le réel MAINTENANT.',zh:'⚠️ 标记当前真实情况。'},
-habApply:{ru:'Применять UF-8 к общему QCI',en:'Apply UF-8 to overall QCI',es:'Aplicar UF-8 al QCI',fr:'Appliquer UF-8 au QCI',zh:'将 UF-8 应用于总 QCI'},
+habWarn:{ru:'⚠️ Отмечай то, что есть СЕЙЧАС. «Я брошу курить» — не «не курю». Изменения применяются сразу. UF-8 влияет на QCI, когда включена галочка UF-8 во вкладке Совместимость.',en:'⚠️ Mark what is true NOW. “I will quit” ≠ “non-smoker”. Changes apply instantly. UF-8 affects QCI when the UF-8 checkbox in Compatibility is on.',es:'⚠️ Marca lo real AHORA. UF-8 actúa con la casilla UF-8.',fr:'⚠️ Indiquez le réel MAINTENANT. UF-8 agit via la case UF-8.',zh:'⚠️ 标记当前真实情况。UF-8 通过兼容性复选框生效。'},
 attTitle:{ru:'🔗 UF-7 · ATT-24: привязанность',en:'🔗 UF-7 · ATT-24: attachment',es:'🔗 UF-7 · ATT-24',fr:'🔗 UF-7 · ATT-24',zh:'🔗 UF-7 · ATT-24'},
 lopTitle:{ru:'💘 UF-9 · LOP-50: тепло к партнёру vs миру',en:'💘 UF-9 · LOP-50: partner vs world warmth',es:'💘 UF-9 · LOP-50',fr:'💘 UF-9 · LOP-50',zh:'💘 UF-9 · LOP-50'},
 habTitle:{ru:'🏠 UF-8 · Бытовая совместимость',en:'🏠 UF-8 · Household compatibility',es:'🏠 UF-8 · Compatibilidad doméstica',fr:'🏠 UF-8 · Compatibilité domestique',zh:'🏠 UF-8 · 生活兼容性'},
@@ -8220,7 +8205,7 @@ preoccupied:{ru:'Тревожно-ищущая близости',en:'Anxious / c
 dismissing:{ru:'Избегающе-дистанцирующаяся',en:'Avoidant / distancing',es:'Evitativa / distante',fr:'Évitante / distante',zh:'回避疏离型'},
 fearful:{ru:'Тревожно-избегающая',en:'Anxious-avoidant',es:'Ansioso-evitativa',fr:'Anxieuse-évitante',zh:'焦虑回避型'},
 trap:{ru:'Обнаружен тревожно-избегающий цикл: один ищет контакта, другой отдаляется. Это паттерн, который можно обсуждать и менять, а не приговор.',en:'Anxious-avoidant cycle detected: one seeks contact, the other withdraws. A pattern to discuss, not a verdict.',es:'Ciclo ansioso-evitativo detectado.',fr:'Cycle anxieux-évitant détecté.',zh:'检测到焦虑—回避循环。'},
-bothHigh:{ru:'У обоих высокие тревожность/избегание — буфера надёжности нет, балл снижается.',en:'Both partners high on anxiety/avoidance — no secure buffer, score reduced.',es:'Ambos altos en ansiedad/evitación.',fr:'Deux partenaires élevés en anxiété/évitement.',zh:'双方焦虑/回避均高。'},
+bothHigh:{ru:'У обоих высокие тревожность/избегание — надёжности мало, балл снижается.',en:'Both partners high on anxiety/avoidance — little security, score reduced.',es:'Ambos altos en ansiedad/evitación.',fr:'Deux partenaires élevés en anxiété/évitement.',zh:'双方焦虑/回避均高。'},
 w:{ru:'Тепло к партнёру W',en:'Partner warmth W',es:'Calidez pareja W',fr:'Chaleur partenaire W',zh:'伴侣温暖 W'},
 o:{ru:'Тепло к другим O',en:'Warmth to others O',es:'Calidez otros O',fr:'Chaleur autres O',zh:'对外界温暖 O'},
 h:{ru:'Приоритет партнёра H',en:'Partner priority H',es:'Prioridad pareja H',fr:'Priorité partenaire H',zh:'伴侣优先 H'},
@@ -8240,8 +8225,9 @@ hHead:{ru:'H · 30 жёстких выборов',en:'H · 30 forced choices',es
 wHead:{ru:'W · тепло к партнёру (1 = нет … 5 = да)',en:'W · warmth to partner (1 = no … 5 = yes)',es:'W · calidez pareja',fr:'W · chaleur partenaire',zh:'W · 伴侣温暖'},
 oHead:{ru:'O · тепло к другим (1 = нет … 5 = да)',en:'O · warmth to others (1 = no … 5 = yes)',es:'O · calidez otros',fr:'O · chaleur autres',zh:'O · 对外界温暖'},
 lopTheoryTitle:{ru:'📖 Что значат Лазер / Солнце / Витрина / Холод',en:'📖 What Laser / Sun / Showcase / Cold mean',es:'📖 Qué significan los cuadrantes',fr:'📖 Signification des quadrants',zh:'📖 四象限含义'},
-lopTheory:{ru:'LOP измеряет НЕ «сколько у тебя любви», а КУДА она течёт. W = тепло к партнёру (последние недели), O = тепло к людям вне близкого круга. Квадранты: 🔦 Лазер (W≥60, O<50) — всё тепло достаётся своему, внешний мир почти не греется; холодный T с лазером надёжнее в паре, чем тёплый ко всем. 🌞 Солнце (W≥60, O≥50) — тепло и дома, и людям; ровный фон, партнёр не выделен, но и не обделён. 🎭 Витрина (W<50, O≥60) — ко всем добр, дома резок; самый тревожный паттерн: внешняя доброжелательность маскирует холод к партнёру. ❄️ Рассеянный холод (W<50, O<50) — тепла мало всем; в паре риск взаимного голода. Балл совместимости меняет не квадрант сам по себе, а его сочетание с буквой A (T/L/C/F): неожиданное тепло холодного типа даёт бонус, неожиданная холодность тёплого типа — штраф.',en:'LOP measures WHERE warmth flows, not how much you have. W = warmth to partner, O = warmth outside the close circle. 🔦 Laser (W≥60, O<50): all warmth to the partner, world barely warmed. 🌞 Sun (W≥60, O≥50): warm at home and to people. 🎭 Showcase (W<50, O≥60): kind outside, cold at home — the riskiest pattern. ❄️ Diffuse cold (W<50, O<50): little warmth anywhere. Compatibility changes by quadrant × A-letter: unexpected warmth from a cold type bonuses, unexpected coldness from a warm type penalizes.',es:'LOP mide HACIA DÓNDE fluye la calidez. 🔦 Láser: todo a la pareja. 🌞 Sol: a todos. 🎭 Vitrina: amable fuera, frío en casa. ❄️ Frío difuso: poco a todos.',fr:'LOP mesure OÙ va la chaleur. 🔦 Laser : tout au partenaire. 🌞 Soleil : à tous. 🎭 Vitrine : gentil dehors, froid chez soi. ❄️ Froid diffus : peu partout.',zh:'LOP 测量温暖流向。🔦 激光：全给伴侣。🌞 太阳：给所有人。🎭 橱窗：对外好在家冷。❄️ 弥散寒冷：都少。'},
-edcLegendTitle:{ru:'🔎 Что значит каждый код приоритета',en:'🔎 What each priority code means',es:'🔎 Qué significa cada código',fr:'🔎 Signification des codes',zh:'🔎 代码含义'}
+lopTheory:{ru:'LOP измеряет НЕ «сколько любви», а КУДА она течёт. W = тепло к партнёру, O = тепло вне близкого круга. 🔦 Лазер (W≥60, O<50): всё тепло своему. 🌞 Солнце (W≥60, O≥50): тепло и дома, и людям. 🎭 Витрина (W<50, O≥60): ко всем добр, дома резок — самый тревожный паттерн. ❄️ Холод (W<50, O<50): тепла мало всем. В совместимости работает принцип слабого звена: холодный партнёр тянет балл вниз, даже если второй — лазер; неожиданное тепло холодного типа (T/L) даёт бонус.',en:'LOP measures WHERE warmth flows. 🔦 Laser (W≥60,O<50): all to partner. 🌞 Sun (W≥60,O≥50): warm everywhere. 🎭 Showcase (W<50,O≥60): kind outside, cold at home — riskiest. ❄️ Cold (W<50,O<50): little warmth anywhere. Compatibility uses weakest-link: a cold partner pulls the score down even if the other is a laser; unexpected warmth from a cold type (T/L) bonuses.',es:'LOP mide HACIA DÓNDE va la calidez. 🔦 Láser: todo a la pareja. 🌞 Sol: a todos. 🎭 Vitrina: amable fuera, frío en casa. ❄️ Frío: poco a todos. Eslabón más débil manda.',fr:'LOP mesure OÙ va la chaleur. 🔦 Laser : tout au partenaire. 🌞 Soleil : à tous. 🎭 Vitrine : gentil dehors, froid chez soi. ❄️ Froid : peu partout. Le maillon faible prime.',zh:'LOP 测量温暖流向。🔦 激光：全给伴侣。🌞 太阳：给所有人。🎭 橱窗：对外好在家冷。❄️ 寒冷：都少。弱环主导。'},
+edcLegendTitle:{ru:'🔎 Что значит каждый код приоритета',en:'🔎 What each priority code means',es:'🔎 Qué significa cada código',fr:'🔎 Signification des codes',zh:'🔎 代码含义'},
+pts:{ru:'пункта',en:'points',es:'puntos',fr:'points',zh:'分'}
 };
 const LIKERT={ru:['Совершенно нет','Скорее нет','Нейтрально','Скорее да','Совершенно да'],en:['Strongly no','Rather no','Neutral','Rather yes','Strongly yes'],es:['No fuerte','Más bien no','Neutral','Más bien sí','Sí fuerte'],fr:['Non fort','Plutôt non','Neutre','Plutôt oui','Oui fort'],zh:['强烈否','较否','中立','较是','强烈是']};
 function likertLegend(){const L=LIKERT[lang()]||LIKERT.en;return '<div class="q7-legend">'+L.map(function(x,i){return '<b>'+(i+1)+'</b> — '+esc(x);}).join(' &nbsp;•&nbsp; ')+'</div>';}
@@ -8350,6 +8336,7 @@ function habDefault(x){return x.kind==='S'?1:0;}
 let state={att:Jget('q7_att',{A:null,B:null}),lop:Jget('q7_lop',{A:null,B:null}),hab:Jget('q7_hab',{}),flags:Jget('q7_flags',{att:false,hab:false,lop:false})};
 function saveAll(){Jset('q7_att',state.att);Jset('q7_lop',state.lop);Jset('q7_hab',state.hab);Jset('q7_flags',state.flags);}
 
+/* ===== scoring: everything returns score 0..100 + explicit point delta ===== */
 function scoreATT(ans){const sum={anx:0,avo:0},cnt={anx:0,avo:0};
 for(let i=0;i<ATT_ITEMS.length;i++){const it=ATT_ITEMS[i],v=ans[i];const val=it.r?(5-v):(v-1);sum[it.a]+=val*25;cnt[it.a]++;}
 const anx=Math.round(sum.anx/cnt.anx),avo=Math.round(sum.avo/cnt.avo);
@@ -8359,12 +8346,10 @@ function attLabel(q){return q==='secure'?pick(TXT.secure):q==='preoccupied'?pick
 function computeATT(A,B){if(!A||!B)return null;
 const mA=Math.max(A.anx,A.avo),mB=Math.max(B.anx,B.avo);
 const trap=(Math.max(0,A.anx-50)*Math.max(0,B.avo-50)+Math.max(0,B.anx-50)*Math.max(0,A.avo-50))/100;
-const buffer=Math.max(0,40-mA)+Math.max(0,40-mB);
 const bothHigh=(mA>=60&&mB>=60)?(mA+mB-120)/2:0;
-const raw=buffer*0.5-trap-bothHigh;
-/* ИСПРАВЛЕНО: значение первым аргументом */
-const k=clamp(1+raw/500,0.94,1.04);
-return {score:c100(50+raw),k,trap,buffer,bothHigh};}
+const secure=100-(mA+mB)/2;                       // непрерывный член: работает при любых значениях
+const score=c100(secure-0.6*trap-0.5*bothHigh);
+return {score,delta:(score-50)*0.16,trap,bothHigh,secure};}
 function scoreLOP(hA,wA,oA){let hSum=0;
 for(let i=0;i<LOP_H.length;i++){const raw=[25,12,-12,-25][hA[i]];hSum+=LOP_H[i].rev?-raw:raw;}
 const H=Math.round((hSum+750)/1500*100);
@@ -8380,8 +8365,10 @@ if(L.q==='showcase')return letter==='F'?-16:letter==='C'?-8:letter==='L'?-6:-4;
 if(L.q==='cold')return letter==='T'?-4:letter==='L'?-6:letter==='C'?-8:-10;
 return 0;}
 function computeLOP(cA,cB,A,B){if(!A||!B||!validCode(cA)||!validCode(cB))return null;
-const a=lopAdjust(cA[2],A),b=lopAdjust(cB[2],B);const avgAdj=(a+b)/2;
-return {score:c100(50+avgAdj*2.5),adjA:a,adjB:b,avgAdj,qciDelta:avgAdj*0.10};}
+const a=lopAdjust(cA[2],A),b=lopAdjust(cB[2],B);
+const mn=Math.min(a,b),avg=(a+b)/2;
+const score=c100(50+1.2*mn+0.6*avg);              // слабое звено доминирует → нет взаимного обнуления
+return {adjA:a,adjB:b,score,delta:(score-50)*0.16};}
 function getHab(){const h=state.hab||{};HABITS.forEach(function(x){if(!h[x.id])h[x.id]={a:habDefault(x),b:habDefault(x),name:'',kind:x.kind};});return h;}
 function computeHAB(){const h=getHab();let S=0;const rows=[],warnings=[];
 HABITS.forEach(function(x){const row=h[x.id]||{a:habDefault(x),b:habDefault(x)};
@@ -8390,10 +8377,10 @@ if(kind==='S'){const gap=Math.abs(a-b);c=x.w*(gap===0?4:gap===1?-3:-9);}
 else{c=(a+b)*x.w*(-2)+Math.abs(a-b)*x.w*(-3)+((a===b&&a>0)?x.w*1.5:0);
 if((x.id==='ALC'||x.id==='SMK')&&((a===0&&b===2)||(a===2&&b===0))){c*=2;warnings.push(pick(TXT.valueClash)+': '+pick(x.n));}}
 S+=c;rows.push({id:x.id,name:(x.custom&&row.name)?row.name:pick(x.n),a,b,c});});
-/* ИСПРАВЛЕНО: значение первым аргументом */
-const k=clamp(1+S/1500,0.88,1.02);
-return {S,k,score:c100((k-0.88)/0.14*100),rows,warnings};}
+const score=c100(50+S/2.5);                        // понятный score 0..100 вместо opaque K
+return {S,score,delta:(score-50)*0.16,rows,warnings};}
 
+/* ===== UI ===== */
 function addHeaderButtons(){const anchor=document.getElementById('btnEdc')||document.getElementById('btnRights');if(!anchor||!anchor.parentElement)return;
 ['btnQ7ATT','btnQ7HAB','btnQ7LOP'].forEach(function(id){const o=document.getElementById(id);if(o)o.remove();});
 const b1=document.createElement('button');b1.className='hdr-btn';b1.id='btnQ7ATT';b1.textContent=pick(TXT.attBtn);
@@ -8469,25 +8456,22 @@ el.innerHTML='<div class="compat-overall"><div class="qci" style="font-size:1.6r
 
 function openHabModal(){openQ7(pick(TXT.habTitle));const h=getHab();
 let html='<div class="t120-warn">'+esc(pick(TXT.habWarn))+'</div>';
-html+='<label style="display:flex;align-items:center;gap:8px;margin:8px 0;font-weight:800;color:#8fd0f5;"><input type="checkbox" id="q7HabApply" style="width:18px;height:18px;accent-color:#4a90d9;"'+(state.flags.hab?' checked':'')+'> '+esc(pick(TXT.habApply))+'</label>';
 html+='<table class="compat-table"><tr><th>'+pick(TXT.habit)+'</th><th>'+esc(pick(TXT.partnerA))+'</th><th>'+esc(pick(TXT.partnerB))+'</th></tr>';
 HABITS.forEach(function(x){const row=h[x.id]||{a:habDefault(x),b:habDefault(x),name:''};
 html+='<tr><td style="color:#fff;font-weight:700;">'+esc(pick(x.n))+(x.custom?'<br><input id="q7Name_'+x.id+'" value="'+esc(row.name||'')+'" placeholder="name" style="margin-top:4px;background:#111;color:#fff;border:1px solid #444;border-radius:8px;padding:4px;width:130px;">':'')+'</td>';
 ['a','b'].forEach(function(side){html+='<td><select data-hab="'+x.id+'" data-side="'+side+'" style="background:#111;color:#fff;border:1px solid #444;border-radius:8px;padding:6px;">';
 x.o.forEach(function(op,idx){html+='<option value="'+idx+'"'+(Number(row[side])===idx?' selected':'')+'>'+esc(pick(op))+'</option>';});html+='</select></td>';});
 html+='</tr>';});
-html+='</table><div style="text-align:center;margin:14px 0;"><button class="btn" id="q7HabCalc">'+esc(pick(TXT.calc))+'</button></div><div id="q7HabOut"></div>';
+html+='</table><div id="q7HabOut"></div>';
 document.getElementById('q7Body').innerHTML=html;
-document.getElementById('q7HabApply').onchange=function(){state.flags.hab=this.checked;saveAll();const m=document.getElementById('q7ChkHAB');if(m)m.checked=this.checked;renderQ7();};
 document.querySelectorAll('[data-hab]').forEach(function(sel){sel.onchange=function(){
 const id=sel.getAttribute('data-hab'),side=sel.getAttribute('data-side');
 if(!h[id])h[id]={a:0,b:0};h[id][side]=Number(sel.value);state.hab=h;saveAll();renderHabOut();renderQ7();};});
 HABITS.filter(function(x){return x.custom;}).forEach(function(x){const inp=document.getElementById('q7Name_'+x.id);
 if(inp)inp.oninput=function(){if(!h[x.id])h[x.id]={a:0,b:0};h[x.id].name=inp.value;state.hab=h;saveAll();renderHabOut();};});
-document.getElementById('q7HabCalc').onclick=function(){renderHabOut();renderQ7();};
 renderHabOut();}
 function renderHabOut(){const out=document.getElementById('q7HabOut');if(!out)return;const r=computeHAB();
-let h='<div class="compat-overall"><div style="color:#aaa;">K_hab</div><div class="qci" style="font-size:2rem;color:'+color(r.score)+'">'+r.k.toFixed(3)+'</div><table class="compat-table"><tr><th>'+pick(TXT.habit)+'</th><th>'+pick(TXT.contrib)+'</th></tr>';
+let h='<div class="compat-overall"><div style="color:#aaa;">UF-8 score (0–100)</div><div class="qci" style="font-size:2rem;color:'+color(r.score)+'">'+r.score.toFixed(1)+'</div><div style="color:'+(r.delta>=0?'#6bcb77':'#ff6b6b')+';font-weight:800;">'+sgn(r.delta)+' '+pick(TXT.pts)+'</div><table class="compat-table"><tr><th>'+pick(TXT.habit)+'</th><th>'+pick(TXT.contrib)+'</th></tr>';
 r.rows.forEach(function(row){h+='<tr><td>'+esc(row.name)+'</td><td style="color:'+(row.c>=0?'#6bcb77':'#ff6b6b')+';font-weight:800;">'+(row.c>0?'+':'')+row.c.toFixed(2)+'</td></tr>';});
 h+='</table>';r.warnings.forEach(function(w){h+='<div style="color:#ff6b6b;font-weight:800;margin-top:6px;">⛔ '+esc(w)+'</div>';});h+='</div>';out.innerHTML=h;}
 
@@ -8522,7 +8506,6 @@ if(edc&&box.parentElement&&edc.parentElement===box.parentElement)box.parentEleme
 return box;}
 function currentCodes(){const a=document.getElementById('compatAInput'),b=document.getElementById('compatBInput');
 return {A:String(a?a.value:'').toUpperCase().trim(),B:String(b?b.value:'').toUpperCase().trim()};}
-
 function writeOverall(final,mode,base,uf6){const ov=document.getElementById('compatOverall');if(!ov||final==null)return;
 const col=color(final);
 const title=mode==='q7'?pick(TXT.final):mode==='uf6'?pick(TXT.overallUf6):pick(TXT.overallBase);
@@ -8543,45 +8526,109 @@ const att=(state.flags.att&&state.att.A&&state.att.B)?computeATT(state.att.A,sta
 const hab=state.flags.hab?computeHAB():null;
 const lop=(state.flags.lop&&state.lop.A&&state.lop.B)?computeLOP(codes.A,codes.B,state.lop.A,state.lop.B):null;
 let final=q;
-if(final!=null&&lop)final+=lop.qciDelta;
-if(final!=null&&att)final*=att.k;
-if(final!=null&&hab)final*=hab.k;
+if(final!=null&&att)final+=att.delta;
+if(final!=null&&hab)final+=hab.delta;
+if(final!=null&&lop)final+=lop.delta;
 const active=(att?1:0)+(hab?1:0)+(lop?1:0);
-window.QFTM7_RESULT={base:base?base.overall:null,withUf6:q,att,hab,lop,final};
-/* ВСЕГДА обновляем верхний балл и итог — даже когда все галочки сняты */
+window.QFTM7_RESULT={base:base?base.overall:null,withUf6:q,uf6:uf6,att:att,hab:hab,lop:lop,final:final,codes:codes};
 if(base&&final!=null){
 const col=color(final);
-const chips=[];if(att)chips.push('UF-7 K='+att.k.toFixed(3));if(hab)chips.push('UF-8 K='+hab.k.toFixed(3));if(lop)chips.push('UF-9 Δ='+(lop.qciDelta>=0?'+':'')+lop.qciDelta.toFixed(2));
+const chips=[];if(att)chips.push('UF-7 '+sgn(att.delta));if(hab)chips.push('UF-8 '+sgn(hab.delta));if(lop)chips.push('UF-9 '+sgn(lop.delta));
 if(ts)ts.innerHTML='<div style="color:#8fd0f5;font-size:0.74rem;font-weight:800;">'+(active?pick(TXT.final):pick(TXT.overallBase))+'</div><div class="q7ts-num" style="color:'+col+';text-shadow:0 0 16px '+col+';">'+final.toFixed(3)+'</div><div class="q7ts-verdict" style="color:'+col+';">'+esc(verdict(final))+'</div><div class="q7ts-chips">'+(chips.length?chips.join(' · '):'UF-1…UF-6')+'</div>';
 writeOverall(final,active?'q7':(uf6!=null?'uf6':'base'),base.overall,uf6);
 }
 if(!base){out.innerHTML='<div style="color:#ffd93d;">'+pick(TXT.needBase)+'</div>';return;}
-let h='<table class="compat-table"><tr><th>Layer</th><th>Value</th></tr>';
+let h='<table class="compat-table"><tr><th>Layer</th><th>Score / вклад</th></tr>';
 h+='<tr><td>'+pick(TXT.base)+'</td><td>'+base.overall.toFixed(3)+'</td></tr>';
 if(uf6!=null)h+='<tr><td>UF-6 EDC</td><td>'+uf6.toFixed(3)+'</td></tr>';
-if(att)h+='<tr><td>UF-7 ATT</td><td>K='+att.k.toFixed(3)+' · trap='+att.trap.toFixed(2)+(att.bothHigh>0?' · bothHigh='+att.bothHigh.toFixed(1):'')+'</td></tr>';
-if(hab)h+='<tr><td>UF-8 HAB</td><td>K='+hab.k.toFixed(3)+' · S='+hab.S.toFixed(2)+'</td></tr>';
-if(lop)h+='<tr><td>UF-9 LOP</td><td>ΔQCI='+(lop.qciDelta>=0?'+':'')+lop.qciDelta.toFixed(3)+'</td></tr>';
+if(att)h+='<tr><td>UF-7 ATT</td><td>'+att.score.toFixed(1)+' → <strong style="color:'+(att.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(att.delta)+'</strong> '+pick(TXT.pts)+(att.trap>0?' · trap '+att.trap.toFixed(1):'')+'</td></tr>';
+if(hab)h+='<tr><td>UF-8 HAB</td><td>'+hab.score.toFixed(1)+' → <strong style="color:'+(hab.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(hab.delta)+'</strong> '+pick(TXT.pts)+' · S='+hab.S.toFixed(1)+'</td></tr>';
+if(lop)h+='<tr><td>UF-9 LOP</td><td>'+lop.score.toFixed(1)+' → <strong style="color:'+(lop.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(lop.delta)+'</strong> '+pick(TXT.pts)+' · A '+sgn(lop.adjA)+' / B '+sgn(lop.adjB)+'</td></tr>';
 h+='</table><div style="color:#9bb8d8;font-size:0.72rem;margin-top:4px;">'+pick(TXT.soft)+'</div>';
 if(att&&att.trap>5)h+='<div style="color:#ff6b6b;font-weight:800;margin-top:6px;">⛔ '+pick(TXT.trap)+'</div>';
 if(att&&att.bothHigh>0)h+='<div style="color:#ff9f43;font-weight:800;margin-top:6px;">⚠️ '+pick(TXT.bothHigh)+'</div>';
 if(hab)hab.warnings.forEach(function(w){h+='<div style="color:#ff6b6b;font-weight:800;margin-top:6px;">⛔ '+esc(w)+'</div>';});
-if(lop){h+='<div style="margin-top:8px;color:#bbb;">'+esc(pick(TXT.partnerA))+': '+esc(lopLabel(state.lop.A.q))+' (W'+state.lop.A.W+'/O'+state.lop.A.O+') · '+esc(pick(TXT.partnerB))+': '+esc(lopLabel(state.lop.B.q))+' (W'+state.lop.B.W+'/O'+state.lop.B.O+')</div>'+lopTheoryBlock();}
+if(lop)h+='<div style="margin-top:8px;color:#bbb;">'+esc(pick(TXT.partnerA))+': '+esc(lopLabel(state.lop.A.q))+' (W'+state.lop.A.W+'/O'+state.lop.A.O+') · '+esc(pick(TXT.partnerB))+': '+esc(lopLabel(state.lop.B.q))+' (W'+state.lop.B.W+'/O'+state.lop.B.O+')</div>'+lopTheoryBlock();
 out.innerHTML=h;}
 
+/* ===== PNG card with UF-6..9 (replaces main export button) ===== */
+function svgToImage(svgText){return new Promise(function(res,rej){const img=new Image();const blob=new Blob([svgText],{type:'image/svg+xml;charset=utf-8'});const url=URL.createObjectURL(blob);img.onload=function(){URL.revokeObjectURL(url);res(img);};img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('svg'));};img.src=url;});}
+function dl(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);}
+async function exportCard7(){
+renderQ7();
+const R=window.QFTM7_RESULT;
+const codes=currentCodes();
+if(!R||!R.base||!validCode(codes.A)||!validCode(codes.B)){alert(pick(TXT.needBase));return;}
+const svgs=document.querySelectorAll('#compatCats .cat-svg svg');
+if(svgs.length<2){alert(pick(TXT.needBase));return;}
+const nameA=String((document.getElementById('compatNameAInput')||{}).value||'').slice(0,18);
+const nameB=String((document.getElementById('compatNameBInput')||{}).value||'').slice(0,18);
+const res=window.QFTM_COMPAT(codes.A,codes.B);
+const rows=[];
+for(let i=0;i<5;i++)rows.push({label:'UF-'+(i+1),v:res.uf[i]});
+if(R.uf6!=null)rows.push({label:'UF-6',v:R.uf6});
+if(R.att)rows.push({label:'UF-7',v:R.att.score});
+if(R.hab)rows.push({label:'UF-8',v:R.hab.score});
+if(R.lop)rows.push({label:'UF-9',v:R.lop.score});
+const W=1000,H=780+rows.length*36+80;
+try{
+const imgA=await svgToImage(svgs[0].outerHTML);
+const imgB=await svgToImage(svgs[1].outerHTML);
+const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+const ctx=canvas.getContext('2d');
+ctx.fillStyle='#0a0a0a';ctx.fillRect(0,0,W,H);
+ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='700 34px "Segoe UI",Inter,system-ui,sans-serif';
+ctx.fillText('QFTM-1024 • v7.0',W/2,56);
+ctx.drawImage(imgA,40,90,440,440);ctx.drawImage(imgB,520,90,440,440);
+ctx.font='700 26px "Segoe UI",Inter,system-ui,sans-serif';
+ctx.fillStyle='#8fd0f5';ctx.fillText((nameA?nameA+' • ':'')+codes.A,260,570);
+ctx.fillStyle='#8fd0f5';ctx.fillText((nameB?nameB+' • ':'')+codes.B,740,570);
+const fin=R.final;const fc=color(fin);
+ctx.fillStyle=fc;ctx.font='900 84px "Segoe UI",Inter,system-ui,sans-serif';
+ctx.fillText(fin.toFixed(3),W/2,680);
+ctx.font='700 26px "Segoe UI",Inter,system-ui,sans-serif';
+ctx.fillText(verdict(fin),W/2,730);
+let y=780;
+rows.forEach(function(r){
+ctx.textAlign='left';ctx.fillStyle='#bbb';ctx.font='600 18px "Segoe UI",Inter,system-ui,sans-serif';
+ctx.fillText(r.label,60,y);
+ctx.fillStyle='#222';ctx.fillRect(140,y-15,690,15);
+ctx.fillStyle=color(r.v);ctx.fillRect(140,y-15,690*(c100(r.v)/100),15);
+ctx.textAlign='right';ctx.fillStyle='#fff';ctx.fillText(r.v.toFixed(1),940,y);
+y+=36;});
+ctx.textAlign='center';ctx.fillStyle='#9bb8d8';ctx.font='600 16px "Segoe UI",Inter,system-ui,sans-serif';
+const dl7=[];if(R.att)dl7.push('UF-7 '+sgn(R.att.delta));if(R.hab)dl7.push('UF-8 '+sgn(R.hab.delta));if(R.lop)dl7.push('UF-9 '+sgn(R.lop.delta));
+ctx.fillText(pick(TXT.base)+' '+R.base.toFixed(3)+(dl7.length?'  ·  '+dl7.join('  '):''),W/2,y+10);
+ctx.fillStyle='#666';ctx.font='600 16px "Segoe UI",Inter,system-ui,sans-serif';
+ctx.fillText('© Daniil Vasilievich Myagkov • QFTM-1024 v7.0',W/2,H-24);
+canvas.toBlob(function(b){if(b)dl(b,'QFTM-7.0-couple-'+codes.A+'-'+codes.B+'.png');},'image/png');
+}catch(e){alert('PNG error: '+e.message);}
+}
+function hookExport(){const old=document.getElementById('btnCompatExport');if(!old)return;
+const nb=old.cloneNode(true);old.parentNode.replaceChild(nb,old);
+nb.addEventListener('click',exportCard7);}
+
+/* ===== live cats on code input + hooks ===== */
+let liveTimer=null;
 function hookCompat(){
 ['btnCompatCalc','btnCompatSwap'].forEach(function(id){const el=document.getElementById(id);if(el)el.addEventListener('click',function(){setTimeout(renderQ7,140);});});
-['compatAInput','compatBInput','compatNameAInput','compatNameBInput'].forEach(function(id){const el=document.getElementById(id);if(el)el.addEventListener('input',function(){setTimeout(renderQ7,160);});});
+['compatAInput','compatBInput'].forEach(function(id){const el=document.getElementById(id);if(el)el.addEventListener('input',function(){
+clearTimeout(liveTimer);
+liveTimer=setTimeout(function(){
+const c=currentCodes();
+if(validCode(c.A)&&validCode(c.B)){const bc=document.getElementById('btnCompatCalc');if(bc)bc.click();}
+},220);
+});});
+['compatNameAInput','compatNameBInput'].forEach(function(id){const el=document.getElementById(id);if(el)el.addEventListener('input',function(){setTimeout(renderQ7,160);});});
 const tab=document.querySelector('[data-tab="compat"]');if(tab)tab.addEventListener('click',function(){setTimeout(renderQ7,160);});
 const sel=document.getElementById('languageSelect');
 if(sel)sel.addEventListener('change',function(){setTimeout(function(){addHeaderButtons();ensureCompatBox();ensureEdcLegend();renderQ7();},80);});
-/* UF-6 тоже должен мгновенно обновлять итог 7.0 */
 const u6=document.getElementById('edcUf6Chk');if(u6)u6.addEventListener('change',function(){setTimeout(renderQ7,90);});
 ['edcStackA','edcStackB'].forEach(function(id){const el=document.getElementById(id);if(el)el.addEventListener('input',function(){setTimeout(renderQ7,90);});});}
-function initQ7(){addHeaderButtons();ensureCompatBox();ensureEdcLegend();ensureTopScore();hookCompat();renderQ7();console.log('QFTM 7.0 v3 loaded (clamp fixed, live top score, EDC legend, LOP theory)');}
+function initQ7(){addHeaderButtons();ensureCompatBox();ensureEdcLegend();ensureTopScore();hookExport();hookCompat();renderQ7();console.log('QFTM 7.0 v4 loaded (point deltas, live cats, full PNG)');}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initQ7);else initQ7();
 })();
 </script>
-<!-- QFTM 7.0 EXTENSION END (v3) -->
+<!-- QFTM 7.0 EXTENSION END (v4) -->
 </body>
 </html>
