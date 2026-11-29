@@ -8149,16 +8149,15 @@ var sel=document.getElementById('languageSelect');
 if(sel)sel.addEventListener('change',function(){label();if(ov.classList.contains('open'))renderModal();});
 })();
 </script>
-  <!-- QFTM 7.0 EXTENSION START (v6: 16 LOP subtypes + 16 ATT subtypes + focus fix) -->
+  <!-- QFTM 7.0 EXTENSION START (v7: NaN guard + LOP level gate) -->
 <script>
 (function(){
 'use strict';
 const ENABLE_QFTM7=true; if(!ENABLE_QFTM7)return;
 const PREFIX='qftm1024_';
 function LSg(k){try{return localStorage.getItem(PREFIX+k);}catch(e){return null;}}
-function LSs(k,v){try{localStorage.setItem(PREFIX+k,v);}catch(e){}}
 function Jget(k,d){try{const v=LSg(k);return v?JSON.parse(v):d;}catch(e){return d;}}
-function Jset(k,v){LSs(k,JSON.stringify(v));}
+function Jset(k,v){try{localStorage.setItem(PREFIX+k,JSON.stringify(v));}catch(e){}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
 function c100(x){return clamp(x,0,100);}
@@ -8225,7 +8224,7 @@ hHead:{ru:'H · 30 жёстких выборов',en:'H · 30 forced choices',es
 wHead:{ru:'W · тепло к партнёру (1 = нет … 5 = да)',en:'W · warmth to partner (1 = no … 5 = yes)',es:'W · calidez pareja',fr:'W · chaleur partenaire',zh:'W · 伴侣温暖'},
 oHead:{ru:'O · тепло к другим (1 = нет … 5 = да)',en:'O · warmth to others (1 = no … 5 = yes)',es:'O · calidez otros',fr:'O · chaleur autres',zh:'O · 对外界温暖'},
 lopTheoryTitle:{ru:'📖 16 подтипов LOP: две линии и матрица пар',en:'📖 16 LOP subtypes: two lines and the pair matrix',es:'📖 16 subtipos LOP',fr:'📖 16 sous-types LOP',zh:'📖 LOP 16 亚型'},
-lopTheory:{ru:'LOP измеряет КУДА течёт тепло: W = партнёру, O = остальным. Правило 2×: если одна шкала превосходит другую вдвое и более — это линия конфликта, иначе линия нормы. Линия конфликта (доля тепла партнёру P=W/(W+O)): SC-1 (всем 90–100, партнёру почти ничего) → SC-2 → SC-3 → SC-4 (всем 51–60) → переход → LA-4 (разбавленный лазер, ~70/30) → LA-3 → LA-2 → LA-1 (фанатичный лазер, ≥90 партнёру). Линия нормы (среднее тепло L): CD-1 (полный холод) → CD-2 → CD-3 → CD-4 → SU-4 → SU-3 → SU-2 → SU-1 (полное солнце). Матрица пар (симметричная): у Солнца лучше всего с Солнцем, затем Лазер, Витрина, Холод; у Лазера: Лазер, Солнце, Холод, Витрина; Витрина лучше всего ладит с Солнцем, Холод — с Лазером. Сила эффекта умножается на выраженность подтипов: LA-1+SC-4 мягче, чем LA-1+SC-1; LA+CD-4 мягче, чем LA+CD-1.',en:'LOP measures WHERE warmth flows: W = to partner, O = to others. The 2× rule: if one scale exceeds the other twofold or more it is the conflict line, otherwise the norm line. Conflict line (partner share P=W/(W+O)): SC-1 (90–100 to everyone, almost nothing to partner) → SC-2 → SC-3 → SC-4 (51–60 to everyone) → crossover → LA-4 (diluted laser, ~70/30) → LA-3 → LA-2 → LA-1 (fanatic laser, ≥90 to partner). Norm line (mean warmth L): CD-1 (full cold) → … → CD-4 → SU-4 → … → SU-1 (full sun). Symmetric pair matrix: Sun best with Sun, then Laser, Showcase, Cold; Laser: Laser, Sun, Cold, Showcase; Showcase pairs best with Sun, Cold with Laser. Effect strength scales with subtype severity: LA-1+SC-4 is milder than LA-1+SC-1; LA+CD-4 milder than LA+CD-1.',es:'LOP mide HACIA DÓNDE fluye el calor; regla 2×; dos líneas de 8 pasos; matriz simétrica de parejas.',fr:'LOP mesure OÙ va la chaleur ; règle 2× ; deux lignes de 8 pas ; matrice symétrique.',zh:'LOP 测量温暖流向；2× 规则；两条 8 级线；对称配对矩阵。'},
+lopTheory:{ru:'LOP измеряет КУДА течёт тепло: W = партнёру, O = остальным. Две оси: ДОЛЯ P=W/(W+O) и УРОВЕНЬ L=(W+O)/2. Чтобы попасть в линию конфликта (Лазер/Витрина), нужно не только экстремальное P, но и достаточный общий уровень L≥35 — иначе человек просто изолирован или беден теплом везде, и это линия нормы. Линия конфликта: SC-1 (всем 90–100, партнёру почти ничего) → SC-2 → SC-3 → SC-4 (всем 51–60) → переход → LA-4 (разбавленный лазер ~70/30) → LA-3 → LA-2 → LA-1 (фанатичный лазер ≥90 партнёру). Линия нормы: CD-1 (полный холод) → CD-2 → CD-3 → CD-4 → SU-4 → SU-3 → SU-2 → SU-1 (полное солнце). Матрица пар симметрична: у Солнца лучше всего с Солнцем, затем Лазер, Витрина, Холод; у Лазера: Лазер, Солнце, Холод, Витрина. Сила эффекта умножается на выраженность подтипов: LA-1+SC-4 мягче, чем LA-1+SC-1.',en:'LOP measures WHERE warmth flows: W = to partner, O = to others. Two axes: SHARE P=W/(W+O) and LEVEL L=(W+O)/2. To enter the conflict line (Laser/Showcase) you need extreme P AND sufficient overall level L≥35 — otherwise the person is merely isolated or poor in warmth everywhere, which belongs to the norm line. Conflict line: SC-1 → SC-2 → SC-3 → SC-4 → LA-4 (diluted laser ~70/30) → LA-3 → LA-2 → LA-1 (fanatic laser ≥90 to partner). Norm line: CD-1 (full cold) → CD-2 → CD-3 → CD-4 → SU-4 → SU-3 → SU-2 → SU-1 (full sun). Symmetric pair matrix: Sun best with Sun, then Laser, Showcase, Cold; Laser: Laser, Sun, Cold, Showcase. Effect strength scales with subtype severity.',es:'LOP mide HACIA DÓNDE fluye el calor; dos ejes: proporción y nivel total; regla L≥35 para la línea de conflicto.',fr:'LOP mesure OÙ va la chaleur ; deux axes : part et niveau total ; règle L≥35 pour la ligne de conflit.',zh:'LOP 测量温暖流向；两个轴：份额与总水平；进入冲突线需 L≥35。'},
 attTheoryTitle:{ru:'📖 16 подтипов привязанности',en:'📖 16 attachment subtypes',es:'📖 16 subtipos de apego',fr:'📖 16 sous-types d’attachement',zh:'📖 依恋 16 亚型'},
 attTheory:{ru:'Каждый стиль (SE надёжный, PR тревожно-ищущий, DS избегающе-дистанцирующийся, FE тревожно-избегающий) получает подуровень 1–4 по силе выраженности (насколько ANX/AVO далеки от 50). Матрица пар симметрична: SE×SE = максимум; PR×DS = тревожно-избегающая ловушка (минимум); DS×DS = отстранённая стабильность; FE×FE = хаос. Вклад пары умножается на выраженность подтипов, поэтому мягкие варианты дают мягкие эффекты.',en:'Each style (SE secure, PR preoccupied, DS dismissing, FE fearful) gets sublevel 1–4 by severity (how far ANX/AVO are from 50). The pair matrix is symmetric: SE×SE = max; PR×DS = anxious-avoidant trap (min); DS×DS = detached stability; FE×FE = chaos. Pair contribution scales with subtype severity, so mild variants give mild effects.',es:'Cada estilo recibe subnivel 1–4; matriz simétrica de parejas.',fr:'Chaque style reçoit un sous-niveau 1–4 ; matrice symétrique.',zh:'每种风格获 1–4 亚级；对称配对矩阵。'},
 edcLegendTitle:{ru:'🔎 Что значит каждый код приоритета',en:'🔎 What each priority code means',es:'🔎 Qué significa cada código',fr:'🔎 Signification des codes',zh:'🔎 代码含义'},
@@ -8238,19 +8237,26 @@ uf8plain:{ru:'Полоса 0–100 = бытовая совместимость. 
 uf9name:{ru:'UF-9 — Тепло к партнёру: матрица 16 подтипов',en:'UF-9 — Partner warmth: 16-subtype matrix',es:'UF-9 — Calidez: matriz de 16 subtipos',fr:'UF-9 — Chaleur : matrice de 16 sous-types',zh:'UF-9 — 伴侣温暖：16 亚型矩阵'},
 uf9plain:{ru:'Полоса 0–100 = совместимость тепловых профилей (LA/SC/CD/SU × 1–4) по симметричной матрице. Солнце ладит с Солнцем лучше всего; Лазер с Витриной — хуже всего; мягкие подтипы смягчают и бонусы, и штрафы.',en:'Bar 0–100 = warmth-profile compatibility (LA/SC/CD/SU × 1–4) via the symmetric matrix. Sun pairs best with Sun; Laser with Showcase is worst; mild subtypes soften both bonuses and penalties.',es:'Barra 0–100 = compatibilidad de perfiles de calidez.',fr:'Barre 0–100 = compatibilité des profils de chaleur.',zh:'0–100 条 = 温暖剖面兼容性。'},
 noDataAtt:{ru:'Нет данных: пройди тест ATT кнопкой «🔗 ATT» в шапке для обоих партнёров.',en:'No data: take the ATT test via the “🔗 ATT” header button for both partners.',es:'Sin datos: haz el test ATT para ambas parejas.',fr:'Pas de données : passez le test ATT pour les deux partenaires.',zh:'无数据：请为双方完成 ATT 测试。'},
-noDataLop:{ru:'Нет данных: пройди тест LOP кнопкой «💘 LOP» в шапке для обоих партнёров.',en:'No data: take the LOP test via the “💘 LOP” header button for both partners.',es:'Sin datos: haz el test LOP para ambas parejas.',fr:'Pas de données : passez le test LOP pour les deux partenaires.',zh:'无数据：请为双方完成 LOP 测试。'}
+noDataLop:{ru:'Нет данных: пройди тест LOP кнопкой «💘 LOP» в шапке для обоих партнёров.',en:'No data: take the LOP test via the “💘 LOP” header button for both partners.',es:'Sin datos: haz el test LOP para ambas parejas.',fr:'Pas de données : passez le test LOP pour les deux partenaires.',zh:'无数据：请为双方完成 LOP 测试。'},
+staleData:{ru:'Данные теста сохранены старой версией — пересдай тест заново (кнопка 🔗 ATT / 💘 LOP).',en:'Test data saved by an older version — retake the test (🔗 ATT / 💘 LOP buttons).',es:'Datos antiguos: rehaz el test.',fr:'Données anciennes : refaites le test.',zh:'旧版本数据：请重测。'}
 };
 const LIKERT={ru:['Совершенно нет','Скорее нет','Нейтрально','Скорее да','Совершенно да'],en:['Strongly no','Rather no','Neutral','Rather yes','Strongly yes'],es:['No fuerte','Más bien no','Neutral','Más bien sí','Sí fuerte'],fr:['Non fort','Plutôt non','Neutre','Plutôt oui','Oui fort'],zh:['强烈否','较否','中立','较是','强烈是']};
 function likertLegend(){const L=LIKERT[lang()]||LIKERT.en;return '<div class="q7-legend">'+L.map(function(x,i){return '<b>'+(i+1)+'</b> — '+esc(x);}).join(' &nbsp;•&nbsp; ')+'</div>';}
 const EDC_NAMES={BD:{ru:'Тело',en:'Body'},CA:{ru:'Карьера',en:'Career'},MN:{ru:'Деньги',en:'Money'},SP:{ru:'Партнёр',en:'Partner'},PA:{ru:'Родители',en:'Parents'},CH:{ru:'Дети',en:'Children'},FR:{ru:'Друзья',en:'Friends'},ST:{ru:'Социум',en:'Social'},HO:{ru:'Хобби',en:'Hobby'},GR:{ru:'Рост',en:'Growth'},SX:{ru:'Секс',en:'Sex'}};
 
-/* ===== matrices & severity (v6) ===== */
+/* ===== matrices & severity ===== */
 const SEV=[1.0,0.72,0.48,0.28];
 const LOP_M={SU:{SU:100,LA:88,SC:62,CD:48},LA:{SU:88,LA:96,SC:30,CD:58},SC:{SU:62,LA:30,SC:55,CD:40},CD:{SU:48,LA:58,SC:40,CD:25}};
 const ATT_M={SE:{SE:100,PR:70,DS:74,FE:62},PR:{SE:70,PR:46,DS:26,FE:40},DS:{SE:74,PR:26,DS:50,FE:30},FE:{SE:62,PR:40,DS:30,FE:34}};
-function pairScore(M,qa,na,qb,nb){return 50+(M[qa][qb]-50)*Math.sqrt(SEV[na-1]*SEV[nb-1]);}
+function pairScore(M,qa,na,qb,nb){
+if(!qa||!qb||!na||!nb||!M[qa]||M[qa][qb]==null)return null;   // NaN-guard v7
+return 50+(M[qa][qb]-50)*Math.sqrt(SEV[clamp(na,1,4)-1]*SEV[clamp(nb,1,4)-1]);
+}
 function lopQuadName(q){return q==='LA'?pick(TXT.laser):q==='SU'?pick(TXT.sun):q==='SC'?pick(TXT.showcase):pick(TXT.cold);}
 function attQuadName(q){return q==='SE'?pick(TXT.secure):q==='PR'?pick(TXT.preoccupied):q==='DS'?pick(TXT.dismissing):pick(TXT.fearful);}
+/* validation helpers: reject records made by old versions */
+function attValid(r){return r&&typeof r.anx==='number'&&typeof r.avo==='number'&&r.q&&r.n>=1&&r.n<=4;}
+function lopValid(r){return r&&typeof r.W==='number'&&typeof r.O==='number'&&r.q&&r.n>=1&&r.n<=4;}
 
 const ATT_ITEMS=[
 {a:'anx',r:false,t:{ru:'Когда партнёр долго не отвечает, я начинаю думать, что между нами что-то не так.',en:'When my partner takes long to reply, I think something is wrong between us.'}},
@@ -8355,7 +8361,7 @@ function habDefault(x){return x.kind==='S'?1:0;}
 let state={att:Jget('q7_att',{A:null,B:null}),lop:Jget('q7_lop',{A:null,B:null}),hab:Jget('q7_hab',{}),flags:Jget('q7_flags',{att:false,hab:false,lop:false})};
 function saveAll(){Jset('q7_att',state.att);Jset('q7_lop',state.lop);Jset('q7_hab',state.hab);Jset('q7_flags',state.flags);}
 
-/* ===== scoring v6 ===== */
+/* ===== scoring v7 ===== */
 function scoreATT(ans){const sum={anx:0,avo:0},cnt={anx:0,avo:0};
 for(let i=0;i<ATT_ITEMS.length;i++){const it=ATT_ITEMS[i],v=ans[i];const val=it.r?(5-v):(v-1);sum[it.a]+=val*25;cnt[it.a]++;}
 const anx=Math.round(sum.anx/cnt.anx),avo=Math.round(sum.avo/cnt.avo);
@@ -8363,8 +8369,10 @@ let q;if(anx<50&&avo<50)q='SE';else if(anx>=50&&avo<50)q='PR';else if(anx<50&&av
 const inten=Math.max(Math.abs(anx-50),Math.abs(avo-50))/50;
 const n=inten>=0.6?1:inten>=0.4?2:inten>=0.22?3:4;
 return {anx,avo,q,n,code:q+'-'+n};}
-function computeATT(A,B){if(!A||!B)return null;
-const score=c100(pairScore(ATT_M,A.q,A.n,B.q,B.n));
+function computeATT(A,B){if(!attValid(A)||!attValid(B))return null;
+const ps=pairScore(ATT_M,A.q,A.n,B.q,B.n);
+if(ps==null)return null;
+const score=c100(ps);
 const trap=((A.q==='PR'&&B.q==='DS')||(A.q==='DS'&&B.q==='PR'))?1:0;
 const bothHigh=(A.q!=='SE'&&B.q!=='SE'&&A.n<=2&&B.n<=2)?1:0;
 return {score,delta:(score-50)*0.16,trap,bothHigh};}
@@ -8374,17 +8382,18 @@ const H=Math.round((hSum+750)/1500*100);
 function avg(items,arr){let s=0;for(let i=0;i<items.length;i++){const v=arr[i];s+=(items[i].r?(5-v):(v-1))*25;}return Math.round(s/items.length);}
 const W=avg(LOP_W,wA),O=avg(LOP_O,oA);
 const selectivity=Math.round(0.45*H+0.55*((W-O+100)/2));
-/* v6 classification: 2x rule -> conflict line, else norm line; 8 steps each */
+/* v7 classification: SHARE P + LEVEL L gate (fixes W=42/O=0 -> LA-1 bug) */
 const sumWO=W+O;const P=sumWO<4?0.5:W/sumWO;const L=sumWO/2;
 let q,n;
-if(P>=0.667){q='LA';n=P>=0.90?1:P>=0.80?2:P>=0.73?3:4;}
-else if(P<=0.333){q='SC';n=P<=0.10?1:P<=0.20?2:P<=0.27?3:4;}
-else if(L<=55){q='CD';n=L<=20?1:L<=35?2:L<=45?3:4;}
+if(L>=35&&P>=0.667){q='LA';n=P>=0.90?1:P>=0.80?2:P>=0.73?3:4;}
+else if(L>=35&&P<=0.333){q='SC';n=P<=0.10?1:P<=0.20?2:P<=0.27?3:4;}
+else if(L<35){q='CD';n=L<=12?1:L<=22?2:L<=30?3:4;}
 else{q='SU';n=L>85?1:L>75?2:L>65?3:4;}
 return {W,O,H,selectivity,q,n,code:q+'-'+n};}
-function computeLOP(cA,cB,A,B){if(!A||!B||!validCode(cA)||!validCode(cB))return null;
-const score=c100(pairScore(LOP_M,A.q,A.n,B.q,B.n));
-return {score,delta:(score-50)*0.16};}
+function computeLOP(cA,cB,A,B){if(!lopValid(A)||!lopValid(B)||!validCode(cA)||!validCode(cB))return null;
+const ps=pairScore(LOP_M,A.q,A.n,B.q,B.n);
+if(ps==null)return null;
+return {score:c100(ps),delta:(c100(ps)-50)*0.16};}
 function getHab(){const h=state.hab||{};HABITS.forEach(function(x){if(!h[x.id])h[x.id]={a:habDefault(x),b:habDefault(x),name:'',kind:x.kind};});return h;}
 function computeHAB(){const h=getHab();let S=0;const rows=[],warnings=[];
 HABITS.forEach(function(x){const row=h[x.id]||{a:habDefault(x),b:habDefault(x)};
@@ -8524,7 +8533,6 @@ box.innerHTML='<div style="font-weight:900;color:#8fd0f5;margin-bottom:6px;">'+p
 ['ATT','HAB','LOP'].forEach(function(k){const chk=document.getElementById('q7Chk'+k);
 chk.checked=!!state.flags[k.toLowerCase()];
 chk.onchange=function(){state.flags[k.toLowerCase()]=chk.checked;saveAll();renderQ7();};});}
-/* FIX v6: move UF-6 above ONLY if it is not already in place (moving steals focus) */
 const edc=document.getElementById('edcCompatBox');
 if(edc&&box.parentElement&&edc.parentElement===box.parentElement&&edc.nextSibling!==box){box.parentElement.insertBefore(edc,box);}
 return box;}
@@ -8535,7 +8543,7 @@ const col=gray?'#555':color(score);
 return '<div class="uf-card"><div class="uf-head"><span class="uf-name">'+esc(name)+'</span><span class="uf-score" style="color:'+col+';">'+(gray?'—':score.toFixed(1))+'</span></div>'+
 '<div class="uf-bar"><div class="uf-fill" style="width:'+(gray?0:clamp(score,0,100)).toFixed(1)+'%;background:'+col+';"></div></div>'+
 refHtml+
-(gray?'':'<div class="uf-ref" style="color:#bcd6f5;margin-top:6px;">💡 '+esc(pick(TXT.deltaLine))+'<strong style="color:'+(delta>=0?'#6bcb77':'#ff6b6b')+';">'+sgn(delta)+'</strong> '+esc(pick(TXT.pts))+'</div>')+
+(gray?'':'<div class="uf-ref" style="color:#bcd6f5;margin-top:6px;">💡 '+esc(pick(TXT.deltaLine))+'<strong style="color:'+(delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(delta)+'</strong> '+esc(pick(TXT.pts))+'</div>')+
 '</div>';}
 function writeOverall(final,mode,base,uf6){const ov=document.getElementById('compatOverall');if(!ov||final==null)return;
 const col=color(final);
@@ -8574,6 +8582,7 @@ if(attOn){
 if(att){ch+=ufCard(pick(TXT.uf7name),att.score,att.delta,
 '<div class="uf-ref">'+esc(pick(TXT.uf7plain))+'</div>'+
 '<div class="uf-ref">'+esc(pick(TXT.partnerA))+': '+esc(attQuadName(state.att.A.q))+' '+esc(state.att.A.code)+' (ANX '+state.att.A.anx+' / AVO '+state.att.A.avo+') · '+esc(pick(TXT.partnerB))+': '+esc(attQuadName(state.att.B.q))+' '+esc(state.att.B.code)+' (ANX '+state.att.B.anx+' / AVO '+state.att.B.avo+')</div>',false);}
+else if(state.att.A&&state.att.B&&!attValid(state.att.A)&&!attValid(state.att.B)){ch+=ufCard(pick(TXT.uf7name),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+esc(pick(TXT.staleData))+'</div>',true);}
 else ch+=ufCard(pick(TXT.uf7name),0,0,'<div class="uf-ref">'+esc(pick(TXT.noDataAtt))+'</div>',true);
 }
 if(habOn){ch+=ufCard(pick(TXT.uf8name),hab.score,hab.delta,
@@ -8583,6 +8592,7 @@ if(lopOn){
 if(lop){ch+=ufCard(pick(TXT.uf9name),lop.score,lop.delta,
 '<div class="uf-ref">'+esc(pick(TXT.uf9plain))+'</div>'+
 '<div class="uf-ref">'+esc(pick(TXT.partnerA))+': '+esc(lopQuadName(state.lop.A.q))+' '+esc(state.lop.A.code)+' (W'+state.lop.A.W+'/O'+state.lop.A.O+') · '+esc(pick(TXT.partnerB))+': '+esc(lopQuadName(state.lop.B.q))+' '+esc(state.lop.B.code)+' (W'+state.lop.B.W+'/O'+state.lop.B.O+')</div>',false);}
+else if(state.lop.A&&state.lop.B&&!lopValid(state.lop.A)&&!lopValid(state.lop.B)){ch+=ufCard(pick(TXT.uf9name),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+esc(pick(TXT.staleData))+'</div>',true);}
 else ch+=ufCard(pick(TXT.uf9name),0,0,'<div class="uf-ref">'+esc(pick(TXT.noDataLop))+'</div>',true);
 }
 cards.innerHTML=ch;}
@@ -8590,9 +8600,9 @@ if(!base){out.innerHTML='<div style="color:#ffd93d;">'+pick(TXT.needBase)+'</div
 let h='<table class="compat-table"><tr><th>Layer</th><th>Score / вклад</th></tr>';
 h+='<tr><td>'+pick(TXT.base)+'</td><td>'+base.overall.toFixed(3)+'</td></tr>';
 if(uf6!=null)h+='<tr><td>UF-6 EDC</td><td>'+uf6.toFixed(3)+'</td></tr>';
-if(attOn)h+=att?('<tr><td>UF-7 ATT</td><td>'+att.score.toFixed(1)+' → <strong style="color:'+(att.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(att.delta)+'</strong> · '+esc(state.att.A.code)+'×'+esc(state.att.B.code)+'</td></tr>'):('<tr><td>UF-7 ATT</td><td style="color:#ffd93d;">'+esc(pick(TXT.noDataAtt))+'</td></tr>');
+if(attOn)h+=att?('<tr><td>UF-7 ATT</td><td>'+att.score.toFixed(1)+' → <strong style="color:'+(att.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(att.delta)+'</strong> · '+esc(state.att.A.code)+'×'+esc(state.att.B.code)+'</td></tr>'):('<tr><td>UF-7 ATT</td><td style="color:#ffd93d;">'+esc((state.att.A&&state.att.B&&!attValid(state.att.A))||(!state.att.A||!state.att.B)?pick(TXT.noDataAtt):pick(TXT.staleData))+'</td></tr>');
 if(habOn)h+='<tr><td>UF-8 HAB</td><td>'+hab.score.toFixed(1)+' → <strong style="color:'+(hab.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(hab.delta)+'</strong> · S='+hab.S.toFixed(1)+'</td></tr>';
-if(lopOn)h+=lop?('<tr><td>UF-9 LOP</td><td>'+lop.score.toFixed(1)+' → <strong style="color:'+(lop.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(lop.delta)+'</strong> · '+esc(state.lop.A.code)+'×'+esc(state.lop.B.code)+'</td></tr>'):('<tr><td>UF-9 LOP</td><td style="color:#ffd93d;">'+esc(pick(TXT.noDataLop))+'</td></tr>');
+if(lopOn)h+=lop?('<tr><td>UF-9 LOP</td><td>'+lop.score.toFixed(1)+' → <strong style="color:'+(lop.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(lop.delta)+'</strong> · '+esc(state.lop.A.code)+'×'+esc(state.lop.B.code)+'</td></tr>'):('<tr><td>UF-9 LOP</td><td style="color:#ffd93d;">'+esc((state.lop.A&&state.lop.B&&!lopValid(state.lop.A))||(!state.lop.A||!state.lop.B)?pick(TXT.noDataLop):pick(TXT.staleData))+'</td></tr>');
 h+='</table><div style="color:#9bb8d8;font-size:0.72rem;margin-top:4px;">'+pick(TXT.soft)+'</div>';
 if(att&&att.trap)h+='<div style="color:#ff6b6b;font-weight:800;margin-top:6px;">⛔ '+pick(TXT.trap)+'</div>';
 if(att&&att.bothHigh)h+='<div style="color:#ff9f43;font-weight:800;margin-top:6px;">⚠️ '+pick(TXT.bothHigh)+'</div>';
@@ -8646,8 +8656,8 @@ y+=36;});
 ctx.textAlign='center';ctx.fillStyle='#9bb8d8';ctx.font='600 16px "Segoe UI",Inter,system-ui,sans-serif';
 const dl7=[];if(R.att)dl7.push('UF-7 '+sgn(R.att.delta));if(R.hab)dl7.push('UF-8 '+sgn(R.hab.delta));if(R.lop)dl7.push('UF-9 '+sgn(R.lop.delta));
 let sub='';
-if(state.att.A&&state.att.B)sub+=state.att.A.code+'×'+state.att.B.code+'  ';
-if(state.lop.A&&state.lop.B)sub+=state.lop.A.code+'×'+state.lop.B.code;
+if(state.att.A&&state.att.B&&attValid(state.att.A))sub+=state.att.A.code+'×'+state.att.B.code+'  ';
+if(state.lop.A&&state.lop.B&&lopValid(state.lop.A))sub+=state.lop.A.code+'×'+state.lop.B.code;
 ctx.fillText(pick(TXT.base)+' '+R.base.toFixed(3)+(dl7.length?'  ·  '+dl7.join('  '):'')+(sub?'  ·  '+sub:''),W/2,y+10);
 ctx.fillStyle='#666';ctx.font='600 16px "Segoe UI",Inter,system-ui,sans-serif';
 ctx.fillText('© Daniil Vasilievich Myagkov • QFTM-1024 v7.0',W/2,H-24);
@@ -8675,10 +8685,10 @@ const sel=document.getElementById('languageSelect');
 if(sel)sel.addEventListener('change',function(){setTimeout(function(){addHeaderButtons();ensureCompatBox();ensureEdcLegend();renderQ7();},80);});
 const u6=document.getElementById('edcUf6Chk');if(u6)u6.addEventListener('change',function(){setTimeout(renderQ7,90);});
 ['edcStackA','edcStackB'].forEach(function(id){const el=document.getElementById(id);if(el)el.addEventListener('input',function(){setTimeout(renderQ7,120);});});}
-function initQ7(){addHeaderButtons();ensureCompatBox();ensureEdcLegend();ensureTopScore();ensureCardsBox();hookExport();hookCompat();renderQ7();console.log('QFTM 7.0 v6 loaded (16 LOP + 16 ATT subtypes, focus fix)');}
+function initQ7(){addHeaderButtons();ensureCompatBox();ensureEdcLegend();ensureTopScore();ensureCardsBox();hookExport();hookCompat();renderQ7();console.log('QFTM 7.0 v7 loaded (NaN guard + LOP level gate)');}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initQ7);else initQ7();
 })();
 </script>
-<!-- QFTM 7.0 EXTENSION END (v6) -->
+<!-- QFTM 7.0 EXTENSION END (v7) -->
 </body>
 </html>
