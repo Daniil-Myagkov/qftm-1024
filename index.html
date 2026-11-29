@@ -2022,7 +2022,7 @@ animation: fadeInUp 0.3s ease;
 (function() {
   const AUTHOR = 'Daniil Vasilievich Myagkov';
   const AUTHOR_RU = 'Мягков Даниил Васильевич';
-  const VERSION = '7.2';
+  const VERSION = '7.3';
   const RIGHTS_YEAR = '2026';
 
   // ===== Storage with migration from old fftm1024_* keys =====
@@ -7518,7 +7518,7 @@ z3:{en:'Near (green)',ru:'Близкое (зелёная)',es:'Cercano (verde)',
 z4:{en:'Mid (yellow, neutral)',ru:'Середина (жёлтая, нейтраль)',es:'Medio (amarillo, neutro)',fr:'Médian (jaune, neutre)',zh:'中间（黄，中性）'},
 z5:{en:'Far (orange, friction)',ru:'Дальнее (оранжевая, трение)',es:'Lejano (naranja, fricción)',fr:'Lointain (orange, friction)',zh:'遥远（橙，摩擦）'},
 z6:{en:'Main enemy (red)',ru:'Главный враг (красная)',es:'Enemigo principal (rojo)',fr:'Ennemi principal (rouge)',zh:'主要敌人（红）'},
-chk:{en:'🧪 UF-6 · Energy alignment (weight = 2× a standard UF)',ru:'🧪 UF-6 · Согласование энергии (вес = 2× обычной UF)',es:'🧪 UF-6 · Alineación energética (peso = 2× UF estándar)',fr:'🧪 UF-6 · Alignement énergétique (poids = 2× UF standard)',zh:'🧪 UF-6 · 能量对齐（权重 = 2× 标准 UF）'},
+chk:{en:'🧭 UF-6 · Energy alignment (weight = 2× a standard UF)',ru:'🧭 UF-6 · Согласование энергии (вес = 2× обычной UF)',es:'🧪 UF-6 · Alineación energética (peso = 2× UF estándar)',fr:'🧪 UF-6 · Alignement énergétique (poids = 2× UF standard)',zh:'🧪 UF-6 · 能量对齐（权重 = 2× 标准 UF）'},
 chkNote:{en:'Off by default. When on: the two full 11-code stacks are compared across 6 zones (cyan supercore → red enemy) by similarity/opposition math (Children ×2 stake) plus a GLOBAL neuroticism pairing term. Cyan supercore matches give the biggest bonuses (SP +30, CH +22); a rank gradient makes 1st place worth more than 3rd even inside the same zone. UF-6 joins the five UF scales and QCI is recomputed as (QCI + 0.5·UF-6)/1.5, labelled experimental, 3 decimals.',ru:'По умолчанию выкл. Когда вкл: два полных стека из 11 кодов сравниваются по 6 зонам (циан-суперъядро → красный враг) математикой сходства/разрыва (ставка Детей ×2) плюс ГЛОБАЛЬНЫЙ член пары по нейротизму. Совпадения циан-суперъядра дают наибольшие бонусы (SP +30, CH +22); ранговый градиент делает 1-е место дороже 3-го даже внутри одной зоны. UF-6 встаёт рядом с пятью UF, и QCI пересчитывается как (QCI + 0.5·UF-6)/1.5 с пометкой «экспериментально», 3 знака.',es:'Desactivado por defecto. Al activar: las dos pilas completas de 11 códigos se comparan en 6 zonas (cian → rojo) por similitud/oposición (Hijos ×2) más un término GLOBAL de neuroticismo. Los matches de supernúcleo cian dan los mayores bonos (SP +30, CH +22); un gradiente de puesto hace que el 1º valga más que el 3º incluso en la misma zona. UF-6 se une a las cinco UF y el QCI se recalcula (QCI + 0.5·UF-6)/1.5, experimental, 3 decimales.',fr:'Désactivé par défaut. Activé : les deux piles complètes de 11 codes sont comparées sur 6 zones (cyan → rouge) par similarité/opposition (Enfants ×2) plus un terme GLOBAL de névrosisme. Les correspondances de super-noyau cyan donnent les plus gros bonus (SP +30, CH +22) ; un gradient de rang rend la 1ʳ place plus forte que la 3ᵉ même dans la même zone. UF-6 rejoint les cinq UF et le QCI est recalculé (QCI + 0.5·UF-6)/1.5, expérimental, 3 décimales.',zh:'默认关闭。开启后：两个完整 11 码栈跨 6 区（青超核心 → 红敌）按相似/相反数学（孩子 ×2 权重）加全局神经质配对项比较。青色超核心匹配给出最大奖金（SP +30, CH +22）；名次梯度使第 1 名比第 3 名更值钱，即使同区。UF-6 加入五个 UF，QCI 以 (QCI + 0.5·UF-6)/1.5 重算，实验性，3 位小数。'},
 stA:{en:'Stack A (all 11, in order)',ru:'Стек A (все 11, по порядку)',es:'Pila A (las 11, en orden)',fr:'Pile A (les 11, en ordre)',zh:'栈 A（全 11，按序）'},
 stB:{en:'Stack B (all 11, in order)',ru:'Стек B (все 11, по порядку)',es:'Pila B (las 11, en orden)',fr:'Pile B (les 11, en ordre)',zh:'栈 B（全 11，按序）'},
@@ -8726,134 +8726,577 @@ function initQ7(){addHeaderButtons();ensureCompatBox();ensureEdcLegend();ensureT
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initQ7);else initQ7();
 })();
 </script>
-<!-- QFTM 7.0 EXTENSION END (v8) -->
-  <!-- QFTM 7.3 INNOVATION START — UF-10 ARKL (Appreciate Reality Keep Love) -->
+<!-- QFTM 7.3 INNOVATION START — UF-10 ARKL v2 (Appreciate Reality Keep Love) -->
 <script>
 /* ============================================================
-   QFTM-1024 :: v7.3 INNOVATION — UF-10 ARKL
+   QFTM-1024 :: v7.3 INNOVATION — UF-10 ARKL (revision 2)
    Gratitude & Presence Index · 64 questions · 4 spheres
+   
+   CHANGES in revision 2:
+   - Sphere "Future" replaced with "Time & Legacy" (appreciating
+     what already exists across time: history, continuation, memory)
+   - All mentions of children removed from relationship sphere
+   - Full translations added for ALL 5 languages (ru/en/es/fr/zh)
+   - Likert legend visually split: red(1-2)/neutral(3)/green(4-5)
+   - Answer buttons color-coded on selection
+   
    Scale: 0–30 LFC | 31–50 KLP | 51–70 RKL | 71–100 ARL
-   Integration: Compatibility module alongside UF-7/8/9
-   © 2026 Daniil Vasilievich Myagkov. All rights reserved.
+   Weight on QCI: capped at ±6 points (experimental, soft).
+   
+   © 2026 Daniil Vasilevich Myagkov. Heuristic, not clinical.
 ============================================================ */
 (function(){'use strict';
-
-// ===================== I18N =====================
-var ARKL_T = {
-    btn:{ru:'🌾 ARKL — UF-10',en:'🌾 ARKL — UF-10',es:'🌾 ARKL — UF-10',fr:'🌾 ARKL — UF-10',zh:'🌾 ARKL — UF-10'},
-    title:{ru:'🌾 UF-10 · ARKL: Appreciate Reality Keep Love',en:'🌾 UF-10 · ARKL: Appreciate Reality Keep Love',es:'🌾 UF-10 · ARKL',fr:'🌾 UF-10 · ARKL',zh:'🌾 UF-10 · ARKL'},
-    subtitle:{ru:'Насколько вы умеете ценить то, что имеете? 64 вопроса · 4 сферы жизни.',en:'How well do you appreciate what you have? 64 questions · 4 life spheres.',es:'¿Cuánto valoras lo que tienes? 64 preguntas · 4 esferas.',fr:'À quel point appréciez-vous ce que vous avez ? 64 questions · 4 sphères.',zh:'你有多珍惜你所拥有的？64题·4个领域。'},
-    sphereDaily:{ru:'☀️ Повседневная жизнь',en:'☀️ Daily Life',es:'☀️ Vida diaria',fr:'☀️ Vie quotidienne',zh:'☀️ 日常生活'},
-    sphereRel:{ru:'💞 Отношения и люди',en:'💞 Relationships',es:'💞 Relaciones',fr:'💞 Relations',zh:'💞 人际关系'},
-    sphereSelf:{ru:'🪞 Я и тело',en:'🪞 Self & Body',es:'🪞 Yo y cuerpo',fr:'🪞 Soi et corps',zh:'🪞 自我与身体'},
-    sphereFuture:{ru:'🔭 Будущее и перспектива',en:'🔭 Future & Perspective',es:'🔭 Futuro',fr:'🔭 Futur',zh:'🔭 未来与视角'},
-    submit:{ru:'🔍 Рассчитать мой ARKL',en:'🔍 Calculate my ARKL',es:'🔍 Calcular mi ARKL',fr:'🔍 Calculer mon ARKL',zh:'🔍 计算我的ARKL'},
-    reset:{ru:'🗑 Сбросить ответы',en:'🗑 Reset answers',es:'🗑 Reiniciar',fr:'🗑 Réinitialiser',zh:'🗑 重置'},
-    needAll:{ru:'⚠️ Ответьте на все 64 вопроса.',en:'⚠️ Please answer all 64 questions.',es:'⚠️ Responde las 64 preguntas.',fr:'⚠️ Répondez aux 64 questions.',zh:'⚠️ 请回答全部64题。'},
-    resultLabel:{ru:'Результат:',en:'Result:',es:'Resultado:',fr:'Résultat :',zh:'结果：'},
-    scoreLabel:{ru:'Балл (0–100):',en:'Score (0–100):',es:'Puntuación (0–100):',fr:'Score (0–100) :',zh:'分数(0–100)：'},
-    saved:{ru:'✓ Сохранено',en:'✓ Saved',es:'✓ Guardado',fr:'✓ Enregistré',zh:'✓ 已保存'},
-    // Types
-    ARL_name:{ru:'ARL — Appreciate Real Life',en:'ARL — Appreciate Real Life',es:'ARL — Apreciar la vida real',fr:'ARL — Apprécier la vie réelle',zh:'ARL — 珍视真实生活'},
-    ARL_desc:{ru:'Мастер настоящего. Вы на 100% в моменте, глубоко цените свою реальность, людей и каждый прожитый день.',en:'Master of the present. You are 100% in the moment, deeply appreciating your reality, people and every lived day.',es:'Maestro del presente. Valoras profundamente tu realidad, personas y cada día vivido.',fr:'Maître du présent. Vous êtes à 100% dans l\'instant, valorisant profondément votre réalité, les gens et chaque jour vécu.',zh:'当下的主人。你100%在当下，深深珍惜现实、人和每一天。'},
-    RKL_name:{ru:'RKL — Respect, Keep, Love',en:'RKL — Respect, Keep, Love',es:'RKL — Respetar, Mantener, Amar',fr:'RKL — Respecter, Garder, Aimer',zh:'RKL — 尊重、保持、爱'},
-    RKL_desc:{ru:'Осознанный хранитель. Вы бережно относитесь к тому, что имеете, но иногда забываете искренне радоваться мелочам.',en:'Mindful guardian. You cherish what you have, but sometimes forget to sincerely enjoy small things.',es:'Guardián consciente. Cuidas lo que tienes, pero olvidas disfrutar pequeñas cosas.',fr:'Gardien conscient. Vous chérissez ce que vous avez mais oubliez parfois de savourer les petites choses.',zh:'有意识的守护者。你珍惜所有，但有时忘记享受小事。'},
-    KLP_name:{ru:'KLP — Keep Looking for Peace',en:'KLP — Keep Looking for Peace',es:'KLP — Buscando la paz',fr:'KLP — Chercher la paix',zh:'KLP — 寻找平静'},
-    KLP_desc:{ru:'Наблюдатель. Вы понимаете ценность стабильности и любви, но все еще находитесь в поиске внутреннего равновесия.',en:'Observer. You understand the value of stability and love, but are still seeking inner balance.',es:'Observador. Entiendes el valor de estabilidad y amor, pero buscas equilibrio interior.',fr:'Observateur. Vous comprenez la valeur de stabilité et amour, mais cherchez encore l\'équilibre intérieur.',zh:'观察者。理解稳定和爱的价值，仍在寻找内心平衡。'},
-    LFC_name:{ru:'LFC — Lost Focus on Current',en:'LFC — Lost Focus on Current',es:'LFC — Sin foco en lo actual',fr:'LFC — Focal perdu sur le présent',zh:'LFC — 失去对当下的关注'},
-    LFC_desc:{ru:'Вечный странник. Вы слишком зациклены на прошлом или будущем и пока не видите ценности того, что есть прямо сейчас.',en:'Eternal wanderer. Too focused on past or future, unable to see value in what is right now.',es:'Viajero eterno. Demasiado enfocado en pasado/futuro, sin ver valor en el ahora.',fr:'Éternel vagabond. Trop focalisé sur passé/futur, incapable de voir la valeur du présent.',zh:'永远的流浪者。过于执着过去或未来，看不到当下的价值。'},
-    // Compat labels
-    uf10name:{ru:'UF-10 — Аркл: способность ценить настоящее',en:'UF-10 — ArkL: ability to appreciate the present',es:'UF-10 — ArkL: apreciar el presente',fr:'UF-10 — ArkL : apprécier le présent',zh:'UF-10 — ArkL：珍惜当下的能力'},
-    uf10plain:{ru:'Полоса 0–100 = гармония благодарности пары. LFC у любого партнёра снижает устойчивость; ARL у обоих укрепляет её. Вес ограничен (~±6 пунктов).',en:'Bar 0–100 = couple gratitude harmony. LFC in either partner reduces stability; ARL in both strengthens it. Weight capped (~±6 pts).',es:'Barra 0–100 = armonía de gratitud. LFC reduce estabilidad; ARL la fortalece. Peso limitado (~±6 pts).',fr:'Barre 0–100 = harmonie de gratitude. LFC réduit la stabilité ; ARL la renforce. Poids limité (~±6 pts).',zh:'条 0–100 = 感恩和谐。LFC降低稳定性；ARL增强。权重有限(~±6分)。'},
-    noDataArkL:{ru:'Нет данных ARKL. Пройдите тест 🌾 UF-10 для обоих партнёров.',en:'No ARKL data. Take the 🌾 UF-10 test for both partners.',es:'Sin datos ARKL. Haz el test 🌾 UF-10 para ambos.',fr:'Pas de données ARKL. Passez le test 🌾 UF-10 pour les deux partenaires.',zh:'无ARKL数据。双方都需完成测试。'},
-    staleData:{ru:'Данные ARKL устарели (пройдены до последнего сброса типов). Перепройдите тест.',en:'ARKL data outdated. Retake the test.',es:'Datos ARKL obsoletos. Repite el test.',fr:'Données ARKL obsolètes. Refaites le test.',zh:'ARKL数据过期。重新测试。'}
-};
-
-// ===================== QUESTIONS (64) =====================
-var ARKL_Q = [
-    // Sphere: Daily Life (1-16)
-    {s:'daily',ru:"Я часто замечаю красоту в простых вещах: луч солнца, чашка чая, запах дождя.",en:"I often notice beauty in simple things: sunbeams, a cup of tea, the smell of rain."},
-    {s:'daily',ru:"Если бы я потерял телефон, я бы скорее расстроился из-за отсутствия связи, чем из-за цены гаджета.",en:"If I lost my phone, I'd be more upset about losing connection than the device's price."},
-    {s:'daily',ru:"Мне нравится благодарить людей за мелочи: открытую дверь, улыбку кассира.",en:"I like thanking people for small things: an open door, a cashier's smile."},
-    {s:'daily',ru:"Я редко сравниваю свою еду или одежду с тем, что имеют другие.",en:"I rarely compare my food or clothes with what others have."},
-    {s:'daily',ru:"Даже если день был трудным, я могу найти хотя бы одну приятную деталь вечером.",en:"Even if the day was hard, I can find at least one pleasant detail in the evening."},
-    {s:'daily',ru:"Мои вещи хранят память о моментах, а не просто стоят как имущество.",en:"My objects hold memories of moments, not just serve as property."},
-    {s:'daily',ru:"Я чувствую тепло, когда вижу, как кто-то заботится о своём питомце или растении.",en:"I feel warmth when seeing someone care for their pet or plant."},
-    {s:'daily',ru:"Мне сложно радоваться покупкам, если они сделаны из чувства долга.",en:"It's hard for me to enjoy purchases made out of duty rather than desire."},
-    {s:'daily',ru:"Я часто говорю «спасибо» вслух, даже если никто этого не требует.",en:"I often say 'thank you' aloud, even when no one requires it."},
-    {s:'daily',ru:"Простая прогулка может поднять мне настроение больше, чем дорогой поход в ресторан.",en:"A simple walk can lift my mood more than an expensive restaurant visit."},
-    {s:'daily',ru:"Я замечаю, как меняется свет и тени в комнате, и это меня успокаивает.",en:"I notice how light and shadows change in the room, and it calms me down."},
-    {s:'daily',ru:"Потеря чего-то материального огорчает меня меньше, чем потеря времени с близкими.",en:"Losing something material upsets me less than losing time with loved ones."},
-    {s:'daily',ru:"Я умею наслаждаться тишиной без ощущения пустоты.",en:"I know how to enjoy silence without feeling emptiness."},
-    {s:'daily',ru:"Когда мне дарят подарок, я думаю прежде всего о человеке, а не о вещи.",en:"When given a gift, I think first of the person, not the object."},
-    {s:'daily',ru:"Я редко жалуюсь на погоду, предпочитая адаптироваться к ней.",en:"I rarely complain about weather, preferring to adapt to it."},
-    {s:'daily',ru:"Утренний кофе или чай для меня — ритуал благодарности за новый день.",en:"Morning coffee or tea is a gratitude ritual for a new day for me."},
-    // Sphere: Relationships (17-32)
-    {s:'rel',ru:"Я ценю присутствие партнёра рядом, даже если мы молчим.",en:"I value my partner's presence nearby, even if we are silent."},
-    {s:'rel',ru:"Мне важно помнить хорошие поступки друзей спустя годы.",en:"It's important for me to remember friends' good deeds years later."},
-    {s:'rel',ru:"Я стараюсь не принимать помощь близких как должное.",en:"I try not to take help from loved ones for granted."},
-    {s:'rel',ru:"Конфликты с близкими учат меня ценить мирные моменты сильнее.",en:"Conflicts with loved ones teach me to appreciate peaceful moments more."},
-    {s:'rel',ru:"Я искренне радуюсь успехам других, даже если они превосходят мои.",en:"I genuinely rejoice in others' success, even if it surpasses mine."},
-    {s:'rel',ru:"Мне легче простить обиду, вспомнив прошлые добрые слова человека.",en:"It's easier for me to forgive an offense by recalling past kind words."},
-    {s:'rel',ru:"Я замечаю изменения в настроении близких раньше, чем они скажут.",en:"I notice changes in loved ones' moods before they speak."},
-    {s:'rel',ru:"Общение с пожилыми людьми напоминает мне о ценности опыта.",en:"Talking to elderly people reminds me of the value of experience."},
-    {s:'rel',ru:"Я не ищу идеальных партнёров, а ценю реальные качества тех, кто рядом.",en:"I don't look for perfect partners, but appreciate real qualities of those near me."},
-    {s:'rel',ru:"Чувство вины за то, что я недостаточно ценил кого-то, случается со мной редко.",en:"Guilt for not appreciating someone enough happens to me rarely."},
-    {s:'rel',ru:"Мне приятно видеть, как люди смеются вместе, даже если я не в центре внимания.",en:"I enjoy seeing people laugh together, even if I'm not the center of attention."},
-    {s:'rel',ru:"Я помню имена малознакомых людей и интересуюсь их делами.",en:"I remember names of acquaintances and ask about their lives."},
-    {s:'rel',ru:"Поддержка друга в трудный момент значит для меня больше, чем подарки.",en:"A friend's support in tough times means more to me than gifts."},
-    {s:'rel',ru:"Я избегаю сравнения своих отношений с чужими в соцсетях.",en:"I avoid comparing my relationships with others' on social media."},
-    {s:'rel',ru:"Мелкие проявления любви (записка, объятие) заряжают меня энергией.",en:"Small acts of love (note, hug) charge me with energy."},
-    {s:'rel',ru:"Я уверен, что большинство людей вокруг хотят добра, если дать им шанс.",en:"I believe most people around want good if given a chance."},
-    // Sphere: Self & Body (33-48)
-    {s:'self',ru:"Я благодарен своему телу за то, что оно позволяет мне двигаться и чувствовать.",en:"I am grateful to my body for allowing me to move and feel."},
-    {s:'self',ru:"Мои недостатки воспринимаются мною как особенности характера, а не как провалы.",en:"My flaws are perceived as character traits, not failures."},
-    {s:'self',ru:"Я умею отдыхать без чувства вины за 'потраченное впустую время'.",en:"I know how to rest without guilt over 'wasted time'."},
-    {s:'self',ru:"Прошлые ошибки служат мне уроками, а не камнями на шее.",en:"Past mistakes serve as lessons, not stones around my neck."},
-    {s:'self',ru:"Мне нравится смотреться в зеркало, замечая улучшения, а не изъяны.",en:"I like looking in the mirror, noticing improvements, not defects."},
-    {s:'self',ru:"Я принимаю свои эмоции, включая грусть, как часть человеческого опыта.",en:"I accept my emotions, including sadness, as part of human experience."},
-    {s:'self',ru:"Здоровье для меня — ресурс, который нужно беречь, а не данность.",en:"Health is a resource to preserve for me, not a given."},
-    {s:'self',ru:"Я редко завидую чужим талантам, восхищаясь ими вместо этого.",en:"I rarely envy others' talents, admiring them instead."},
-    {s:'self',ru:"Мои достижения прошлого дают мне уверенность в настоящем.",en:"My past achievements give me confidence in the present."},
-    {s:'self',ru:"Я умею говорить себе 'стоп', когда начинаю накручивать негативные мысли.",en:"I know how to tell myself 'stop' when negative thoughts start spiraling."},
-    {s:'self',ru:"Одиночество для меня — возможность услышать себя, а не наказание.",en:"Loneliness is an opportunity to hear myself, not a punishment."},
-    {s:'self',ru:"Я ценю свою уникальность, даже если она не совпадает с общими стандартами.",en:"I value my uniqueness, even if it doesn't match common standards."},
-    {s:'self',ru:"Физическая активность приносит мне радость движения, а не только результат.",en:"Physical activity brings joy of movement, not just results."},
-    {s:'self',ru:"Я прощаю себе мелкие оплошности быстрее, чем другие.",en:"I forgive minor slip-ups faster than others do."},
-    {s:'self',ru:"Мой внутренний голос чаще поддерживает, чем критикует.",en:"My inner voice supports more often than criticizes."},
-    {s:'self',ru:"Я горжусь тем, кем стал, несмотря на трудности пути.",en:"I am proud of who I've become despite path difficulties."},
-    // Sphere: Future & Perspective (49-64)
-    {s:'future',ru:"Планируя будущее, я не забываю наслаждаться настоящим процессом.",en:"Planning future, I don't forget to enjoy the present process."},
-    {s:'future',ru:"Тревога о завтрашнем дне не мешает мне спать сегодня.",en:"Anxiety about tomorrow doesn't prevent me from sleeping today."},
-    {s:'future',ru:"Я верю, что лучшее ещё впереди, но хорошее есть уже сейчас.",en:"I believe best is ahead, but good exists now too."},
-    {s:'future',ru:"Неопределённость воспринимается мной как свобода выбора, а не угроза.",en:"Uncertainty is seen as freedom of choice, not threat."},
-    {s:'future',ru:"Я учусь новому ради удовольствия от процесса, а не только ради диплома.",en:"I learn new things for pleasure of process, not just degrees."},
-    {s:'future',ru:"Прошлое отпускается мной легко, если оно научило чему-то важному.",en:"I let go of past easily if it taught something important."},
-    {s:'future',ru:"Мечты вдохновляют меня действовать, а не убегать от реальности.",en:"Dreams inspire action, not escape from reality."},
-    {s:'future',ru:"Я понимаю, что счастье — это путь, а не конечная точка.",en:"I understand happiness is a journey, not a destination."},
-    {s:'future',ru:"Изменения в жизни встречают во мне любопытство, а не страх потери контроля.",en:"Life changes meet curiosity in me, not fear of losing control."},
-    {s:'future',ru:"Я ценю стабильность, но не боюсь перемен, если они ведут к росту.",en:"I value stability but aren't afraid of changes leading to growth."},
-    {s:'future',ru:"Будущее кажется мне полем возможностей, а не списком обязательств.",en:"Future seems like field of opportunities, not list of obligations."},
-    {s:'future',ru:"Я живу 'здесь и сейчас', даже когда голова занята планами.",en:"I live 'here and now' even when mind is busy with plans."},
-    {s:'future',ru:"Провал проекта не означает краха всей моей жизни для меня.",en:"Project failure doesn't mean life collapse for me."},
-    {s:'future',ru:"Я благодарен за опыт, который получил, даже если ситуация была неприятной.",en:"I'm grateful for experience gained, even if situation was unpleasant."},
-    {s:'future',ru:"Время летит быстро, поэтому я стараюсь замечать каждый его миг.",en:"Time flies fast, so I try to notice every moment."},
-    {s:'future',ru:"Смысл жизни для меня находится в повседневных действиях, а не в абстракциях.",en:"Meaning of life is in daily actions, not abstractions for me."}
-];
 
 // ===================== STORAGE HELPERS =====================
 function LSg(k){try{return localStorage.getItem('qftm1024_'+k);}catch(e){return null;}}
 function LSs(k,v){try{localStorage.setItem('qftm1024_'+k,v);}catch(e){}}
+function Jget(k,d){try{var v=LSg(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function Jset(k,v){try{localStorage.setItem('qftm1024_'+k,JSON.stringify(v));}catch(e){}}
 function lang(){var l=LSg('lang');return (l&&['ru','en','es','fr','zh'].indexOf(l)>=0)?l:'en';}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function sgn(x){return (x>=0?'+':'')+x.toFixed(2);}
+
+// ===================== I18N STRINGS =====================
+var ARKL_T = {
+    btn:{ru:'🌾 UF-10',en:'🌾 UF-10',es:'🌾 UF-10',fr:'🌾 UF-10',zh:'🌾 UF-10'},
+    title:{ru:'🌾 UF-10 · ARKL: Appreciate Reality Keep Love',en:'🌾 UF-10 · ARKL: Appreciate Reality Keep Love',es:'🌾 UF-10 · ARKL: Apreciar Realidad Mantener Amor',fr:'🌾 UF-10 · ARKL : Apprécier Réalité Garder Amour',zh:'🌾 UF-10 · ARKL：珍惜现实守护爱'},
+    subtitle:{ru:'Насколько вы умеете ценить то, что имеете? 64 вопроса · 4 сферы жизни.',en:'How well do you appreciate what you have? 64 questions · 4 life spheres.',es:'¿Cuánto valoras lo que tienes? 64 preguntas · 4 esferas de vida.',fr:'À quel point appréciez-vous ce que vous avez ? 64 questions · 4 sphères de vie.',zh:'你有多珍惜你所拥有的？64题·4个生活领域。'},
+    
+    // Spheres
+    sphereDaily:{ru:'☀️ Повседневная жизнь и быт',en:'☀️ Daily Life & Household',es:'☀️ Vida diaria y hogar',fr:'☀️ Vie quotidienne et foyer',zh:'☀️ 日常生活与家务'},
+    sphereRel:{ru:'💞 Партнёр и близкие люди',en:'💞 Partner & Close People',es:'💞 Pareja y personas cercanas',fr:'💞 Partenaire et proches',zh:'💞 伴侣与亲近的人'},
+    sphereSelf:{ru:'🪞 Своё тело, сон, спокойствие',en:'🪞 Own Body, Sleep, Calm',es:'🪞 Propio cuerpo, sueño, calma',fr:'🪞 Corps, sommeil, calme',zh:'🪞 自己的身体、睡眠、平静'},
+    sphereTime:{ru:'⏳ Время и наследие',en:'⏳ Time & Legacy',es:'⏳ Tiempo y legado',fr:'⏳ Temps et héritage',zh:'⏳ 时间与传承'},
+    
+    // Buttons
+    submit:{ru:'🔍 Рассчитать мой ARKL',en:'🔍 Calculate my ARKL',es:'🔍 Calcular mi ARKL',fr:'🔍 Calculer mon ARKL',zh:'🔍 计算我的ARKL'},
+    reset:{ru:'🗑 Сбросить ответы',en:'🗑 Reset answers',es:'🗑 Reiniciar respuestas',fr:'🗑 Réinitialiser les réponses',zh:'🗑 重置答案'},
+    needAll:{ru:'⚠️ Ответьте на все 64 вопроса.',en:'⚠️ Please answer all 64 questions.',es:'⚠️ Responde las 64 preguntas.',fr:'⚠️ Répondez aux 64 questions.',zh:'⚠️ 请回答全部64题。'},
+    scoreLabel:{ru:'Балл (0–100):',en:'Score (0–100):',es:'Puntuación (0–100):',fr:'Score (0–100) :',zh:'分数(0–100)：'},
+    saved:{ru:'Сохранено локально',en:'Saved locally',es:'Guardado localmente',fr:'Enregistré localement',zh:'本地保存'},
+    partnerA:{ru:'Партнёр А',en:'Partner A',es:'Pareja A',fr:'Partenaire A',zh:'伴侣A'},
+    partnerB:{ru:'Партнёр Б',en:'Partner B',es:'Pareja B',fr:'Partenaire B',zh:'伴侣B'},
+    
+    // Type names + descriptions
+    ARL_name:{ru:'ARL — Appreciate Real Life',en:'ARL — Appreciate Real Life',es:'ARL — Apreciar la vida real',fr:'ARL — Apprécier la vie réelle',zh:'ARL — 珍视真实生活'},
+    ARL_desc:{ru:'Мастер настоящего. Вы на 100% в моменте, глубоко цените свою реальность, людей и каждый прожитый день.',en:'Master of the present. You are 100% in the moment, deeply appreciating your reality, people and every lived day.',es:'Maestro del presente. Estás 100% en el momento, valorando profundamente tu realidad, personas y cada día vivido.',fr:'Maître du présent. Vous êtes à 100% dans l\'instant, valorisant profondément votre réalité, les gens et chaque jour vécu.',zh:'当下的主人。你100%在当下，深深珍惜现实、人和每一天。'},
+    
+    RKL_name:{ru:'RKL — Respect, Keep, Love',en:'RKL — Respect, Keep, Love',es:'RKL — Respetar, Mantener, Amar',fr:'RKL — Respecter, Garder, Aimer',zh:'RKL — 尊重、保持、爱'},
+    RKL_desc:{ru:'Осознанный хранитель. Вы бережно относитесь к тому, что имеете, но иногда забываете искренне радоваться мелочам.',en:'Mindful guardian. You cherish what you have, but sometimes forget to sincerely enjoy small things.',es:'Guardián consciente. Cuidas lo que tienes, pero a veces olvidas disfrutar sinceramente las pequeñas cosas.',fr:'Gardien conscient. Vous chérissez ce que vous avez mais oubliez parfois de savourer sincèrement les petites choses.',zh:'有意识的守护者。你珍惜所有，但有时忘记真诚地享受小事。'},
+    
+    KLP_name:{ru:'KLP — Keep Looking for Peace',en:'KLP — Keep Looking for Peace',es:'KLP — Buscando la paz',fr:'KLP — Chercher la paix',zh:'KLP — 寻找平静'},
+    KLP_desc:{ru:'Наблюдатель. Вы понимаете ценность стабильности и любви, но всё ещё находитесь в поиске внутреннего равновесия.',en:'Observer. You understand the value of stability and love, but are still seeking inner balance.',es:'Observador. Entiendes el valor de estabilidad y amor, pero aún buscas equilibrio interior.',fr:'Observateur. Vous comprenez la valeur de stabilité et amour, mais cherchez encore l\'équilibre intérieur.',zh:'观察者。理解稳定和爱的价值，仍在寻找内心平衡。'},
+    
+    LFC_name:{ru:'LFC — Lost Focus on Current',en:'LFC — Lost Focus on Current',es:'LFC — Sin foco en lo actual',fr:'LFC — Focal perdu sur le présent',zh:'LFC — 失去对当下的关注'},
+    LFC_desc:{ru:'Вечный странник. Вы слишком зациклены на прошлом или будущем и пока не видите ценности того, что есть прямо сейчас.',en:'Eternal wanderer. Too focused on past or future, unable to see value in what is right now.',es:'Viajero eterno. Demasiado enfocado en pasado/futuro, sin ver valor en el ahora.',fr:'Éternel vagabond. Trop focalisé sur passé/futur, incapable de voir la valeur du présent.',zh:'永远的流浪者。过于执着过去或未来，看不到当下的价值。'},
+    
+    // Compat labels
+    uf10name:{ru:'UF-10 — Аркл: способность ценить настоящее',en:'UF-10 — ArkL: ability to appreciate the present',es:'UF-10 — ArkL: capacidad de apreciar el presente',fr:'UF-10 — ArkL : capacité à apprécier le présent',zh:'UF-10 — ArkL：珍惜当下的能力'},
+    uf10plain:{ru:'Полоса 0–100 = гармония благодарности пары. Итог = 50 + 0.5·(среднее(A,B) − 50) − 15 за каждого LFC + бонус +10 при обоих ARL (+5 при одном ARL без LFC у другого). Вес ограничен ~±6 пунктов. LFC у любого партнёра снижает устойчивость; ARL укрепляет её.',en:'Bar 0–100 = couple gratitude harmony. Result = 50 + 0.5·(mean(A,B) − 50) − 15 per LFC + bonus +10 if both ARL (+5 if one ARL without other LFC). Weight capped ~±6 pts. LFC reduces stability; ARL strengthens it.',es:'Barra 0–100 = armonía de gratitud de pareja. Resultado = 50 + 0.5·(media−50) − 15 por LFC + bonificación +10 si ambos ARL (+5 si uno ARL sin otro LFC). Peso limitado ~±6 pts.',fr:'Barre 0–100 = harmonie de gratitude du couple. Résultat = 50 + 0.5·(moyenne−50) − 15 par LFC + bonus +10 si tous deux ARL (+5 si un ARL sans autre LFC). Poids limité ~±6 pts.',zh:'条 0–100 = 伴侣感恩和谐。结果 = 50 + 0.5·(均值−50) − 每方LFC罚15 + 双方ARL加10（一方ARL且对方非LFC加5）。权重限制~±6分。LFC降低稳定性；ARL增强它。'},
+    noDataArkL:{ru:'Нет данных ARKL. Пройдите тест 🌾 UF-10 для обоих партнёров.',en:'No ARKL data. Take the 🌾 UF-10 test for both partners.',es:'Sin datos ARKL. Haz el test 🌾 UF-10 para ambos.',fr:'Pas de données ARKL. Passez le test 🌾 UF-10 pour les deux partenaires.',zh:'无ARKL数据。双方都需完成测试。'},
+    onlyOneData:{ru:'Данные только у одного партнёра. Пройдите тест для второго.',en:'Only one partner has data. Complete the test for the second.',es:'Solo una persona tiene datos. Completa el test para la otra.',fr:'Un seul partenaire a des données. Complétez le test pour le second.',zh:'只有一方有数据。为另一方完成测试。'},
+    chkLabel:{ru:'🌾 UF-10 · ARKL',en:'🌾 UF-10 · ARKL',es:'🌾 UF-10 · ARKL',fr:'🌾 UF-10 · ARKL',zh:'🌾 UF-10 · ARKL'}
+};
 function pick(obj){return obj[lang()]||obj.en;}
-function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+// ===================== LIKERT LEGEND (color-coded) =====================
+var LIKERT_LEGEND = {
+    ru:[
+        {v:1,label:'Совершенно нет',color:'#ff5c5c',zone:'neg'},
+        {v:2,label:'Скорее нет',color:'#ff9f43',zone:'neg'},
+        {v:3,label:'Нейтрально',color:'#888',zone:'mid'},
+        {v:4,label:'Скорее да',color:'#a8e063',zone:'pos'},
+        {v:5,label:'Совершенно да',color:'#3ddc84',zone:'pos'}
+    ],
+    en:[
+        {v:1,label:'Strongly disagree',color:'#ff5c5c',zone:'neg'},
+        {v:2,label:'Disagree',color:'#ff9f43',zone:'neg'},
+        {v:3,label:'Neutral',color:'#888',zone:'mid'},
+        {v:4,label:'Agree',color:'#a8e063',zone:'pos'},
+        {v:5,label:'Strongly agree',color:'#3ddc84',zone:'pos'}
+    ],
+    es:[
+        {v:1,label:'Muy en desacuerdo',color:'#ff5c5c',zone:'neg'},
+        {v:2,label:'En desacuerdo',color:'#ff9f43',zone:'neg'},
+        {v:3,label:'Neutral',color:'#888',zone:'mid'},
+        {v:4,label:'De acuerdo',color:'#a8e063',zone:'pos'},
+        {v:5,label:'Muy de acuerdo',color:'#3ddc84',zone:'pos'}
+    ],
+    fr:[
+        {v:1,label:'Fortement pas d\'accord',color:'#ff5c5c',zone:'neg'},
+        {v:2,label:'Plutôt pas d\'accord',color:'#ff9f43',zone:'neg'},
+        {v:3,label:'Neutre',color:'#888',zone:'mid'},
+        {v:4,label:'Plutôt d\'accord',color:'#a8e063',zone:'pos'},
+        {v:5,label:'Fortement d\'accord',color:'#3ddc84',zone:'pos'}
+    ],
+    zh:[
+        {v:1,label:'强烈不同意',color:'#ff5c5c',zone:'neg'},
+        {v:2,label:'不太同意',color:'#ff9f43',zone:'neg'},
+        {v:3,label:'中立',color:'#888',zone:'mid'},
+        {v:4,label:'比较同意',color:'#a8e063',zone:'pos'},
+        {v:5,label:'完全同意',color:'#3ddc84',zone:'pos'}
+    ]
+};
+
+// ===================== QUESTIONS (64) — FULL TRANSLATIONS =====================
+var ARKL_Q = [
+    // ===== SPHERE 1: DAILY LIFE & HOUSEHOLD (1-16) =====
+    {s:'daily',
+     ru:"Я часто замечаю красоту в простых вещах: луч солнца на стене, чашка чая, запах дождя за окном.",
+     en:"I often notice beauty in simple things: sunlight on the wall, a cup of tea, the smell of rain outside.",
+     es:"A menudo noto belleza en cosas simples: luz solar en la pared, una taza de té, el olor a lluvia afuera.",
+     fr:"Je remarque souvent la beauté dans les choses simples : soleil sur le mur, tasse de thé, odeur de pluie dehors.",
+     zh:"我经常注意到简单事物中的美：墙上的阳光、一杯茶、窗外的雨味。"},
+    
+    {s:'daily',
+     ru:"Если бы я потерял телефон, я бы скорее расстроился из-за отсутствия связи с близкими, чем из-за цены гаджета.",
+     en:"If I lost my phone, I'd be more upset about losing connection with loved ones than the device's price.",
+     es:"Si perdiera mi teléfono, me molestaría más perder conexión con seres queridos que el precio del aparato.",
+     fr:"Si je perdais mon téléphone, je serais plus contrarié de perdre le lien avec mes proches que du prix de l'appareil.",
+     zh:"如果我丢了手机，我更难过的是失去了与亲人的联系，而不是设备的价格。"},
+    
+    {s:'daily',
+     ru:"Мне нравится благодарить людей за мелочи: открытую дверь, улыбку кассира, помощь незнакомца.",
+     en:"I like thanking people for small things: an open door, a cashier's smile, a stranger's help.",
+     es:"Me gusta agradecer a la gente por pequeñas cosas: puerta abierta, sonrisa del cajero, ayuda de un desconocido.",
+     fr:"J'aime remercier les gens pour les petits gestes : porte ouverte, sourire du caissier, aide d'un inconnu.",
+     zh:"我喜欢感谢人们的小举动：开门、收银员的微笑、陌生人的帮助。"},
+    
+    {s:'daily',
+     ru:"Я редко сравниваю свою еду или одежду с тем, что имеют другие — мне хватает того, что есть.",
+     en:"I rarely compare my food or clothes with what others have — I have enough of what exists.",
+     es:"Rara vez comparo mi comida o ropa con lo que otros tienen — tengo suficiente con lo que hay.",
+     fr:"Je compare rarement ma nourriture ou mes vêtements à ceux des autres — j'ai assez de ce que j'ai.",
+     zh:"我很少把自己的食物或衣服和别人比较——现有的已经足够了。"},
+    
+    {s:'daily',
+     ru:"Даже если день был трудным, я могу найти хотя бы одну приятную деталь вечером перед сном.",
+     en:"Even if the day was hard, I can find at least one pleasant detail in the evening before sleep.",
+     es:"Incluso si el día fue difícil, puedo encontrar al menos un detalle agradable por la noche antes de dormir.",
+     fr:"Même si la journée a été difficile, je peux trouver au moins un détail agréable le soir avant de dormir.",
+     zh:"即使一天很艰难，晚上睡前我也能找到一个愉快的细节。"},
+    
+    {s:'daily',
+     ru:"Мои вещи хранят память о моментах и людях, а не просто стоят как имущество на полке.",
+     en:"My objects hold memories of moments and people, not just sit as property on a shelf.",
+     es:"Mis objetos guardan recuerdos de momentos y personas, no solo están como propiedad en una estantería.",
+     fr:"Mes objets gardent des souvenirs de moments et personnes, pas juste comme propriété sur une étagère.",
+     zh:"我的物品承载着时刻和人的记忆，而不只是架子上的财产。"},
+    
+    {s:'daily',
+     ru:"Я чувствую тепло, когда вижу, как кто-то заботится о своём питомце, растении или старом предмете.",
+     en:"I feel warmth when seeing someone care for their pet, plant, or old object.",
+     es:"Siento calidez cuando veo a alguien cuidar su mascota, planta u objeto viejo.",
+     fr:"Je ressens de la chaleur quand je vois quelqu'un prendre soin de son animal, plante ou vieil objet.",
+     zh:"看到有人照顾宠物、植物或旧物时，我感到温暖。"},
+    
+    {s:'daily',
+     ru:"Мне сложно радоваться покупкам, если они сделаны из чувства долга, а не желания души.",
+     en:"It's hard for me to enjoy purchases made out of duty rather than soul's desire.",
+     es:"Es difícil para mí disfrutar compras hechas por deber, no por deseo del alma.",
+     fr:"Il m'est difficile d'apprécier des achats faits par devoir plutôt que par désir de l'âme.",
+     zh:"如果是出于义务而非内心的渴望而购买的东西，我很难享受它们。"},
+    
+    {s:'daily',
+     ru:"Я часто говорю «спасибо» вслух, даже если никто этого не требует и не ожидает.",
+     en:"I often say 'thank you' aloud, even when no one requires or expects it.",
+     es:"A menudo digo 'gracias' en voz alta, incluso cuando nadie lo requiere ni espera.",
+     fr:"Je dis souvent 'merci' à voix haute, même quand personne ne l'exige ni ne l'attend.",
+     zh:"我经常大声说谢谢，即使没人要求或期待。"},
+    
+    {s:'daily',
+     ru:"Простая прогулка может поднять мне настроение больше, чем дорогой поход в ресторан.",
+     en:"A simple walk can lift my mood more than an expensive restaurant visit.",
+     es:"Un simple paseo puede levantar mi ánimo más que una visita cara a un restaurante.",
+     fr:"Une simple promenade peut remonter mon humeur plus qu'une visite coûteuse au restaurant.",
+     zh:"一次简单的散步可能比昂贵的餐厅更能提升我的心情。"},
+    
+    {s:'daily',
+     ru:"Я замечаю, как меняется свет и тени в комнате в течение дня, и это меня успокаивает.",
+     en:"I notice how light and shadows change in the room throughout the day, and it calms me down.",
+     es:"Noto cómo cambian luz y sombras en la habitación durante el día, y eso me calma.",
+     fr:"Je remarque comment lumière et ombres changent dans la pièce durant la journée, ça m'apaise.",
+     zh:"我注意到房间里光线和阴影在一天中的变化，这让我平静。"},
+    
+    {s:'daily',
+     ru:"Потеря чего-то материального огорчает меня меньше, чем потеря времени, проведённого с близкими.",
+     en:"Losing something material upsets me less than losing time spent with loved ones.",
+     es:"Perder algo material me afecta menos que perder tiempo con seres queridos.",
+     fr:"Perdre quelque chose de matériel m'affecte moins que perdre du temps avec mes proches.",
+     zh:"失去物质上的东西不如失去与亲人共度的时间让我难过。"},
+    
+    {s:'daily',
+     ru:"Я умею наслаждаться тишиной в доме без ощущения пустоты или тревоги.",
+     en:"I know how to enjoy silence at home without feeling emptiness or anxiety.",
+     es:"Sé disfrutar del silencio en casa sin sentir vacío o ansiedad.",
+     fr:"Je sais profiter du silence chez moi sans ressentir vide ou anxiété.",
+     zh:"我知道如何享受家中的安静，而不感到空虚或焦虑。"},
+    
+    {s:'daily',
+     ru:"Когда мне дарят подарок, я думаю прежде всего о человеке, который его выбрал, а не о самой вещи.",
+     en:"When given a gift, I think first of the person who chose it, not the object itself.",
+     es:"Cuando me regalan algo, pienso primero en quien lo eligió, no en el objeto mismo.",
+     fr:"Quand on m'offre un cadeau, je pense d'abord à qui l'a choisi, pas à l'objet lui-même.",
+     zh:"收到礼物时，我先想到选择它的人，而不是物品本身。"},
+    
+    {s:'daily',
+     ru:"Я редко жалуюсь на погоду, предпочитая адаптироваться к ней и находить в ней прелесть.",
+     en:"I rarely complain about weather, preferring to adapt and find charm in it.",
+     es:"Rara vez me quejo del clima, prefiero adaptarme y encontrar encanto en él.",
+     fr:"Je me plains rarement de la météo, préférant m'adapter et y trouver du charme.",
+     zh:"我很少抱怨天气，更愿意适应并在其中找到魅力。"},
+    
+    {s:'daily',
+     ru:"Утренний кофе или чай для меня — маленький ритуал благодарности за новый день и тишину до суеты.",
+     en:"Morning coffee or tea is a small ritual of gratitude for a new day and quiet before the rush.",
+     es:"El café o té matutino es un pequeño ritual de gratitud por un nuevo día y calma antes del apuro.",
+     fr:"Le café ou thé du matin est un petit rituel de gratitude pour un nouveau jour et calme avant la hâte.",
+     zh:"早晨的咖啡或茶对我来说是一个小小的仪式，感恩新的一天和忙碌前的宁静。"},
+    
+    // ===== SPHERE 2: PARTNER & CLOSE PEOPLE (17-32) =====
+    {s:'rel',
+     ru:"Я ценю присутствие партнёра рядом, даже если мы молчим и каждый занят своим делом.",
+     en:"I value my partner's presence nearby, even if we are silent and each busy with our own thing.",
+     es:"Valoro la presencia de mi pareja cerca, aunque estemos callados y ocupados en lo nuestro.",
+     fr:"J'apprécie la présence de mon partenaire près de moi, même si nous sommes silencieux et occupés chacun.",
+     zh:"我重视伴侣在身边，即使我们沉默着各自忙着自己的事。"},
+    
+    {s:'rel',
+     ru:"Мне важно помнить хорошие поступки друзей спустя годы, а не только недавние обиды.",
+     en:"It's important for me to remember friends' good deeds years later, not just recent offenses.",
+     es:"Para mí es importante recordar buenas acciones de amigos años después, no solo agravios recientes.",
+     fr:"Il est important pour moi de me souvenir des bonnes actions d'amis des années après, pas seulement des torts récents.",
+     zh:"重要的是多年后仍能记得朋友的好意，而不仅仅是最近的冒犯。"},
+    
+    {s:'rel',
+     ru:"Я стараюсь не принимать помощь близких как должное — говорю спасибо и отвечаю взаимностью.",
+     en:"I try not to take help from loved ones for granted — I say thanks and reciprocate.",
+     es:"Intento no dar por sentada la ayuda de mis cercanos — doy gracias y correspondo.",
+     fr:"J'essaie de ne pas tenir l'aide des proches pour acquise — je remercie et rends la pareille.",
+     zh:"我努力不把亲人的帮助视为理所当然——我会道谢并回报。"},
+    
+    {s:'rel',
+     ru:"Конфликты с близкими учат меня ценить мирные моменты сильнее, чем раньше.",
+     en:"Conflicts with loved ones teach me to appreciate peaceful moments more than before.",
+     es:"Los conflictos con cercanos me enseñan a valorar más los momentos pacíficos que antes.",
+     fr:"Les conflits avec les proches m'apprennent à apprécier davantage les moments paisibles qu'avant.",
+     zh:"与亲人的冲突教会我比以前更珍惜和平的时刻。"},
+    
+    {s:'rel',
+     ru:"Я искренне радуюсь успехам других людей, даже если они превосходят мои собственные достижения.",
+     en:"I genuinely rejoice in others' success, even if it surpasses my own achievements.",
+     es:"Me alegro genuinamente del éxito ajeno, incluso si supera mis propios logros.",
+     fr:"Je me réjouis sincèrement du succès des autres, même s'il dépasse mes propres réalisations.",
+     zh:"我真心为他人的成功高兴，即使超过了我自己的成就。"},
+    
+    {s:'rel',
+     ru:"Мне легче простить обиду, вспомнив прошлые добрые слова и жесты человека.",
+     en:"It's easier for me to forgive an offense by recalling past kind words and gestures.",
+     es:"Es más fácil para mí perdonar un agravio recordando palabras y gestos amables pasados.",
+     fr:"Il m'est plus facile de pardonner une offense en me rappelant paroles et gestes aimables passés.",
+     zh:"通过回忆过去的善意话语和举动，我更容易原谅冒犯。"},
+    
+    {s:'rel',
+     ru:"Я замечаю изменения в настроении близких раньше, чем они сами скажут об этом словами.",
+     en:"I notice changes in loved ones' moods before they themselves express them in words.",
+     es:"Noto cambios en el humor de mis cercanos antes que ellos mismos los expresen con palabras.",
+     fr:"Je remarque les changements d'humeur des proches avant qu'ils-mêmes les expriment par mots.",
+     zh:"我在亲人用言语表达之前就能察觉到他们情绪的变化。"},
+    
+    {s:'rel',
+     ru:"Общение с пожилыми родителями или мудрыми людьми напоминает мне о ценности накопленного опыта.",
+     en:"Talking to elderly parents or wise people reminds me of the value of accumulated experience.",
+     es:"Hablar con padres mayores o personas sabias me recuerda el valor de la experiencia acumulada.",
+     fr:"Parler aux parents âgés ou personnes sages me rappelle la valeur de l'expérience accumulée.",
+     zh:"与年迈的父母或智者交谈提醒我积累经验的珍贵。"},
+    
+    {s:'rel',
+     ru:"Я не ищу идеальных партнёров по списку требований, а ценю реальные качества тех, кто рядом со мной.",
+     en:"I don't look for perfect partners by a checklist, but appreciate real qualities of those near me.",
+     es:"No busco parejas ideales por lista de requisitos, sino valoro cualidades reales de quienes están cerca.",
+     fr:"Je ne cherche pas des partenaires parfaits selon une liste, mais apprécie les qualités réelles de ceux autour de moi.",
+     zh:"我不是按清单寻找完美伴侣，而是珍惜身边人的真实品质。"},
+    
+    {s:'rel',
+     ru:"Чувство вины за то, что я недостаточно ценил кого-то вовремя, случается со мной крайне редко.",
+     en:"Guilt for not appreciating someone in time happens to me extremely rarely.",
+     es:"La culpa por no haber valorado a alguien a tiempo me ocurre extremadamente rara vez.",
+     fr:"La culpabilité de ne pas avoir apprécié quelqu'un à temps m'arrive extrêmement rarement.",
+     zh:"因为没能及时珍惜某人而感到内疚的情况在我身上极少发生。"},
+    
+    {s:'rel',
+     ru:"Мне приятно видеть, как люди смеются вместе, даже если я не в центре внимания этой радости.",
+     en:"I enjoy seeing people laugh together, even if I'm not the center of attention in that joy.",
+     es:"Disfruto ver gente reír junta, aunque yo no sea el centro de atención de esa alegría.",
+     fr:"J'apprécie de voir des gens rire ensemble, même si je ne suis pas au centre de cette joie.",
+     zh:"看到人们一起欢笑我很开心，即使我不是那份欢乐的中心。"},
+    
+    {s:'rel',
+     ru:"Я помню имена малознакомых людей и искренне интересуюсь их делами при следующей встрече.",
+     en:"I remember names of acquaintances and genuinely ask about their lives at next meeting.",
+     es:"Recuerdo nombres de conocidos y pregunto genuinamente por sus vidas en el siguiente encuentro.",
+     fr:"Je me souviens des noms de connaissances et demande sincèrement de leurs nouvelles à la prochaine rencontre.",
+     zh:"我记得熟人的名字，下次见面时会真诚地问起他们的近况。"},
+    
+    {s:'rel',
+     ru:"Поддержка друга в трудный момент значит для меня неизмеримо больше, чем любые дорогие подарки.",
+     en:"A friend's support in tough times means immeasurably more to me than any expensive gifts.",
+     es:"El apoyo de un amigo en tiempos difíciles significa para mí inconmensurablemente más que regalos caros.",
+     fr:"Le soutien d'un ami dans les moments difficiles signifie pour moi infiniment plus que cadeaux coûteux.",
+     zh:"困难时期朋友的支持对我而言远比任何昂贵礼物更有意义。"},
+    
+    {s:'rel',
+     ru:"Я избегаю сравнения своих отношений с картинкой чужих счастливых пар в соцсетях.",
+     en:"I avoid comparing my relationships with pictures of happy couples on social media.",
+     es:"Evito comparar mis relaciones con fotos de parejas felices en redes sociales.",
+     fr:"J'évite de comparer mes relations aux photos de couples heureux sur les réseaux sociaux.",
+     zh:"我避免将自己的关系与社交媒体上幸福情侣的照片相比较。"},
+    
+    {s:'rel',
+     ru:"Мелкие проявления любви от партнёра — записка, объятие без повода, взгляд через комнату — заряжают меня энергией на весь день.",
+     en:"Small acts of love from partner — note, unplanned hug, glance across room — charge me with energy for the whole day.",
+     es:"Pequeñas muestras de amor de mi pareja — nota, abrazo espontáneo, mirada desde lejos — me cargan de energía todo el día.",
+     fr:"Petits gestes d'amour du partenaire — mot, câlin spontané, regard à travers la pièce — me chargent d'énergie toute la journée.",
+     zh:"伴侣的小小爱意表现——便签、无缘由的拥抱、隔屋的一瞥——为我注入一整天的能量。"},
+    
+    {s:'rel',
+     ru:"Я уверен, что большинство людей вокруг хотят добра, если дать им шанс проявить это.",
+     en:"I believe most people around want good if given a chance to show it.",
+     es:"Creo que la mayoría de personas alrededor quieren hacer bien si se les da oportunidad de mostrarlo.",
+     fr:"Je crois que la plupart des gens autour veulent faire le bien si on leur donne une chance de le montrer.",
+     zh:"我相信大多数人只要有机会就会展现善意。"},
+    
+    // ===== SPHERE 3: OWN BODY, SLEEP, CALM (33-48) =====
+    {s:'self',
+     ru:"Я благодарен своему телу за то, что оно позволяет мне двигаться, чувствовать вкус еды и обнимать близких.",
+     en:"I am grateful to my body for allowing me to move, taste food, and embrace loved ones.",
+     es:"Agradezco a mi cuerpo por permitirme moverme, saborear comida y abrazar a mis seres queridos.",
+     fr:"Je suis reconnaissant envers mon corps de me permettre de bouger, goûter la nourriture, embrasser mes proches.",
+     zh:"我感激我的身体让我能够移动、品尝美食、拥抱亲人。"},
+    
+    {s:'self',
+     ru:"Мои физические недостатки воспринимаются мною как особенности характера, а не как провалы природы.",
+     en:"My physical flaws are perceived as character traits, not nature's failures.",
+     es:"Mis defectos físicos los percibo como rasgos de carácter, no fracasos de la naturaleza.",
+     fr:"Mes défauts physiques sont perçus comme traits de caractère, pas échecs de la nature.",
+     zh:"我把身体的缺陷看作性格特征，而不是自然的失败。"},
+    
+    {s:'self',
+     ru:"Я умею отдыхать полноценно, без чувства вины за «потраченное впустую время».",
+     en:"I know how to rest fully, without guilt over 'wasted time'.",
+     es:"Sé descansar plenamente, sin culpa por 'tiempo desperdiciado'.",
+     fr:"Je sais me reposer pleinement, sans culpabilité du 'temps gaspillé'.",
+     zh:"我知道如何充分休息，不为\"浪费时间\"感到内疚。"},
+    
+    {s:'self',
+     ru:"Прошлые ошибки служат мне уроками и опытом, а не камнями, которые тянут вниз.",
+     en:"Past mistakes serve as lessons and experience, not stones dragging me down.",
+     es:"Errores pasados sirven como lecciones y experiencia, no piedras que arrastran hacia abajo.",
+     fr:"Erreurs passées servent de leçons et expérience, pas pierres tirant vers le bas.",
+     zh:"过去的错误是教训和经验，不是拖我下水的石头。"},
+    
+    {s:'self',
+     ru:"Мне нравится смотреться в зеркало, замечая улучшения и силу, а не только изъяны и возраст.",
+     en:"I like looking in the mirror, noticing improvements and strength, not only defects and age.",
+     es:"Me gusta mirarme al espejo, notando mejoras y fuerza, no solo defectos y edad.",
+     fr:"J'aime me regarder dans le miroir, remarquant améliorations et force, pas seulement défauts et âge.",
+     zh:"我喜欢照镜子，注意进步和力量，而不仅是缺陷和年龄。"},
+    
+    {s:'self',
+     ru:"Я принимаю свои эмоции, включая грусть и раздражение, как нормальную часть человеческого опыта.",
+     en:"I accept my emotions, including sadness and irritation, as normal part of human experience.",
+     es:"Acepto mis emociones, incluyendo tristeza e irritación, como parte normal de la experiencia humana.",
+     fr:"J'accepte mes émotions, incluant tristesse et irritation, comme partie normale de l'expérience humaine.",
+     zh:"我接受自己的情绪，包括悲伤和烦躁，作为人类体验的正常部分。"},
+    
+    {s:'self',
+     ru:"Здоровье для меня — драгоценный ресурс, который нужно беречь ежедневно, а не бесконечная данность.",
+     en:"Health is a precious resource to preserve daily, not an infinite given.",
+     es:"Salud es recurso precioso a cuidar diariamente, no dádiva infinita.",
+     fr:"La santé est ressource précieuse à préserver quotidiennement, pas donnée infinie.",
+     zh:"健康是我每天需要珍惜的宝贵资源，而不是无穷无尽的给予。"},
+    
+    {s:'self',
+     ru:"Я редко завидую чужим талантам — вместо этого восхищаюсь ими и учусь у них.",
+     en:"I rarely envy others' talents — instead I admire them and learn from them.",
+     es:"Rara vez envidio talentos ajenos — en cambio los admiro y aprendo de ellos.",
+     fr:"J'envie rarement les talents des autres — au contraire je les admire et j'en apprends.",
+     zh:"我很少嫉妒别人的才华——相反我欣赏并向他们学习。"},
+    
+    {s:'self',
+     ru:"Мои достижения прошлого дают мне уверенность в настоящем и силы для новых шагов.",
+     en:"My past achievements give me confidence in the present and strength for new steps.",
+     es:"Logros pasados me dan confianza en el presente y fuerzas para nuevos pasos.",
+     fr:"Mes réussites passées me donnent confiance dans le présent et force pour nouveaux pas.",
+     zh:"过去的成就给我现在的信心和迈出新步伐的力量。"},
+    
+    {s:'self',
+     ru:"Я умею говорить себе «стоп», когда начинаю накручивать негативные мысли по кругу.",
+     en:"I know how to tell myself 'stop' when negative thoughts start spiraling.",
+     es:"Sé decirme 'basta' cuando pensamientos negativos empiezan a girar en espiral.",
+     fr:"Je sais me dire 'stop' quand pensées négatives commencent à tourner en spirale.",
+     zh:"当负面想法开始盘旋时，我知道如何对自己说\"停\"。"},
+    
+    {s:'self',
+     ru:"Одиночество для меня — возможность услышать себя и восстановиться, а не наказание судьбы.",
+     en:"Loneliness is an opportunity to hear myself and recover, not fate's punishment.",
+     es:"Soledad es oportunidad de escucharme y recuperarme, no castigo del destino.",
+     fr:"Solitude est opportunité de m'entendre et récupérer, pas punition du destin.",
+     zh:"孤独对我来说是倾听自己和恢复的机会，而不是命运的惩罚。"},
+    
+    {s:'self',
+     ru:"Я ценю свою уникальность, даже если она не совпадает с общими стандартами красоты или успеха.",
+     en:"I value my uniqueness, even if it doesn't match common standards of beauty or success.",
+     es:"Valoro mi singularidad, aunque no coincida con estándares comunes de belleza o éxito.",
+     fr:"J'apprécie mon unicité, même si elle ne correspond pas aux standards courants de beauté ou réussite.",
+     zh:"我珍视自己的独特性，即使它不符合常见的美或成功的标准。"},
+    
+    {s:'self',
+     ru:"Физическая активность приносит мне радость самого движения, а не только результат в цифрах.",
+     en:"Physical activity brings joy of movement itself, not just numerical results.",
+     es:"Actividad física trae alegría del movimiento mismo, no solo resultados numéricos.",
+     fr:"L'activité physique apporte joie du mouvement lui-même, pas seulement résultats numériques.",
+     zh:"体育活动带给我的快乐在于运动本身，而不仅仅是数字上的结果。"},
+    
+    {s:'self',
+     ru:"Я прощаю себе мелкие оплошности быстро и не держу на себя злобу неделями.",
+     en:"I forgive minor slip-ups quickly and don't hold grudges against myself for weeks.",
+     es:"Perdono rápidamente pequeños errores y no me guardo rencor por semanas.",
+     fr:"Je pardonne vite mes petites erreurs et ne m'en veux pas pendant des semaines.",
+     zh:"我很快原谅自己的小失误，不会数周生自己的气。"},
+    
+    {s:'self',
+     ru:"Мой внутренний голос чаще поддерживает и ободряет, чем критикует и унижает.",
+     en:"My inner voice supports and encourages more often than criticizes and belittles.",
+     es:"Mi voz interior apoya y anima más frecuentemente que critica y menosprecia.",
+     fr:"Ma voix intérieure soutient et encourage plus souvent qu'elle ne critique et rabaisse.",
+     zh:"我内心的声音更多时候是在支持和鼓励，而不是批评和贬低。"},
+    
+    {s:'self',
+     ru:"Я горжусь тем, кем стал сегодня, несмотря на все трудности и повороты пути.",
+     en:"I am proud of who I've become today, despite all difficulties and turns along the way.",
+     es:"Estoy orgulloso de quién soy hoy, pese a todas dificultades y giros del camino.",
+     fr:"Je suis fier de qui je suis devenu aujourd'hui, malgré toutes difficultés et détours du chemin.",
+     zh:"我为今天成为的自己感到骄傲，尽管路上充满困难和曲折。"},
+    
+    // ===== SPHERE 4: TIME & LEGACY (49-64) — REWRITTEN =====
+    {s:'time',
+     ru:"Я ценю историю своей семьи: фотографии, рассказы бабушек, старые письма хранят живую связь поколений.",
+     en:"I value my family's history: photographs, grandmothers' stories, old letters keep living bond between generations.",
+     es:"Valoro la historia de mi familia: fotografías, relatos de abuelas, cartas viejas mantienen vínculo vivo entre generaciones.",
+     fr:"J'apprécie l'histoire de ma famille : photos, récits de grands-mères, vieilles lettres gardent lien vivant entre générations.",
+     zh:"我珍视家族的历史：照片、祖母的故事、旧信件维系着代际之间鲜活的纽带。"},
+    
+    {s:'time',
+     ru:"Когда я смотрю на повзрослевшего любимого партнёра, я ценю каждую морщинку и седину как знак прожитой вместе жизни, а не тоскую по прошлому.",
+     en:"When I look at my grown-up beloved partner, I treasure every wrinkle and grey hair as a sign of our life together, not mourning the past version.",
+     es:"Cuando miro a mi pareja querida que ha madurado, valoro cada arruga y cana como señal de la vida compartida, no añoro la versión pasada.",
+     fr:"Quand je regarde mon partenaire bien-aimé qui a grandi, je chéris chaque ride et cheveu blanc comme signe de notre vie partagée, sans pleurer la version passée.",
+     zh:"当我看着与我一同成熟的挚爱伴侣，我珍视每一道皱纹和白发作为共同生活的印记，而不是哀悼过去的模样。"},
+    
+    {s:'time',
+     ru:"Мне дорого то, что родители дали мне в детстве — не материально, а теплом, голосом, запахом дома.",
+     en:"What matters to me is what parents gave in childhood — not materially, but through warmth, voice, scent of home.",
+     es:"Me importa lo que mis padres dieron en infancia — no materialmente, sino calor, voz, aroma de hogar.",
+     fr:"Ce qui compte pour moi c'est ce que mes parents ont donné dans l'enfance — pas matériellement, mais chaleur, voix, parfum du foyer.",
+     zh:"对我来说珍贵的不是父母在童年给予的物质，而是温暖、声音和家的气息。"},
+    
+    {s:'time',
+     ru:"Я умею вспоминать прошлое с благодарностью, а не с болью или сожалением о том, что нельзя вернуть.",
+     en:"I can recall the past with gratitude, not pain or regret over what cannot return.",
+     es:"Puedo recordar el pasado con gratitud, no dolor ni arrepentimiento por lo irrecuperable.",
+     fr:"Je peux évoquer le passé avec gratitude, pas douleur ni regret de ce qui ne revient pas.",
+     zh:"我能怀着感恩回忆过去，而不是带着痛苦或对无法挽回之事的遗憾。"},
+    
+    {s:'time',
+     ru:"Мне приятно осознавать, что мои добрые дела оставили след в жизни других людей, даже незаметный.",
+     en:"It pleases me to realize my good deeds left traces in others' lives, even invisible ones.",
+     es:"Me complace darme cuenta de que mis buenas acciones dejaron huellas en vidas ajenas, aun invisibles.",
+     fr:"Cela me plaît de réaliser que mes bonnes actions ont laissé des traces dans la vie d'autrui, même invisibles.",
+     zh:"意识到我的善举在他人的生命留下了痕迹，哪怕是无形的，也让我欣慰。"},
+    
+    {s:'time',
+     ru:"Старые вещи в доме — плед, книга, кружка — напоминают мне о моментах, которые дороже нового ширпотреба.",
+     en:"Old items at home — blanket, book, mug — remind me of moments worth more than new junk.",
+     es:"Cosas viejas en casa — manta, libro, taza — recuerdan momentos más valiosos que novedades banales.",
+     fr:"Vieux objets chez moi — couverture, livre, tasse — rappellent moments plus précieux que nouveautés futiles.",
+     zh:"家里的旧物——毛毯、书、杯子——提醒我那些比新奇俗物更珍贵的时刻。"},
+    
+    {s:'time',
+     ru:"Я дорожу возможностью продолжать традиции: рецепт бабушкиного пирога, песня отца, обычай воскресного ужина.",
+     en:"I treasure the chance to continue traditions: grandmother's pie recipe, father's song, Sunday dinner custom.",
+     es:"Atesoro poder continuar tradiciones: receta de tarta de abuela, canción de padre, costumbre cena dominical.",
+     fr:"Je chéris la possibilité de continuer traditions : recette de tarte grand-mère, chanson de père, coutume dîner dimanche.",
+     zh:"我珍视延续传统的机会：祖母的派食谱、父亲的歌、周日晚餐的习俗。"},
+    
+    {s:'time',
+     ru:"Когда я слышу знакомую музыку юности, меня охватывает не ностальгия по утраченному, а благодарность за пережитое.",
+     en:"When I hear familiar youth music, I feel not nostalgia for lost times but gratitude for lived experiences.",
+     es:"Cuando escucho música conocida de juventud, siento no nostalgia por perdido sino gratitud por vivido.",
+     fr:"Quand j'entends musique familière de jeunesse, je ressens non nostalgie du perdu mais gratitude du vécu.",
+     zh:"听到年轻时熟悉的音乐，涌上心头的不是对逝去时光的怀旧，而是对所经历岁月的感恩。"},
+    
+    {s:'time',
+     ru:"Мне важно оставить после себя что-то доброе — не монумент, а тёплые воспоминания в сердцах близких.",
+     en:"It matters to me to leave behind something kind — not monument, but warm memories in hearts of loved ones.",
+     es:"Importa dejar atrás algo bueno — no monumento, sino cálidos recuerdos en corazones de seres queridos.",
+     fr:"Il m'importe de laisser derrière moi quelque chose de bon — pas monument, mais souvenirs chauds dans cœurs des proches.",
+     zh:"留下一些美好的东西对我很重要——不是纪念碑，而是亲人心中的温暖记忆。"},
+    
+    {s:'time',
+     ru:"Я умею ценить свой возраст как накопленный опыт, а не как потерю молодости или энергии.",
+     en:"I can appreciate my age as accumulated experience, not loss of youth or energy.",
+     es:"Puedo apreciar mi edad como experiencia acumulada, no pérdida de juventud o energía.",
+     fr:"Je peux apprécier mon âge comme expérience accumulée, pas perte de jeunesse ou énergie.",
+     zh:"我能将年龄视为积累的阅历，而不是青春或活力的丧失。"},
+    
+    {s:'time',
+     ru:"Разговоры с родителями о их молодости наполняют меня ощущением непрерывности рода и корней.",
+     en:"Talks with parents about their youth fill me with sense of lineage continuity and roots.",
+     es:"Conversaciones con padres sobre su juventud me llenan de sensación de continuidad genealógica y raíces.",
+     fr:"Discussions avec parents sur leur jeunesse m'emplissent de sentiment de continuité lignagère et racines.",
+     zh:"和父母谈论他们的年轻岁月，让我感受到血脉的延续和根基。"},
+    
+    {s:'time',
+     ru:"Мне приятно думать, что те, кого я любил, несут частицу меня дальше по жизни — в своих поступках и детях.",
+     en:"It pleases me to think those I loved carry a piece of me forward through life — in their deeds and children.",
+     es:"Complace pensar que quienes amé llevan parte de mí adelante en vida — en sus actos e hijos.",
+     fr:"Cela me plaît de penser que ceux que j'ai aimés portent une part de moi à travers la vie — dans leurs actes et enfants.",
+     zh:"想着我爱过的人在生活和后代中承载着我的一部分，让我感到欣慰。"},
+    
+    {s:'time',
+     ru:"Я ценю каждое утро как продолжение вчерашнего дня, а не как борьбу с временем и дедлайнами.",
+     en:"I value each morning as continuation of yesterday, not battle against time and deadlines.",
+     es:"Valoro cada mañana como continuación de ayer, no batalla contra tiempo y plazos.",
+     fr:"J'apprécie chaque matin comme continuation d'hier, pas combat contre temps et échéances.",
+     zh:"我将每个清晨视为昨日的延续，而不是与时间和截止日期的战斗。"},
+    
+    {s:'time',
+     ru:"Когда приходит осознание конечности жизни, я не пугаюсь — наоборот, начинаю ценить каждый обычный день ярче.",
+     en:"When awareness of life's finiteness comes, I don't fear — rather I begin to appreciate ordinary days brighter.",
+     es:"Cuando llega conciencia de finitud vital, no temo — al contrario, empiezo a valorar días ordinarios más intensamente.",
+     fr:"Quand conscience de finitude vitale arrive, je n'ai pas peur — au contraire, j'apprécie jours ordinaires plus vivement.",
+     zh:"当意识到生命的有限时，我并不恐惧——反而开始更加鲜明地珍惜每一个平凡的日子。"},
+    
+    {s:'time',
+     ru:"Мне дорого чувство, что моя история вплетена в чью-то ещё — друг помнит мою смех, партнёр знает мои привычки.",
+     en:"The feeling that my story is woven into someone else's matters — friend remembers my laughter, partner knows my habits.",
+     es:"Importa sentir que mi historia está tejida en otra — amigo recuerda mi risa, pareja conoce mis hábitos.",
+     fr:"Le sentiment que mon histoire est tissée dans celle d'un autre compte — ami retient mon rire, partenaire connaît mes habitudes.",
+     zh:"感觉我的故事编织进别人的故事中很珍贵——朋友记得我的笑声，伴侣了解我的习惯。"},
+    
+    {s:'time',
+     ru:"Глядя на старый город или природу, я радуюсь тому, что они пережили века и всё ещё здесь — как метафора стойкости.",
+     en:"Looking at old city or nature, I rejoice they survived centuries and are still here — metaphor of endurance.",
+     es:"Mirando ciudad vieja o naturaleza, celebro que sobrevivieron siglos y siguen aquí — metáfora de resistencia.",
+     fr:"En regardant vieille ville ou nature, je me réjouis qu'elles aient survécu siècles et soient encore là — métaphore d'endurance.",
+     zh:"望着古老的城市或自然，我庆幸它们历经世纪依然在此——如同坚韧的隐喻。"}
+];
 
 // ===================== SCORING ENGINE =====================
 function calcARKL(answers){
-    // answers: array of 64 ints (1-5)
     var total=0;
     for(var i=0;i<answers.length;i++){total+=(answers[i]>=1&&answers[i]<=5)?answers[i]:3;}
-    // min possible = 64, max = 320
     var norm=((total-64)/256)*100;
     return Math.max(0,Math.min(100,norm));
 }
@@ -8865,35 +9308,51 @@ function arkType(score){
     return{code:'LFC',color:'#ff5c5c'};
 }
 
+function typeColor(code){
+    var m={'ARL':'#22d3ee','RKL':'#3ddc84','KLP':'#ffd93d','LFC':'#ff5c5c'};
+    return m[code]||'#888';
+}
+
 // ===================== COMPATIBILITY FORMULA UF-10 =====================
 function computeUF10(typeA,typeB){
     var valMap={'ARL':100,'RKL':75,'KLP':50,'LFC':25};
-    var vA=valMap[typeA]||50;
-    var vB=valMap[typeB]||50;
+    var vA=valMap[typeA]!=null?valMap[typeA]:50;
+    var vB=valMap[typeB]!=null?valMap[typeB]:50;
     var avg=(vA+vB)/2;
-    // Penalties for LFC (negativity bias drains relationship)
     var penalty=0;
     if(typeA==='LFC')penalty-=15;
     if(typeB==='LFC')penalty-=15;
-    // Bonus for mutual high appreciation
     var bonus=0;
     if(typeA==='ARL'&&typeB==='ARL')bonus+=10;
     else if((typeA==='ARL'||typeB==='ARL')&&(typeA!=='LFC'&&typeB!=='LFC'))bonus+=5;
-    // Final raw score centered at 50
     var raw=50+(avg-50)*0.5+penalty+bonus;
     return Math.max(0,Math.min(100,raw));
 }
 
-// Delta contribution to QCI: weight limited to ±6 points max
 function arkDelta(uf10score){
-    // Maps 0-100 → approximately -6..+6
-    return (uf10score-50)*0.12; // max deviation = 50*0.12 = 6
+    return (uf10score-50)*0.12;
 }
 
-// ===================== MODAL / TEST UI =====================
-var overlay=null,bodyEl=null,titleEl=null;
-var currentPerson='A'; // 'A' or 'B'
-var arklAnswers={A:new Array(64).fill(0),B:new Array(64).fill(0)};
+// ===================== STATE =====================
+var arklState = Jget('arkl_data',{A:null,B:null});
+
+function getFlag(){return LSg('arkl_flag')==='1';}
+function setFlag(on){LSs('arkl_flag',on?'1':'0');}
+
+function saveAnswers(person,answers){
+    var score=calcARKL(answers);
+    var tp=arkType(score);
+    arklState[person]={answers:answers.slice(),score:score,type:tp.code,ts:Date.now()};
+    Jset('arkl_data',arklState);
+}
+
+function clearAnswers(person){
+    arklState[person]=null;
+    Jset('arkl_data',arklState);
+}
+
+// ===================== MODAL UI =====================
+var overlay=null,bodyEl=null,titleEl=null,currentPerson='A';
 
 function ensureOverlay(){
     if(overlay)return;
@@ -8912,7 +9371,6 @@ function ensureOverlay(){
 function openArkL(person){
     ensureOverlay();
     currentPerson=person||currentPerson;
-    loadSaved();
     overlay.classList.add('open');
     document.body.style.overflow='hidden';
     renderArkLTest();
@@ -8921,33 +9379,6 @@ function openArkL(person){
 function closeArkL(){
     if(overlay)overlay.classList.remove('open');
     document.body.style.overflow='';
-}
-
-function loadSaved(){
-    try{
-        var d=JSON.parse(LSg('arkl_data')||'{}');
-        if(d.A&&d.A.answers)arklAnswers.A=d.A.answers.slice(0,64);
-        if(d.B&&d.B.answers)arklAnswers.B=d.B.answers.slice(0,64);
-    }catch(e){}
-}
-
-function saveArkL(){
-    LSs('arkl_data',JSON.stringify({
-        A:{answers:arklAnswers.A,score:getScore('A'),type:getTypeCode('A'),ts:Date.now()},
-        B:{answers:arklAnswers.B,score:getScore('B'),type:getTypeCode('B'),ts:Date.now()}
-    }));
-}
-
-function getScore(p){
-    var ans=arklAnswers[p];
-    if(!ans||ans.filter(function(v){return v>0;}).length<64)return null;
-    return calcARKL(ans);
-}
-
-function getTypeCode(p){
-    var s=getScore(p);
-    if(s==null)return null;
-    return arkType(s).code;
 }
 
 function renderArkLTest(){
@@ -8960,43 +9391,60 @@ function renderArkLTest(){
     h+='<div style="display:flex;gap:8px;margin-bottom:16px;">';
     ['A','B'].forEach(function(p){
         var active=currentPerson===p;
-        var label=p==='A'?pick({ru:'Партнёр А',en:'Partner A',es:'Pareja A',fr:'Partenaire A',zh:'伴侣A'}):pick({ru:'Партнёр Б',en:'Partner B',es:'Pareja B',fr:'Partenaire B',zh:'伴侣B'});
-        var sc=getScore(p);
-        var badge=sc!=null?' <span style="color:'+arkType(sc).color+';font-weight:800;">('+getTypeCode(p)+')</span>':'';
+        var label=p==='A'?pick(ARKL_T.partnerA):pick(ARKL_T.partnerB);
+        var sc=arklState[p]?arklState[p].score:null;
+        var tc=arklState[p]?arklState[p].type:null;
+        var badge=sc!=null?' <span style="color:'+typeColor(tc)+';font-weight:800;">('+tc+' '+sc.toFixed(0)+')</span>':'';
         h+='<button type="button" class="t120-opt'+(active?' sel':'')+'" style="flex:1;padding:10px;font-size:0.9rem;" onclick="window._arklSwitch(\''+p+'\')">'+label+badge+'</button>';
     });
     h+='</div>';
     
-    // Likert legend
-    h+='<div style="margin-bottom:12px;font-size:0.78rem;color:#888;">';
-    var cl=ARKL_T.cl||{ru:['Совершенно нет','Скорее нет','Нейтрально','Скорее да','Совершенно да'],en:['Strongly disagree','Disagree','Neutral','Agree','Strongly agree']};
-    h+=cl[L]?cl[L].join(' · '):cl.en.join(' · ');
-    h+=' (1→5)</div>';
+    // ===== COLOR-CODED LIKERT LEGEND =====
+    var legArr=LIKERT_LEGEND[L]||LIKERT_LEGEND.en;
+    h+='<div style="margin-bottom:16px;background:#0f1620;border:1px solid #2a3a4a;border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;">';
+    legArr.forEach(function(item){
+        var bg=item.zone==='neg'?'rgba(255,92,92,0.15)':item.zone==='mid'?'rgba(136,136,136,0.15)':'rgba(61,220,132,0.15)';
+        var bd=item.zone==='neg'?'#ff5c5c':item.zone==='mid'?'#888':'#3ddc84';
+        h+='<span style="display:inline-flex;align-items:center;gap:6px;background:'+bg+';border:1px solid '+bd+';border-radius:8px;padding:4px 10px;font-size:0.78rem;color:'+bd+';">';
+        h+='<strong>'+item.v+'</strong>';
+        h+='<span style="color:#ccc;">'+esc(item.label)+'</span>';
+        h+='</span>';
+    });
+    h+='</div>';
     
     // Questions grouped by sphere
-    var spheres=['daily','rel','self','future'];
-    var sphereNames={daily:pick(ARKL_T.sphereDaily),rel:pick(ARKL_T.sphereRel),self:pick(ARKL_T.sphereSelf),future:pick(ARKL_T.sphereFuture)};
+    var spheres=['daily','rel','self','time'];
+    var sphereNames={daily:pick(ARKL_T.sphereDaily),rel:pick(ARKL_T.sphereRel),self:pick(ARKL_T.sphereSelf),time:pick(ARKL_T.sphereTime)};
+    var curAns=arklState[currentPerson]&&arklState[currentPerson].answers?arklState[currentPerson].answers:new Array(64).fill(0);
     var idx=0;
     
     spheres.forEach(function(sp){
-        h+='<h3 style="color:#fff;margin:18px 0 10px;font-size:0.95rem;border-bottom:1px solid #333;padding-bottom:6px;">'+sphereNames[sp]+'</h3>';
+        h+='<h3 style="color:#fff;margin:22px 0 12px;font-size:1rem;border-bottom:2px solid #2a3a4a;padding-bottom:8px;display:flex;align-items:center;gap:8px;">'+sphereNames[sp]+'</h3>';
         ARKL_Q.forEach(function(q,qi){
             if(q.s!==sp)return;
             idx++;
-            var ans=arklAnswers[currentPerson][qi];
-            h+='<div class="t120-row" style="margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #222;">';
+            var ans=curAns[qi];
+            h+='<div class="t120-row" style="margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #1a2632;">';
             h+='<div class="t120-q"><span class="t120-num">'+idx+'.</span>'+esc(q[L]||q.en)+'</div>';
-            h+='<div class="t120-opts">';
+            h+='<div class="t120-opts" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">';
             for(var v=1;v<=5;v++){
-                h+='<button type="button" class="t120-opt'+(ans===v?' sel':'')+'" data-arkl="'+qi+'" data-v="'+v+'">'+v+'</button>';
+                var item=legArr[v-1];
+                var isSelected=ans===v;
+                var btnStyle=isSelected
+                    ?'background:'+item.color+';color:#000;font-weight:900;border-color:'+item.color+';'
+                    :'background:transparent;color:'+item.color+';border:1px solid '+item.color+'44;opacity:0.7;';
+                h+='<button type="button" class="arkl-vbtn'+(isSelected?' sel':'')+'" data-arkl="'+qi+'" data-v="'+v+'" style="min-width:52px;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:700;transition:all 0.2s;'+btnStyle+'">';
+                h+='<strong>'+v+'</strong>';
+                if(isSelected)h+='<br><small style="font-size:0.65rem;opacity:0.9;">'+esc(item.label)+'</small>';
+                h+='</button>';
             }
             h+='</div></div>';
         });
     });
     
     // Buttons
-    h+='<div style="text-align:center;margin:20px 0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">';
-    h+='<button class="btn" id="arklSubmit">'+esc(pick(ARKL_T.submit))+'</button>';
+    h+='<div style="text-align:center;margin:24px 0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">';
+    h+='<button class="btn" id="arklSubmit" style="background:#22d3ee;color:#000;font-weight:800;">'+esc(pick(ARKL_T.submit))+'</button>';
     h+='<button class="btn btn-outline" id="arklReset">'+esc(pick(ARKL_T.reset))+'</button>';
     h+='</div>';
     
@@ -9006,79 +9454,73 @@ function renderArkLTest(){
     bodyEl.innerHTML=h;
     
     // Bind option clicks
-    bodyEl.querySelectorAll('[data-arkl]').forEach(function(btn){
+    bodyEl.querySelectorAll('.arkl-vbtn').forEach(function(btn){
         btn.addEventListener('click',function(){
             var qi=parseInt(this.getAttribute('data-arkl'));
             var v=parseInt(this.getAttribute('data-v'));
-            arklAnswers[currentPerson][qi]=v;
-            // Update visual
-            var row=this.closest('.t120-opts');
-            row.querySelectorAll('.t120-opt').forEach(function(b){b.classList.remove('sel');});
+            curAns[qi]=v;
+            // Update visuals for this question row
+            var opts=this.closest('.t120-opts');
+            opts.querySelectorAll('.arkl-vbtn').forEach(function(b){
+                var bv=parseInt(b.getAttribute('data-v'));
+                var bi=legArr[bv-1];
+                b.classList.remove('sel');
+                b.style.cssText='background:transparent;color:'+bi.color+';border:1px solid '+bi.color+'44;opacity:0.7;min-width:52px;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;font-weight:700;transition:all 0.2s;';
+                b.innerHTML='<strong>'+bv+'</strong>';
+            });
             this.classList.add('sel');
+            var item=legArr[v-1];
+            this.style.cssText='background:'+item.color+';color:#000;font-weight:900;border-color:'+item.color+';min-width:52px;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:0.82rem;transition:all 0.2s;';
+            this.innerHTML='<strong>'+v+'</strong><br><small style="font-size:0.65rem;opacity:0.9;">'+esc(item.label)+'</small>';
         });
     });
     
-    // Submit
-    document.getElementById('arklSubmit').addEventListener('click',submitArkL);
+    document.getElementById('arklSubmit').addEventListener('click',function(){
+        var answered=curAns.filter(function(v){return v>0;}).length;
+        if(answered<64){alert(pick(ARKL_T.needAll)+' ('+answered+'/64)');return;}
+        saveAnswers(currentPerson,curAns);
+        showResult(currentPerson);
+        setTimeout(function(){
+            var bc=document.getElementById('btnCompatCalc');
+            if(bc)bc.click();
+        },100);
+    });
+    
     document.getElementById('arklReset').addEventListener('click',function(){
-        arklAnswers[currentPerson]=new Array(64).fill(0);
-        saveArkL();
+        clearAnswers(currentPerson);
         renderArkLTest();
     });
     
-    // Show existing result if available
     showResult(currentPerson);
 }
 
-window._arklSwitch=function(p){
-    currentPerson=p;
-    renderArkLTest();
-};
-
-function submitArkL(){
-    var ans=arklAnswers[currentPerson];
-    var answered=ans.filter(function(v){return v>0;}).length;
-    if(answered<64){
-        alert(pick(ARKL_T.needAll)+' ('+answered+'/64)');
-        return;
-    }
-    saveArkL();
-    showResult(currentPerson);
-    // Trigger compat re-render if visible
-    setTimeout(function(){
-        var bc=document.getElementById('btnCompatCalc');
-        if(bc)bc.click();
-    },100);
-}
+window._arklSwitch=function(p){currentPerson=p;renderArkLTest();};
 
 function showResult(p){
     var ra=document.getElementById('arklResultArea');
     if(!ra)return;
-    var score=getScore(p);
-    if(score==null){ra.innerHTML='';return;}
-    var tp=arkType(score);
-    var nameKey=tp.code+'_name';
-    var descKey=tp.code+'_desc';
-    var html='<div style="background:rgba(255,255,255,0.04);padding:20px;border-radius:14px;border-left:5px solid '+tp.color+';margin-top:16px;">';
-    html+='<h3 style="color:'+tp.color+';margin:0 0 8px;">'+esc(pick(ARKL_T[nameKey]))+'</h3>';
-    html+='<p style="color:#ddd;font-size:1rem;line-height:1.6;margin:0 0 12px;">'+esc(pick(ARKL_T[descKey]))+'</p>';
+    var data=arklState[p];
+    if(!data||data.score==null){ra.innerHTML='';return;}
+    var score=data.score,tp=arkType(score);
+    var nameKey=tp.code+'_name',descKey=tp.code+'_desc';
+    var html='<div style="background:rgba(255,255,255,0.04);padding:22px;border-radius:14px;border-left:5px solid '+tp.color+';margin-top:18px;">';
+    html+='<h3 style="color:'+tp.color+';margin:0 0 10px;font-size:1.15rem;">'+esc(pick(ARKL_T[nameKey]))+'</h3>';
+    html+='<p style="color:#ddd;font-size:1rem;line-height:1.7;margin:0 0 14px;">'+esc(pick(ARKL_T[descKey]))+'</p>';
     html+='<div style="display:flex;justify-content:space-between;align-items:center;">';
     html+='<span style="color:#aaa;">'+esc(pick(ARKL_T.scoreLabel))+'</span>';
-    html+='<strong style="font-size:1.8rem;color:'+tp.color+';">'+score.toFixed(1)+'</strong>';
+    html+='<strong style="font-size:2rem;color:'+tp.color+';">'+score.toFixed(1)+'</strong>';
     html+='</div>';
-    html+='<div class="uf-bar" style="margin-top:10px;height:14px;"><div class="uf-fill" style="width:'+score.toFixed(1)+'%;background:'+tp.color+';"></div></div>';
-    html+='<div style="color:#6bcb77;font-size:0.78rem;margin-top:8px;">✓ '+esc(pick(ARKL_T.saved))+' · '+esc(p==='A'?pick({ru:'Партнёр А',en:'Partner A',es:'Pareja A',fr:'Partenaire A',zh:'伴侣A'}):pick({ru:'Партнёр Б',en:'Partner B',es:'Pareja B',fr:'Partenaire B',zh:'伴侣B'}))+'</div>';
+    html+='<div class="uf-bar" style="margin-top:12px;height:16px;border-radius:8px;"><div class="uf-fill" style="width:'+score.toFixed(1)+'%;background:'+tp.color+';height:100%;border-radius:8px;"></div></div>';
+    html+='<div style="color:#6bcb77;font-size:0.8rem;margin-top:10px;">✓ '+esc(pick(ARKL_T.saved))+' · '+esc(p==='A'?pick(ARKL_T.partnerA):pick(ARKL_T.partnerB))+'</div>';
     html+='</div>';
     ra.innerHTML=html;
 }
 
-// ===================== HEADER BUTTON INJECTION =====================
+// ===================== HEADER BUTTON =====================
 function injectArkLButton(){
-    // Wait for existing buttons to appear (they're created dynamically by addHeaderButtons)
     var check=function(){
         var anchor=document.getElementById('btnEdc')||document.getElementById('btnRights')||document.getElementById('btnBookmark');
         if(!anchor||!anchor.parentElement){setTimeout(check,200);return;}
-        // Remove old if exists
         var old=document.getElementById('btnArkL');
         if(old)old.remove();
         var b=document.createElement('button');
@@ -9089,172 +9531,173 @@ function injectArkLButton(){
         b.style.color='#8fd0f5';
         anchor.parentElement.insertBefore(b,anchor.nextSibling);
         b.addEventListener('click',function(){openArkL('A');});
-        // Language change handler
         var sel=document.getElementById('languageSelect');
         if(sel)sel.addEventListener('change',function(){b.textContent=pick(ARKL_T.btn);});
     };
     check();
 }
 
-// ===================== COMPATIBILITY INTEGRATION =====================
-function integrateUF10(){
-    // Hook into the existing renderQ7 function output
-    // We'll monkey-patch the cards rendering
-    
-    var origRenderQ7=window.renderQ7;
-    if(typeof origRenderQ7!=='function'){
-        // Try finding it via event listeners on btnCompatCalc
-        setTimeout(integrateUF10,500);
-        return;
+// ===================== MONKEY-PATCH RENDER-Q7 =====================
+function patchCompatBox(){
+    var cp=document.getElementById('panel-compat');
+    if(!cp)return false;
+    var boxes=cp.querySelectorAll('div');
+    var target=null;
+    for(var i=0;i<boxes.length;i++){
+        var txt=boxes[i].textContent||'';
+        if(txt.indexOf('UF-7')>=0&&txt.indexOf('UF-9')>=0&&(txt.indexOf('Экспериментальный слой')>=0||txt.indexOf('Experimental layer')>=0)){target=boxes[i];break;}
     }
+    if(!target)return false;
     
-    window.renderQ7=function(){
-        origRenderQ7.call(this);
-        // After original renders, append UF-10 card
-        setTimeout(function(){appendUF10Card();},80);
-    };
+    var lopLbl=target.querySelector('#q7ChkLOP');
+    if(!lopLbl)return false;
+    var lopParent=lopLbl.closest('label')||lopLbl.parentElement;
+    
+    if(target.querySelector('#q7ChkARKL')){syncArkLCheckbox(target);return true;}
+    
+    var lbl=document.createElement('label');
+    lbl.setAttribute('style','display:block;margin:6px 0;');
+    lbl.innerHTML='<input type="checkbox" id="q7ChkARKL"> '+esc(pick(ARKL_T.chkLabel));
+    lopParent.insertAdjacentElement('afterend',lbl);
+    
+    var chk=lbl.querySelector('input');
+    chk.checked=getFlag();
+    chk.onchange=function(){setFlag(chk.checked);triggerRecalc();};
+    
+    var btnOpen=document.createElement('button');
+    btnOpen.type='button';
+    btnOpen.className='btn btn-outline';
+    btnOpen.style.cssText='margin-left:8px;padding:4px 10px;font-size:0.72rem;';
+    btnOpen.textContent='🌾 Тест';
+    btnOpen.onclick=function(){openArkL('A');};
+    lbl.appendChild(btnOpen);
+    
+    return true;
 }
 
-function appendUF10Card(){
-    var cardsBox=document.getElementById('q7UfCards');
-    if(!cardsBox)return;
+function syncArkLCheckbox(box){
+    var chk=box.querySelector('#q7ChkARKL');
+    if(chk)chk.checked=getFlag();
+}
+
+function triggerRecalc(){
+    var bc=document.getElementById('btnCompatCalc');
+    if(bc)bc.click();
+}
+
+function injectUF10IntoResults(){
+    if(!getFlag())return;
+    var cards=document.getElementById('q7UfCards');
+    if(!cards)return;
+    var prev=document.getElementById('arklUf10Card');
+    if(prev)prev.remove();
     
-    // Check if already appended
-    if(document.getElementById('arklUf10Card')){
-        // Update existing
-        var existing=document.getElementById('arklUf10Card');
-        existing.remove();
-    }
+    var dA=arklState.A,dB=arklState.B;
+    var col,scoreHTML='',refHTML='',deltaStr='—';
     
-    // Get codes from compat inputs
-    var inA=document.getElementById('compatAInput');
-    var inB=document.getElementById('compatBInput');
-    if(!inA||!inB)return;
-    
-    var codeA=String(inA.value||'').toUpperCase().trim();
-    var codeB=String(inB.value||'').toUpperCase().trim();
-    if(!codeA||!codeB)return;
-    
-    // Load ARKL data
-    var d;
-    try{d=JSON.parse(LSg('arkl_data')||'{}');}catch(e){d={};}
-    
-    var typeA=d.A&&d.A.type?d.A.type:null;
-    var typeB=d.B&&d.B.type?d.B.type:null;
-    
-    // Build card HTML
-    var col,color,score,deltaStr,refHtml;
-    
-    if(!typeA||!typeB){
-        // No data — gray card
-        color='#555';
-        refHtml='<div class="uf-ref" style="color:#ffd93d;">'+esc(pick(ARKL_T.noDataArkL))+'</div>';
-        var card='<div class="uf-card" id="arklUf10Card"><div class="uf-head"><span class="uf-name">'+esc(pick(ARKL_T.uf10name))+'</span><span class="uf-score" style="color:#555;">—</span></div><div class="uf-bar"><div class="uf-fill" style="width:0%;background:#555;"></div></div>'+refHtml+'</div>';
-        cardsBox.insertAdjacentHTML('beforeend',card);
+    if(!dA||!dB||!dA.type||!dB.type){
+        col='#555';
+        refHTML='<div class="uf-ref" style="color:#ffd93d;">'+esc(!dA&&!dB?pick(ARKL_T.noDataArkL):pick(ARKL_T.onlyOneData))+'</div>';
+        var grayCard='<div class="uf-card" id="arklUf10Card">'
+            +'<div class="uf-head"><span class="uf-name">'+esc(pick(ARKL_T.uf10name))+'</span>'
+            +'<span class="uf-score" style="color:#555;">—</span></div>'
+            +'<div class="uf-bar"><div class="uf-fill" style="width:0%;background:#555;"></div></div>'
+            +refHTML+'</div>';
+        cards.insertAdjacentHTML('beforeend',grayCard);
         return;
     }
     
-    score=computeUF10(typeA,typeB);
-    deltaStr=arkDelta(score);
-    color=score>=71?'#22d3ee':score>=51?'#3ddc84':score>=31?'#ffd93d':'#ff5c5c';
+    var score=computeUF10(dA.type,dB.type);
+    var delta=arkDelta(score);
+    col=score>=71?'#22d3ee':score>=51?'#3ddc84':score>=31?'#ffd93d':'#ff5c5c';
     
-    var sign=deltaStr>=0?'+':'';
-    var deltaColor=deltaStr>=0?'#6bcb77':'#ff6b6b';
-    
-    refHtml='<div class="uf-ref">'+esc(pick(ARKL_T.uf10plain))+'</div>';
-    refHtml+='<div class="uf-ref">'+pick({ru:'Партнёр А',en:'Partner A',es:'Pareja A',fr:'Partenaire A',zh:'伴侣A'})+': <strong style="color:'+arkType(getScoreFromType(typeA)).color+';">'+typeA+'</strong> ('+(d.A?d.A.score.toFixed(1):'?')+') · '+pick({ru:'Партнёр Б',en:'Partner B',es:'Pareja B',fr:'Partenaire B',zh:'伴侣B'})+': <strong style="color:'+arkType(getScoreFromType(typeB)).color+';">'+typeB+'</strong> ('+(d.B?d.B.score.toFixed(1):'?')+')</div>';
-    
-    var cardFull='<div class="uf-card" id="arklUf10Card">'
-        +'<div class="uf-head"><span class="uf-name">'+esc(pick(ARKL_T.uf10name))+'</span>'
-        +'<span class="uf-score" style="color:'+color+';">'+score.toFixed(1)+'</span></div>'
-        +'<div class="uf-bar"><div class="uf-fill" style="width:'+score.toFixed(1)+'%;background:'+color+';"></div></div>'
-        +refHtml
-        +'<div style="color:'+deltaColor+';font-weight:800;font-size:0.82rem;margin-top:6px;">Вклад в QCI: '+sign+deltaStr.toFixed(2)+' пункта</div>'
+    refHTML='<div class="uf-ref">'+esc(pick(ARKL_T.uf10plain))+'</div>';
+    refHTML+='<div class="uf-ref">'
+        +esc(pick(ARKL_T.partnerA))+': <strong style="color:'+typeColor(dA.type)+';">'+dA.type+'</strong> ('+dA.score.toFixed(1)+') · '
+        +esc(pick(ARKL_T.partnerB))+': <strong style="color:'+typeColor(dB.type)+';">'+dB.type+'</strong> ('+dB.score.toFixed(1)+')'
         +'</div>';
     
-    cardsBox.insertAdjacentHTML('beforeend',cardFull);
-}
-
-function getScoreFromType(code){
-    var map={'ARL':85,'RKL':60,'KLP':40,'LFC':15};
-    return map[code]||50;
-}
-
-// Also patch the top score line to include UF-10 delta
-function patchTopScore(){
-    // This runs after renderQ7, adjusts the final number display
-    // The approach: listen for mutations on q7TopScore element
-    var observer=new MutationObserver(function(muts){
-        muts.forEach(function(m){
-            if(m.addedNodes.length||m.type==='characterData'){
-                adjustFinalWithUF10();
+    var fullCard='<div class="uf-card" id="arklUf10Card">'
+        +'<div class="uf-head"><span class="uf-name">'+esc(pick(ARKL_T.uf10name))+'</span>'
+        +'<span class="uf-score" style="color:'+col+';">'+score.toFixed(3)+'</span></div>'
+        +'<div class="uf-bar"><div class="uf-fill" style="width:'+score.toFixed(3)+'%;background:'+col+';"></div></div>'
+        +refHTML
+        +'<div class="uf-ref" style="color:#bcd6f5;margin-top:6px;">💡 Вклад в QCI: <strong style="color:'+(delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(delta)+'</strong> пункта</div>'
+        +'</div>';
+    
+    cards.insertAdjacentHTML('beforeend',fullCard);
+    
+    var tsNum=document.querySelector('#q7TopScore .q7ts-num');
+    if(tsNum){
+        var currentFinal=parseFloat(tsNum.textContent);
+        if(!isNaN(currentFinal)){
+            var adjusted=currentFinal+delta;
+            tsNum.textContent=adjusted.toFixed(3);
+            var adjCol=adjusted>=93?'#ff00c8':adjusted>=84?'#a855f7':adjusted>=74?'#4d7cff':adjusted>=64?'#22d3ee':adjusted>=52?'#3ddc84':adjusted>=40?'#ffd93d':adjusted>=25?'#ff9f43':'#ff5c5c';
+            tsNum.style.color=adjCol;
+            tsNum.style.textShadow='0 0 16px '+adjCol;
+            
+            var chipsEl=document.querySelector('#q7TopScore .q7ts-chips');
+            if(chipsEl&&!chipsEl.querySelector('.arkl-chip')){
+                var chip=document.createElement('span');
+                chip.className='arkl-chip';
+                chip.style.cssText='color:'+(delta>=0?'#6bcb77':'#ff6b6b')+';font-weight:800;';
+                chip.textContent='UF-10 '+sgn(delta);
+                chipsEl.appendChild(chip);
             }
+        }
+    }
+    
+    var ovQci=document.querySelector('#compatOverall .qci');
+    if(ovQci){
+        var ovCur=parseFloat(ovQci.textContent);
+        if(!isNaN(ovCur)){
+            var ovAdj=ovCur+delta;
+            ovQci.textContent=ovAdj.toFixed(3);
+            var ovCol=ovAdj>=93?'#ff00c8':ovAdj>=84?'#a855f7':ovAdj>=74?'#4d7cff':ovAdj>=64?'#22d3ee':ovAdj>=52?'#3ddc84':ovAdj>=40?'#ffd93d':ovAdj>=25?'#ff9f43':'#ff5c5c';
+            ovQci.style.color=ovCol;
+            ovQci.style.textShadow='0 0 14px '+ovCol;
+        }
+    }
+    
+    var tables=document.querySelectorAll('#panel-compat table.compat-table');
+    tables.forEach(function(tbl){
+        if(tbl.querySelector('.arkl-layer-row'))return;
+        var tr=document.createElement('tr');
+        tr.className='arkl-layer-row';
+        tr.innerHTML='<td>UF-10 ARKL</td><td>'+score.toFixed(1)+' → <strong style="color:'+(delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(delta)+'</strong> · '+dA.type+'×'+dB.type+'</td>';
+        tbl.appendChild(tr);
+    });
+}
+
+var observerActive=false;
+function startObservers(){
+    if(observerActive)return;
+    observerActive=true;
+    var mo=new MutationObserver(function(muts){
+        requestAnimationFrame(function(){
+            patchCompatBox();
+            injectUF10IntoResults();
         });
     });
-    var ts=document.getElementById('q7TopScore')||document.querySelector('.q7ts-num');
-    if(ts){
-        observer.observe(ts,{childList:true,subtree:true,characterData:true});
-    } else {
-        setTimeout(patchTopScore,400);
-    }
+    var cp=document.getElementById('panel-compat');
+    if(cp){mo.observe(cp,{childList:true,subtree:true});}
+    else{setTimeout(startObservers,300);}
 }
 
-function adjustFinalWithUF10(){
-    // Read current displayed final value
-    var numEl=document.querySelector('.q7ts-num');
-    if(!numEl)return;
-    var currentFinal=parseFloat(numEl.textContent);
-    if(isNaN(currentFinal))return;
-    
-    // Check if UF-10 card exists with a real score
-    var card=document.getElementById('arklUf10Card');
-    if(!card)return;
-    var scoreSpan=card.querySelector('.uf-score');
-    if(!scoreSpan||scoreSpan.textContent==='—')return;
-    
-    var uf10score=parseFloat(scoreSpan.textContent);
-    if(isNaN(uf10score))return;
-    
-    var delta=arkDelta(uf10score);
-    var adjusted=currentFinal+delta;
-    
-    // Only update once per cycle (avoid infinite loop)
-    if(numEl.dataset.arklApplied==='1')return;
-    numEl.dataset.arklApplied='1';
-    
-    var adjCol=adjusted>=currentFinal?'#6bcb77':'#ff6b6b';
-    numEl.textContent=adjusted.toFixed(3);
-    
-    // Add chip
-    var chipsEl=document.querySelector('.q7ts-chips');
-    if(chipsEl&&!chipsEl.querySelector('.arkl-chip')){
-        var chip=document.createElement('span');
-        chip.className='arkl-chip';
-        chip.style.cssText='color:'+adjCol+';font-weight:800;';
-        chip.textContent='UF-10 '+(delta>=0?'+':'')+delta.toFixed(2);
-        chipsEl.appendChild(chip);
-    }
-    
-    // Reset flag after short delay so next render works
-    setTimeout(function(){numEl.dataset.arklApplied='';},200);
-}
-
-// ===================== INIT =====================
 function initUF10(){
     injectArkLButton();
-    // Delay integration until Q7 system is ready
-    setTimeout(function(){
-        integrateUF10();
-        patchTopScore();
-    },1500);
-    console.log('QFTM 7.3 · UF-10 ARKL loaded ✓');
+    var waitInit=function(attempts){
+        if(attempts>40){console.warn('UF-10: QFTM 7.0 panel not found.');return;}
+        var ok=patchCompatBox();
+        if(ok){startObservers();console.log('QFTM 7.3 · UF-10 ARKL v2 loaded ✓');}
+        else{setTimeout(function(){waitInit(attempts+1);},250);}
+    };
+    if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){waitInit(0);});}
+    else{waitInit(0);}
 }
 
-if(document.readyState==='loading'){
-    document.addEventListener('DOMContentLoaded',initUF10);
-}else{
-    initUF10();
-}
+initUF10();
 
 })();
 </script>
