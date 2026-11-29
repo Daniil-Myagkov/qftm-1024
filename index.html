@@ -8727,5 +8727,537 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 <!-- QFTM 7.0 EXTENSION END (v8) -->
+  <!-- QFTM 7.3 INNOVATION START — UF-10 ARKL (Appreciate Reality Keep Love) -->
+<script>
+/* ============================================================
+   QFTM-1024 :: v7.3 INNOVATION — UF-10 ARKL
+   Gratitude & Presence Index · 64 questions · 4 spheres
+   Scale: 0–30 LFC | 31–50 KLP | 51–70 RKL | 71–100 ARL
+   Integration: Compatibility module alongside UF-7/8/9
+   © 2026 Daniil Vasilievich Myagkov. All rights reserved.
+============================================================ */
+(function(){'use strict';
+
+// ===================== I18N =====================
+var ARKL_T = {
+    btn:{ru:'🌾 ARKL — UF-10',en:'🌾 ARKL — UF-10',es:'🌾 ARKL — UF-10',fr:'🌾 ARKL — UF-10',zh:'🌾 ARKL — UF-10'},
+    title:{ru:'🌾 UF-10 · ARKL: Appreciate Reality Keep Love',en:'🌾 UF-10 · ARKL: Appreciate Reality Keep Love',es:'🌾 UF-10 · ARKL',fr:'🌾 UF-10 · ARKL',zh:'🌾 UF-10 · ARKL'},
+    subtitle:{ru:'Насколько вы умеете ценить то, что имеете? 64 вопроса · 4 сферы жизни.',en:'How well do you appreciate what you have? 64 questions · 4 life spheres.',es:'¿Cuánto valoras lo que tienes? 64 preguntas · 4 esferas.',fr:'À quel point appréciez-vous ce que vous avez ? 64 questions · 4 sphères.',zh:'你有多珍惜你所拥有的？64题·4个领域。'},
+    sphereDaily:{ru:'☀️ Повседневная жизнь',en:'☀️ Daily Life',es:'☀️ Vida diaria',fr:'☀️ Vie quotidienne',zh:'☀️ 日常生活'},
+    sphereRel:{ru:'💞 Отношения и люди',en:'💞 Relationships',es:'💞 Relaciones',fr:'💞 Relations',zh:'💞 人际关系'},
+    sphereSelf:{ru:'🪞 Я и тело',en:'🪞 Self & Body',es:'🪞 Yo y cuerpo',fr:'🪞 Soi et corps',zh:'🪞 自我与身体'},
+    sphereFuture:{ru:'🔭 Будущее и перспектива',en:'🔭 Future & Perspective',es:'🔭 Futuro',fr:'🔭 Futur',zh:'🔭 未来与视角'},
+    submit:{ru:'🔍 Рассчитать мой ARKL',en:'🔍 Calculate my ARKL',es:'🔍 Calcular mi ARKL',fr:'🔍 Calculer mon ARKL',zh:'🔍 计算我的ARKL'},
+    reset:{ru:'🗑 Сбросить ответы',en:'🗑 Reset answers',es:'🗑 Reiniciar',fr:'🗑 Réinitialiser',zh:'🗑 重置'},
+    needAll:{ru:'⚠️ Ответьте на все 64 вопроса.',en:'⚠️ Please answer all 64 questions.',es:'⚠️ Responde las 64 preguntas.',fr:'⚠️ Répondez aux 64 questions.',zh:'⚠️ 请回答全部64题。'},
+    resultLabel:{ru:'Результат:',en:'Result:',es:'Resultado:',fr:'Résultat :',zh:'结果：'},
+    scoreLabel:{ru:'Балл (0–100):',en:'Score (0–100):',es:'Puntuación (0–100):',fr:'Score (0–100) :',zh:'分数(0–100)：'},
+    saved:{ru:'✓ Сохранено',en:'✓ Saved',es:'✓ Guardado',fr:'✓ Enregistré',zh:'✓ 已保存'},
+    // Types
+    ARL_name:{ru:'ARL — Appreciate Real Life',en:'ARL — Appreciate Real Life',es:'ARL — Apreciar la vida real',fr:'ARL — Apprécier la vie réelle',zh:'ARL — 珍视真实生活'},
+    ARL_desc:{ru:'Мастер настоящего. Вы на 100% в моменте, глубоко цените свою реальность, людей и каждый прожитый день.',en:'Master of the present. You are 100% in the moment, deeply appreciating your reality, people and every lived day.',es:'Maestro del presente. Valoras profundamente tu realidad, personas y cada día vivido.',fr:'Maître du présent. Vous êtes à 100% dans l\'instant, valorisant profondément votre réalité, les gens et chaque jour vécu.',zh:'当下的主人。你100%在当下，深深珍惜现实、人和每一天。'},
+    RKL_name:{ru:'RKL — Respect, Keep, Love',en:'RKL — Respect, Keep, Love',es:'RKL — Respetar, Mantener, Amar',fr:'RKL — Respecter, Garder, Aimer',zh:'RKL — 尊重、保持、爱'},
+    RKL_desc:{ru:'Осознанный хранитель. Вы бережно относитесь к тому, что имеете, но иногда забываете искренне радоваться мелочам.',en:'Mindful guardian. You cherish what you have, but sometimes forget to sincerely enjoy small things.',es:'Guardián consciente. Cuidas lo que tienes, pero olvidas disfrutar pequeñas cosas.',fr:'Gardien conscient. Vous chérissez ce que vous avez mais oubliez parfois de savourer les petites choses.',zh:'有意识的守护者。你珍惜所有，但有时忘记享受小事。'},
+    KLP_name:{ru:'KLP — Keep Looking for Peace',en:'KLP — Keep Looking for Peace',es:'KLP — Buscando la paz',fr:'KLP — Chercher la paix',zh:'KLP — 寻找平静'},
+    KLP_desc:{ru:'Наблюдатель. Вы понимаете ценность стабильности и любви, но все еще находитесь в поиске внутреннего равновесия.',en:'Observer. You understand the value of stability and love, but are still seeking inner balance.',es:'Observador. Entiendes el valor de estabilidad y amor, pero buscas equilibrio interior.',fr:'Observateur. Vous comprenez la valeur de stabilité et amour, mais cherchez encore l\'équilibre intérieur.',zh:'观察者。理解稳定和爱的价值，仍在寻找内心平衡。'},
+    LFC_name:{ru:'LFC — Lost Focus on Current',en:'LFC — Lost Focus on Current',es:'LFC — Sin foco en lo actual',fr:'LFC — Focal perdu sur le présent',zh:'LFC — 失去对当下的关注'},
+    LFC_desc:{ru:'Вечный странник. Вы слишком зациклены на прошлом или будущем и пока не видите ценности того, что есть прямо сейчас.',en:'Eternal wanderer. Too focused on past or future, unable to see value in what is right now.',es:'Viajero eterno. Demasiado enfocado en pasado/futuro, sin ver valor en el ahora.',fr:'Éternel vagabond. Trop focalisé sur passé/futur, incapable de voir la valeur du présent.',zh:'永远的流浪者。过于执着过去或未来，看不到当下的价值。'},
+    // Compat labels
+    uf10name:{ru:'UF-10 — Аркл: способность ценить настоящее',en:'UF-10 — ArkL: ability to appreciate the present',es:'UF-10 — ArkL: apreciar el presente',fr:'UF-10 — ArkL : apprécier le présent',zh:'UF-10 — ArkL：珍惜当下的能力'},
+    uf10plain:{ru:'Полоса 0–100 = гармония благодарности пары. LFC у любого партнёра снижает устойчивость; ARL у обоих укрепляет её. Вес ограничен (~±6 пунктов).',en:'Bar 0–100 = couple gratitude harmony. LFC in either partner reduces stability; ARL in both strengthens it. Weight capped (~±6 pts).',es:'Barra 0–100 = armonía de gratitud. LFC reduce estabilidad; ARL la fortalece. Peso limitado (~±6 pts).',fr:'Barre 0–100 = harmonie de gratitude. LFC réduit la stabilité ; ARL la renforce. Poids limité (~±6 pts).',zh:'条 0–100 = 感恩和谐。LFC降低稳定性；ARL增强。权重有限(~±6分)。'},
+    noDataArkL:{ru:'Нет данных ARKL. Пройдите тест 🌾 UF-10 для обоих партнёров.',en:'No ARKL data. Take the 🌾 UF-10 test for both partners.',es:'Sin datos ARKL. Haz el test 🌾 UF-10 para ambos.',fr:'Pas de données ARKL. Passez le test 🌾 UF-10 pour les deux partenaires.',zh:'无ARKL数据。双方都需完成测试。'},
+    staleData:{ru:'Данные ARKL устарели (пройдены до последнего сброса типов). Перепройдите тест.',en:'ARKL data outdated. Retake the test.',es:'Datos ARKL obsoletos. Repite el test.',fr:'Données ARKL obsolètes. Refaites le test.',zh:'ARKL数据过期。重新测试。'}
+};
+
+// ===================== QUESTIONS (64) =====================
+var ARKL_Q = [
+    // Sphere: Daily Life (1-16)
+    {s:'daily',ru:"Я часто замечаю красоту в простых вещах: луч солнца, чашка чая, запах дождя.",en:"I often notice beauty in simple things: sunbeams, a cup of tea, the smell of rain."},
+    {s:'daily',ru:"Если бы я потерял телефон, я бы скорее расстроился из-за отсутствия связи, чем из-за цены гаджета.",en:"If I lost my phone, I'd be more upset about losing connection than the device's price."},
+    {s:'daily',ru:"Мне нравится благодарить людей за мелочи: открытую дверь, улыбку кассира.",en:"I like thanking people for small things: an open door, a cashier's smile."},
+    {s:'daily',ru:"Я редко сравниваю свою еду или одежду с тем, что имеют другие.",en:"I rarely compare my food or clothes with what others have."},
+    {s:'daily',ru:"Даже если день был трудным, я могу найти хотя бы одну приятную деталь вечером.",en:"Even if the day was hard, I can find at least one pleasant detail in the evening."},
+    {s:'daily',ru:"Мои вещи хранят память о моментах, а не просто стоят как имущество.",en:"My objects hold memories of moments, not just serve as property."},
+    {s:'daily',ru:"Я чувствую тепло, когда вижу, как кто-то заботится о своём питомце или растении.",en:"I feel warmth when seeing someone care for their pet or plant."},
+    {s:'daily',ru:"Мне сложно радоваться покупкам, если они сделаны из чувства долга.",en:"It's hard for me to enjoy purchases made out of duty rather than desire."},
+    {s:'daily',ru:"Я часто говорю «спасибо» вслух, даже если никто этого не требует.",en:"I often say 'thank you' aloud, even when no one requires it."},
+    {s:'daily',ru:"Простая прогулка может поднять мне настроение больше, чем дорогой поход в ресторан.",en:"A simple walk can lift my mood more than an expensive restaurant visit."},
+    {s:'daily',ru:"Я замечаю, как меняется свет и тени в комнате, и это меня успокаивает.",en:"I notice how light and shadows change in the room, and it calms me down."},
+    {s:'daily',ru:"Потеря чего-то материального огорчает меня меньше, чем потеря времени с близкими.",en:"Losing something material upsets me less than losing time with loved ones."},
+    {s:'daily',ru:"Я умею наслаждаться тишиной без ощущения пустоты.",en:"I know how to enjoy silence without feeling emptiness."},
+    {s:'daily',ru:"Когда мне дарят подарок, я думаю прежде всего о человеке, а не о вещи.",en:"When given a gift, I think first of the person, not the object."},
+    {s:'daily',ru:"Я редко жалуюсь на погоду, предпочитая адаптироваться к ней.",en:"I rarely complain about weather, preferring to adapt to it."},
+    {s:'daily',ru:"Утренний кофе или чай для меня — ритуал благодарности за новый день.",en:"Morning coffee or tea is a gratitude ritual for a new day for me."},
+    // Sphere: Relationships (17-32)
+    {s:'rel',ru:"Я ценю присутствие партнёра рядом, даже если мы молчим.",en:"I value my partner's presence nearby, even if we are silent."},
+    {s:'rel',ru:"Мне важно помнить хорошие поступки друзей спустя годы.",en:"It's important for me to remember friends' good deeds years later."},
+    {s:'rel',ru:"Я стараюсь не принимать помощь близких как должное.",en:"I try not to take help from loved ones for granted."},
+    {s:'rel',ru:"Конфликты с близкими учат меня ценить мирные моменты сильнее.",en:"Conflicts with loved ones teach me to appreciate peaceful moments more."},
+    {s:'rel',ru:"Я искренне радуюсь успехам других, даже если они превосходят мои.",en:"I genuinely rejoice in others' success, even if it surpasses mine."},
+    {s:'rel',ru:"Мне легче простить обиду, вспомнив прошлые добрые слова человека.",en:"It's easier for me to forgive an offense by recalling past kind words."},
+    {s:'rel',ru:"Я замечаю изменения в настроении близких раньше, чем они скажут.",en:"I notice changes in loved ones' moods before they speak."},
+    {s:'rel',ru:"Общение с пожилыми людьми напоминает мне о ценности опыта.",en:"Talking to elderly people reminds me of the value of experience."},
+    {s:'rel',ru:"Я не ищу идеальных партнёров, а ценю реальные качества тех, кто рядом.",en:"I don't look for perfect partners, but appreciate real qualities of those near me."},
+    {s:'rel',ru:"Чувство вины за то, что я недостаточно ценил кого-то, случается со мной редко.",en:"Guilt for not appreciating someone enough happens to me rarely."},
+    {s:'rel',ru:"Мне приятно видеть, как люди смеются вместе, даже если я не в центре внимания.",en:"I enjoy seeing people laugh together, even if I'm not the center of attention."},
+    {s:'rel',ru:"Я помню имена малознакомых людей и интересуюсь их делами.",en:"I remember names of acquaintances and ask about their lives."},
+    {s:'rel',ru:"Поддержка друга в трудный момент значит для меня больше, чем подарки.",en:"A friend's support in tough times means more to me than gifts."},
+    {s:'rel',ru:"Я избегаю сравнения своих отношений с чужими в соцсетях.",en:"I avoid comparing my relationships with others' on social media."},
+    {s:'rel',ru:"Мелкие проявления любви (записка, объятие) заряжают меня энергией.",en:"Small acts of love (note, hug) charge me with energy."},
+    {s:'rel',ru:"Я уверен, что большинство людей вокруг хотят добра, если дать им шанс.",en:"I believe most people around want good if given a chance."},
+    // Sphere: Self & Body (33-48)
+    {s:'self',ru:"Я благодарен своему телу за то, что оно позволяет мне двигаться и чувствовать.",en:"I am grateful to my body for allowing me to move and feel."},
+    {s:'self',ru:"Мои недостатки воспринимаются мною как особенности характера, а не как провалы.",en:"My flaws are perceived as character traits, not failures."},
+    {s:'self',ru:"Я умею отдыхать без чувства вины за 'потраченное впустую время'.",en:"I know how to rest without guilt over 'wasted time'."},
+    {s:'self',ru:"Прошлые ошибки служат мне уроками, а не камнями на шее.",en:"Past mistakes serve as lessons, not stones around my neck."},
+    {s:'self',ru:"Мне нравится смотреться в зеркало, замечая улучшения, а не изъяны.",en:"I like looking in the mirror, noticing improvements, not defects."},
+    {s:'self',ru:"Я принимаю свои эмоции, включая грусть, как часть человеческого опыта.",en:"I accept my emotions, including sadness, as part of human experience."},
+    {s:'self',ru:"Здоровье для меня — ресурс, который нужно беречь, а не данность.",en:"Health is a resource to preserve for me, not a given."},
+    {s:'self',ru:"Я редко завидую чужим талантам, восхищаясь ими вместо этого.",en:"I rarely envy others' talents, admiring them instead."},
+    {s:'self',ru:"Мои достижения прошлого дают мне уверенность в настоящем.",en:"My past achievements give me confidence in the present."},
+    {s:'self',ru:"Я умею говорить себе 'стоп', когда начинаю накручивать негативные мысли.",en:"I know how to tell myself 'stop' when negative thoughts start spiraling."},
+    {s:'self',ru:"Одиночество для меня — возможность услышать себя, а не наказание.",en:"Loneliness is an opportunity to hear myself, not a punishment."},
+    {s:'self',ru:"Я ценю свою уникальность, даже если она не совпадает с общими стандартами.",en:"I value my uniqueness, even if it doesn't match common standards."},
+    {s:'self',ru:"Физическая активность приносит мне радость движения, а не только результат.",en:"Physical activity brings joy of movement, not just results."},
+    {s:'self',ru:"Я прощаю себе мелкие оплошности быстрее, чем другие.",en:"I forgive minor slip-ups faster than others do."},
+    {s:'self',ru:"Мой внутренний голос чаще поддерживает, чем критикует.",en:"My inner voice supports more often than criticizes."},
+    {s:'self',ru:"Я горжусь тем, кем стал, несмотря на трудности пути.",en:"I am proud of who I've become despite path difficulties."},
+    // Sphere: Future & Perspective (49-64)
+    {s:'future',ru:"Планируя будущее, я не забываю наслаждаться настоящим процессом.",en:"Planning future, I don't forget to enjoy the present process."},
+    {s:'future',ru:"Тревога о завтрашнем дне не мешает мне спать сегодня.",en:"Anxiety about tomorrow doesn't prevent me from sleeping today."},
+    {s:'future',ru:"Я верю, что лучшее ещё впереди, но хорошее есть уже сейчас.",en:"I believe best is ahead, but good exists now too."},
+    {s:'future',ru:"Неопределённость воспринимается мной как свобода выбора, а не угроза.",en:"Uncertainty is seen as freedom of choice, not threat."},
+    {s:'future',ru:"Я учусь новому ради удовольствия от процесса, а не только ради диплома.",en:"I learn new things for pleasure of process, not just degrees."},
+    {s:'future',ru:"Прошлое отпускается мной легко, если оно научило чему-то важному.",en:"I let go of past easily if it taught something important."},
+    {s:'future',ru:"Мечты вдохновляют меня действовать, а не убегать от реальности.",en:"Dreams inspire action, not escape from reality."},
+    {s:'future',ru:"Я понимаю, что счастье — это путь, а не конечная точка.",en:"I understand happiness is a journey, not a destination."},
+    {s:'future',ru:"Изменения в жизни встречают во мне любопытство, а не страх потери контроля.",en:"Life changes meet curiosity in me, not fear of losing control."},
+    {s:'future',ru:"Я ценю стабильность, но не боюсь перемен, если они ведут к росту.",en:"I value stability but aren't afraid of changes leading to growth."},
+    {s:'future',ru:"Будущее кажется мне полем возможностей, а не списком обязательств.",en:"Future seems like field of opportunities, not list of obligations."},
+    {s:'future',ru:"Я живу 'здесь и сейчас', даже когда голова занята планами.",en:"I live 'here and now' even when mind is busy with plans."},
+    {s:'future',ru:"Провал проекта не означает краха всей моей жизни для меня.",en:"Project failure doesn't mean life collapse for me."},
+    {s:'future',ru:"Я благодарен за опыт, который получил, даже если ситуация была неприятной.",en:"I'm grateful for experience gained, even if situation was unpleasant."},
+    {s:'future',ru:"Время летит быстро, поэтому я стараюсь замечать каждый его миг.",en:"Time flies fast, so I try to notice every moment."},
+    {s:'future',ru:"Смысл жизни для меня находится в повседневных действиях, а не в абстракциях.",en:"Meaning of life is in daily actions, not abstractions for me."}
+];
+
+// ===================== STORAGE HELPERS =====================
+function LSg(k){try{return localStorage.getItem('qftm1024_'+k);}catch(e){return null;}}
+function LSs(k,v){try{localStorage.setItem('qftm1024_'+k,v);}catch(e){}}
+function lang(){var l=LSg('lang');return (l&&['ru','en','es','fr','zh'].indexOf(l)>=0)?l:'en';}
+function pick(obj){return obj[lang()]||obj.en;}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+// ===================== SCORING ENGINE =====================
+function calcARKL(answers){
+    // answers: array of 64 ints (1-5)
+    var total=0;
+    for(var i=0;i<answers.length;i++){total+=(answers[i]>=1&&answers[i]<=5)?answers[i]:3;}
+    // min possible = 64, max = 320
+    var norm=((total-64)/256)*100;
+    return Math.max(0,Math.min(100,norm));
+}
+
+function arkType(score){
+    if(score>=71)return{code:'ARL',color:'#22d3ee'};
+    if(score>=51)return{code:'RKL',color:'#3ddc84'};
+    if(score>=31)return{code:'KLP',color:'#ffd93d'};
+    return{code:'LFC',color:'#ff5c5c'};
+}
+
+// ===================== COMPATIBILITY FORMULA UF-10 =====================
+function computeUF10(typeA,typeB){
+    var valMap={'ARL':100,'RKL':75,'KLP':50,'LFC':25};
+    var vA=valMap[typeA]||50;
+    var vB=valMap[typeB]||50;
+    var avg=(vA+vB)/2;
+    // Penalties for LFC (negativity bias drains relationship)
+    var penalty=0;
+    if(typeA==='LFC')penalty-=15;
+    if(typeB==='LFC')penalty-=15;
+    // Bonus for mutual high appreciation
+    var bonus=0;
+    if(typeA==='ARL'&&typeB==='ARL')bonus+=10;
+    else if((typeA==='ARL'||typeB==='ARL')&&(typeA!=='LFC'&&typeB!=='LFC'))bonus+=5;
+    // Final raw score centered at 50
+    var raw=50+(avg-50)*0.5+penalty+bonus;
+    return Math.max(0,Math.min(100,raw));
+}
+
+// Delta contribution to QCI: weight limited to ±6 points max
+function arkDelta(uf10score){
+    // Maps 0-100 → approximately -6..+6
+    return (uf10score-50)*0.12; // max deviation = 50*0.12 = 6
+}
+
+// ===================== MODAL / TEST UI =====================
+var overlay=null,bodyEl=null,titleEl=null;
+var currentPerson='A'; // 'A' or 'B'
+var arklAnswers={A:new Array(64).fill(0),B:new Array(64).fill(0)};
+
+function ensureOverlay(){
+    if(overlay)return;
+    overlay=document.createElement('div');
+    overlay.className='modal-overlay';
+    overlay.id='arklOverlay';
+    overlay.innerHTML='<div class="modal" style="max-width:820px;"><button class="modal-close" id="arklClose">✕</button><h2 id="arklTitle"></h2><div id="arklBody"></div></div>';
+    document.body.appendChild(overlay);
+    bodyEl=document.getElementById('arklBody');
+    titleEl=document.getElementById('arklTitle');
+    overlay.addEventListener('click',function(e){if(e.target===overlay)closeArkL();});
+    document.getElementById('arklClose').addEventListener('click',closeArkL);
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&overlay.classList.contains('open'))closeArkL();});
+}
+
+function openArkL(person){
+    ensureOverlay();
+    currentPerson=person||currentPerson;
+    loadSaved();
+    overlay.classList.add('open');
+    document.body.style.overflow='hidden';
+    renderArkLTest();
+}
+
+function closeArkL(){
+    if(overlay)overlay.classList.remove('open');
+    document.body.style.overflow='';
+}
+
+function loadSaved(){
+    try{
+        var d=JSON.parse(LSg('arkl_data')||'{}');
+        if(d.A&&d.A.answers)arklAnswers.A=d.A.answers.slice(0,64);
+        if(d.B&&d.B.answers)arklAnswers.B=d.B.answers.slice(0,64);
+    }catch(e){}
+}
+
+function saveArkL(){
+    LSs('arkl_data',JSON.stringify({
+        A:{answers:arklAnswers.A,score:getScore('A'),type:getTypeCode('A'),ts:Date.now()},
+        B:{answers:arklAnswers.B,score:getScore('B'),type:getTypeCode('B'),ts:Date.now()}
+    }));
+}
+
+function getScore(p){
+    var ans=arklAnswers[p];
+    if(!ans||ans.filter(function(v){return v>0;}).length<64)return null;
+    return calcARKL(ans);
+}
+
+function getTypeCode(p){
+    var s=getScore(p);
+    if(s==null)return null;
+    return arkType(s).code;
+}
+
+function renderArkLTest(){
+    var L=lang();
+    titleEl.textContent=pick(ARKL_T.title);
+    
+    var h='<p style="color:#aaa;font-size:0.85rem;margin-bottom:14px;">'+esc(pick(ARKL_T.subtitle))+'</p>';
+    
+    // Person tabs
+    h+='<div style="display:flex;gap:8px;margin-bottom:16px;">';
+    ['A','B'].forEach(function(p){
+        var active=currentPerson===p;
+        var label=p==='A'?pick({ru:'Партнёр А',en:'Partner A',es:'Pareja A',fr:'Partenaire A',zh:'伴侣A'}):pick({ru:'Партнёр Б',en:'Partner B',es:'Pareja B',fr:'Partenaire B',zh:'伴侣B'});
+        var sc=getScore(p);
+        var badge=sc!=null?' <span style="color:'+arkType(sc).color+';font-weight:800;">('+getTypeCode(p)+')</span>':'';
+        h+='<button type="button" class="t120-opt'+(active?' sel':'')+'" style="flex:1;padding:10px;font-size:0.9rem;" onclick="window._arklSwitch(\''+p+'\')">'+label+badge+'</button>';
+    });
+    h+='</div>';
+    
+    // Likert legend
+    h+='<div style="margin-bottom:12px;font-size:0.78rem;color:#888;">';
+    var cl=ARKL_T.cl||{ru:['Совершенно нет','Скорее нет','Нейтрально','Скорее да','Совершенно да'],en:['Strongly disagree','Disagree','Neutral','Agree','Strongly agree']};
+    h+=cl[L]?cl[L].join(' · '):cl.en.join(' · ');
+    h+=' (1→5)</div>';
+    
+    // Questions grouped by sphere
+    var spheres=['daily','rel','self','future'];
+    var sphereNames={daily:pick(ARKL_T.sphereDaily),rel:pick(ARKL_T.sphereRel),self:pick(ARKL_T.sphereSelf),future:pick(ARKL_T.sphereFuture)};
+    var idx=0;
+    
+    spheres.forEach(function(sp){
+        h+='<h3 style="color:#fff;margin:18px 0 10px;font-size:0.95rem;border-bottom:1px solid #333;padding-bottom:6px;">'+sphereNames[sp]+'</h3>';
+        ARKL_Q.forEach(function(q,qi){
+            if(q.s!==sp)return;
+            idx++;
+            var ans=arklAnswers[currentPerson][qi];
+            h+='<div class="t120-row" style="margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #222;">';
+            h+='<div class="t120-q"><span class="t120-num">'+idx+'.</span>'+esc(q[L]||q.en)+'</div>';
+            h+='<div class="t120-opts">';
+            for(var v=1;v<=5;v++){
+                h+='<button type="button" class="t120-opt'+(ans===v?' sel':'')+'" data-arkl="'+qi+'" data-v="'+v+'">'+v+'</button>';
+            }
+            h+='</div></div>';
+        });
+    });
+    
+    // Buttons
+    h+='<div style="text-align:center;margin:20px 0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">';
+    h+='<button class="btn" id="arklSubmit">'+esc(pick(ARKL_T.submit))+'</button>';
+    h+='<button class="btn btn-outline" id="arklReset">'+esc(pick(ARKL_T.reset))+'</button>';
+    h+='</div>';
+    
+    // Result area
+    h+='<div id="arklResultArea"></div>';
+    
+    bodyEl.innerHTML=h;
+    
+    // Bind option clicks
+    bodyEl.querySelectorAll('[data-arkl]').forEach(function(btn){
+        btn.addEventListener('click',function(){
+            var qi=parseInt(this.getAttribute('data-arkl'));
+            var v=parseInt(this.getAttribute('data-v'));
+            arklAnswers[currentPerson][qi]=v;
+            // Update visual
+            var row=this.closest('.t120-opts');
+            row.querySelectorAll('.t120-opt').forEach(function(b){b.classList.remove('sel');});
+            this.classList.add('sel');
+        });
+    });
+    
+    // Submit
+    document.getElementById('arklSubmit').addEventListener('click',submitArkL);
+    document.getElementById('arklReset').addEventListener('click',function(){
+        arklAnswers[currentPerson]=new Array(64).fill(0);
+        saveArkL();
+        renderArkLTest();
+    });
+    
+    // Show existing result if available
+    showResult(currentPerson);
+}
+
+window._arklSwitch=function(p){
+    currentPerson=p;
+    renderArkLTest();
+};
+
+function submitArkL(){
+    var ans=arklAnswers[currentPerson];
+    var answered=ans.filter(function(v){return v>0;}).length;
+    if(answered<64){
+        alert(pick(ARKL_T.needAll)+' ('+answered+'/64)');
+        return;
+    }
+    saveArkL();
+    showResult(currentPerson);
+    // Trigger compat re-render if visible
+    setTimeout(function(){
+        var bc=document.getElementById('btnCompatCalc');
+        if(bc)bc.click();
+    },100);
+}
+
+function showResult(p){
+    var ra=document.getElementById('arklResultArea');
+    if(!ra)return;
+    var score=getScore(p);
+    if(score==null){ra.innerHTML='';return;}
+    var tp=arkType(score);
+    var nameKey=tp.code+'_name';
+    var descKey=tp.code+'_desc';
+    var html='<div style="background:rgba(255,255,255,0.04);padding:20px;border-radius:14px;border-left:5px solid '+tp.color+';margin-top:16px;">';
+    html+='<h3 style="color:'+tp.color+';margin:0 0 8px;">'+esc(pick(ARKL_T[nameKey]))+'</h3>';
+    html+='<p style="color:#ddd;font-size:1rem;line-height:1.6;margin:0 0 12px;">'+esc(pick(ARKL_T[descKey]))+'</p>';
+    html+='<div style="display:flex;justify-content:space-between;align-items:center;">';
+    html+='<span style="color:#aaa;">'+esc(pick(ARKL_T.scoreLabel))+'</span>';
+    html+='<strong style="font-size:1.8rem;color:'+tp.color+';">'+score.toFixed(1)+'</strong>';
+    html+='</div>';
+    html+='<div class="uf-bar" style="margin-top:10px;height:14px;"><div class="uf-fill" style="width:'+score.toFixed(1)+'%;background:'+tp.color+';"></div></div>';
+    html+='<div style="color:#6bcb77;font-size:0.78rem;margin-top:8px;">✓ '+esc(pick(ARKL_T.saved))+' · '+esc(p==='A'?pick({ru:'Партнёр А',en:'Partner A',es:'Pareja A',fr:'Partenaire A',zh:'伴侣A'}):pick({ru:'Партнёр Б',en:'Partner B',es:'Pareja B',fr:'Partenaire B',zh:'伴侣B'}))+'</div>';
+    html+='</div>';
+    ra.innerHTML=html;
+}
+
+// ===================== HEADER BUTTON INJECTION =====================
+function injectArkLButton(){
+    // Wait for existing buttons to appear (they're created dynamically by addHeaderButtons)
+    var check=function(){
+        var anchor=document.getElementById('btnEdc')||document.getElementById('btnRights')||document.getElementById('btnBookmark');
+        if(!anchor||!anchor.parentElement){setTimeout(check,200);return;}
+        // Remove old if exists
+        var old=document.getElementById('btnArkL');
+        if(old)old.remove();
+        var b=document.createElement('button');
+        b.className='hdr-btn';
+        b.id='btnArkL';
+        b.textContent=pick(ARKL_T.btn);
+        b.style.borderColor='#22d3ee44';
+        b.style.color='#8fd0f5';
+        anchor.parentElement.insertBefore(b,anchor.nextSibling);
+        b.addEventListener('click',function(){openArkL('A');});
+        // Language change handler
+        var sel=document.getElementById('languageSelect');
+        if(sel)sel.addEventListener('change',function(){b.textContent=pick(ARKL_T.btn);});
+    };
+    check();
+}
+
+// ===================== COMPATIBILITY INTEGRATION =====================
+function integrateUF10(){
+    // Hook into the existing renderQ7 function output
+    // We'll monkey-patch the cards rendering
+    
+    var origRenderQ7=window.renderQ7;
+    if(typeof origRenderQ7!=='function'){
+        // Try finding it via event listeners on btnCompatCalc
+        setTimeout(integrateUF10,500);
+        return;
+    }
+    
+    window.renderQ7=function(){
+        origRenderQ7.call(this);
+        // After original renders, append UF-10 card
+        setTimeout(function(){appendUF10Card();},80);
+    };
+}
+
+function appendUF10Card(){
+    var cardsBox=document.getElementById('q7UfCards');
+    if(!cardsBox)return;
+    
+    // Check if already appended
+    if(document.getElementById('arklUf10Card')){
+        // Update existing
+        var existing=document.getElementById('arklUf10Card');
+        existing.remove();
+    }
+    
+    // Get codes from compat inputs
+    var inA=document.getElementById('compatAInput');
+    var inB=document.getElementById('compatBInput');
+    if(!inA||!inB)return;
+    
+    var codeA=String(inA.value||'').toUpperCase().trim();
+    var codeB=String(inB.value||'').toUpperCase().trim();
+    if(!codeA||!codeB)return;
+    
+    // Load ARKL data
+    var d;
+    try{d=JSON.parse(LSg('arkl_data')||'{}');}catch(e){d={};}
+    
+    var typeA=d.A&&d.A.type?d.A.type:null;
+    var typeB=d.B&&d.B.type?d.B.type:null;
+    
+    // Build card HTML
+    var col,color,score,deltaStr,refHtml;
+    
+    if(!typeA||!typeB){
+        // No data — gray card
+        color='#555';
+        refHtml='<div class="uf-ref" style="color:#ffd93d;">'+esc(pick(ARKL_T.noDataArkL))+'</div>';
+        var card='<div class="uf-card" id="arklUf10Card"><div class="uf-head"><span class="uf-name">'+esc(pick(ARKL_T.uf10name))+'</span><span class="uf-score" style="color:#555;">—</span></div><div class="uf-bar"><div class="uf-fill" style="width:0%;background:#555;"></div></div>'+refHtml+'</div>';
+        cardsBox.insertAdjacentHTML('beforeend',card);
+        return;
+    }
+    
+    score=computeUF10(typeA,typeB);
+    deltaStr=arkDelta(score);
+    color=score>=71?'#22d3ee':score>=51?'#3ddc84':score>=31?'#ffd93d':'#ff5c5c';
+    
+    var sign=deltaStr>=0?'+':'';
+    var deltaColor=deltaStr>=0?'#6bcb77':'#ff6b6b';
+    
+    refHtml='<div class="uf-ref">'+esc(pick(ARKL_T.uf10plain))+'</div>';
+    refHtml+='<div class="uf-ref">'+pick({ru:'Партнёр А',en:'Partner A',es:'Pareja A',fr:'Partenaire A',zh:'伴侣A'})+': <strong style="color:'+arkType(getScoreFromType(typeA)).color+';">'+typeA+'</strong> ('+(d.A?d.A.score.toFixed(1):'?')+') · '+pick({ru:'Партнёр Б',en:'Partner B',es:'Pareja B',fr:'Partenaire B',zh:'伴侣B'})+': <strong style="color:'+arkType(getScoreFromType(typeB)).color+';">'+typeB+'</strong> ('+(d.B?d.B.score.toFixed(1):'?')+')</div>';
+    
+    var cardFull='<div class="uf-card" id="arklUf10Card">'
+        +'<div class="uf-head"><span class="uf-name">'+esc(pick(ARKL_T.uf10name))+'</span>'
+        +'<span class="uf-score" style="color:'+color+';">'+score.toFixed(1)+'</span></div>'
+        +'<div class="uf-bar"><div class="uf-fill" style="width:'+score.toFixed(1)+'%;background:'+color+';"></div></div>'
+        +refHtml
+        +'<div style="color:'+deltaColor+';font-weight:800;font-size:0.82rem;margin-top:6px;">Вклад в QCI: '+sign+deltaStr.toFixed(2)+' пункта</div>'
+        +'</div>';
+    
+    cardsBox.insertAdjacentHTML('beforeend',cardFull);
+}
+
+function getScoreFromType(code){
+    var map={'ARL':85,'RKL':60,'KLP':40,'LFC':15};
+    return map[code]||50;
+}
+
+// Also patch the top score line to include UF-10 delta
+function patchTopScore(){
+    // This runs after renderQ7, adjusts the final number display
+    // The approach: listen for mutations on q7TopScore element
+    var observer=new MutationObserver(function(muts){
+        muts.forEach(function(m){
+            if(m.addedNodes.length||m.type==='characterData'){
+                adjustFinalWithUF10();
+            }
+        });
+    });
+    var ts=document.getElementById('q7TopScore')||document.querySelector('.q7ts-num');
+    if(ts){
+        observer.observe(ts,{childList:true,subtree:true,characterData:true});
+    } else {
+        setTimeout(patchTopScore,400);
+    }
+}
+
+function adjustFinalWithUF10(){
+    // Read current displayed final value
+    var numEl=document.querySelector('.q7ts-num');
+    if(!numEl)return;
+    var currentFinal=parseFloat(numEl.textContent);
+    if(isNaN(currentFinal))return;
+    
+    // Check if UF-10 card exists with a real score
+    var card=document.getElementById('arklUf10Card');
+    if(!card)return;
+    var scoreSpan=card.querySelector('.uf-score');
+    if(!scoreSpan||scoreSpan.textContent==='—')return;
+    
+    var uf10score=parseFloat(scoreSpan.textContent);
+    if(isNaN(uf10score))return;
+    
+    var delta=arkDelta(uf10score);
+    var adjusted=currentFinal+delta;
+    
+    // Only update once per cycle (avoid infinite loop)
+    if(numEl.dataset.arklApplied==='1')return;
+    numEl.dataset.arklApplied='1';
+    
+    var adjCol=adjusted>=currentFinal?'#6bcb77':'#ff6b6b';
+    numEl.textContent=adjusted.toFixed(3);
+    
+    // Add chip
+    var chipsEl=document.querySelector('.q7ts-chips');
+    if(chipsEl&&!chipsEl.querySelector('.arkl-chip')){
+        var chip=document.createElement('span');
+        chip.className='arkl-chip';
+        chip.style.cssText='color:'+adjCol+';font-weight:800;';
+        chip.textContent='UF-10 '+(delta>=0?'+':'')+delta.toFixed(2);
+        chipsEl.appendChild(chip);
+    }
+    
+    // Reset flag after short delay so next render works
+    setTimeout(function(){numEl.dataset.arklApplied='';},200);
+}
+
+// ===================== INIT =====================
+function initUF10(){
+    injectArkLButton();
+    // Delay integration until Q7 system is ready
+    setTimeout(function(){
+        integrateUF10();
+        patchTopScore();
+    },1500);
+    console.log('QFTM 7.3 · UF-10 ARKL loaded ✓');
+}
+
+if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',initUF10);
+}else{
+    initUF10();
+}
+
+})();
+</script>
+<!-- QFTM 7.3 INNOVATION END -->
 </body>
 </html>
