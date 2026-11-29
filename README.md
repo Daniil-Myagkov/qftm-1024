@@ -9,7 +9,7 @@
 
 ## 🔤 How the 1024 types are built: letters & ranges
 
-Unlike MBTI, where you are either "Introvert" or "Extravert" (a dichotomy), QFTM-1024 cuts every trait into **4 exact zones (quadrotomy)**. This gives `4 × 4 × 4 × 4 × 4 = 1024` combinations.
+Unlike MBTI, where you are either "Introvert" or "Extravert" (a dichotomy), QFTM-1024 cuts every trait into **4 exact zones (quadrotomy)**.
 
 Your code (e.g. `INLP-Z`) has 5 letters. Each letter maps to a numeric range (0–100) from the IPIP-NEO-120 result.
 
