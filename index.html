@@ -8149,7 +8149,7 @@ var sel=document.getElementById('languageSelect');
 if(sel)sel.addEventListener('change',function(){label();if(ov.classList.contains('open'))renderModal();});
 })();
 </script>
-  <!-- QFTM 7.0 EXTENSION START (v8: H factor for LOP impact) -->
+  <!-- QFTM 7.0 EXTENSION START (v8: H-prefix T/L/C/F drives 65% of LOP pair score) -->
 <script>
 (function(){
 'use strict';
@@ -8191,11 +8191,11 @@ base:{ru:'Базовый QCI',en:'Base QCI',es:'QCI base',fr:'QCI de base',zh:'�
 final:{ru:'Итог QFTM 7.0',en:'QFTM 7.0 final',es:'Resultado 7.0',fr:'Résultat 7.0',zh:'7.0 结果'},
 overallBase:{ru:'Общий синтез (QCI)',en:'Overall synthesis (QCI)',es:'Síntesis global (QCI)',fr:'Synthèse globale (QCI)',zh:'总体合成 (QCI)'},
 overallUf6:{ru:'Общий синтез (QCI) — с UF-6',en:'Overall synthesis (QCI) — with UF-6',es:'Síntesis (QCI) — con UF-6',fr:'Synthèse (QCI) — avec UF-6',zh:'总体合成（含 UF-6）'},
-soft:{ru:'Вклад в пунктах: каждый модуль ≤ ~±8. Полосы 0–100 ниже, как у UF-1…UF-5.',en:'Point contribution: each module ≤ ~±8. Bars 0–100 below, like UF-1…UF-5.',es:'Aporte en puntos: cada módulo ≤ ~±8.',fr:'Apport en points : chaque module ≤ ~±8.',zh:'分数贡献：各 ≤ ~±8。'},
+soft:{ru:'Вклад в пунктах: каждый модуль ≤ ~±8. У LOP приставка приоритета (H) весит 65%, квадрант W/O — 35%.',en:'Point contribution: each module ≤ ~±8. In LOP the priority prefix (H) weighs 65%, the W/O quadrant 35%.',es:'Aporte en puntos: cada módulo ≤ ~±8; en LOP la prioridad H pesa 65%.',fr:'Apport en points : chaque module ≤ ~±8 ; en LOP la priorité H pèse 65%.',zh:'分数贡献：各 ≤ ~±8；LOP 中 H 优先缀占 65%。'},
 warningNow:{ru:'⚠️ Отвечай про то, что ты реально делал(а) последние 2–3 месяца, а не про идеальный образ себя. Не помнишь случая — ставь середину (3).',en:'⚠️ Answer about what you actually did in the last 2–3 months, not your ideal self. No case remembered → choose 3.',es:'⚠️ Responde sobre lo real de los últimos 2–3 meses.',fr:'⚠️ Répondez selon vos actes réels des 2–3 derniers mois.',zh:'⚠️ 按过去 2–3 个月真实行为作答。'},
 habWarn:{ru:'⚠️ Отмечай то, что есть СЕЙЧАС. «Я брошу курить» — не «не курю». Изменения применяются сразу; UF-8 влияет на QCI, когда включена его галочка.',en:'⚠️ Mark what is true NOW. “I will quit” ≠ “non-smoker”. Changes apply instantly; UF-8 affects QCI when its checkbox is on.',es:'⚠️ Marca lo real AHORA.',fr:'⚠️ Indiquez le réel MAINTENANT.',zh:'⚠️ 标记当前真实情况。'},
 attTitle:{ru:'🔗 UF-7 · ATT-24: привязанность (16 подтипов)',en:'🔗 UF-7 · ATT-24: attachment (16 subtypes)',es:'🔗 UF-7 · ATT-24',fr:'🔗 UF-7 · ATT-24',zh:'🔗 UF-7 · ATT-24'},
-lopTitle:{ru:'💘 UF-9 · LOP-50: тепло к партнёру vs миру (16 подтипов + H-фактор)',en:'💘 UF-9 · LOP-50: partner vs world warmth (16 subtypes + H-factor)',es:'💘 UF-9 · LOP-50',fr:'💘 UF-9 · LOP-50',zh:'💘 UF-9 · LOP-50'},
+lopTitle:{ru:'💘 UF-9 · LOP-50: тепло + приоритет партнёра',en:'💘 UF-9 · LOP-50: warmth + partner priority',es:'💘 UF-9 · LOP-50',fr:'💘 UF-9 · LOP-50',zh:'💘 UF-9 · LOP-50'},
 habTitle:{ru:'🏠 UF-8 · Бытовая совместимость',en:'🏠 UF-8 · Household compatibility',es:'🏠 UF-8 · Compatibilidad doméstica',fr:'🏠 UF-8 · Compatibilité domestique',zh:'🏠 UF-8 · 生活兼容性'},
 anx:{ru:'Тревожность отвержения',en:'Rejection anxiety',es:'Ansiedad de rechazo',fr:'Anxiété de rejet',zh:'被拒绝焦虑'},
 avo:{ru:'Избегание близости',en:'Avoidance of closeness',es:'Evitación de cercanía',fr:'Évitement de proximité',zh:'回避亲密'},
@@ -8204,7 +8204,7 @@ preoccupied:{ru:'Тревожно-ищущая близости',en:'Anxious / c
 dismissing:{ru:'Избегающе-дистанцирующаяся',en:'Avoidant / distancing',es:'Evitativa / distante',fr:'Évitante / distante',zh:'回避疏离型'},
 fearful:{ru:'Тревожно-избегающая',en:'Anxious-avoidant',es:'Ansioso-evitativa',fr:'Anxieuse-évitante',zh:'焦虑回避型'},
 trap:{ru:'Обнаружен тревожно-избегающий цикл (PR×DS): один ищет контакта, другой отдаляется. Это паттерн для разговора, а не приговор.',en:'Anxious-avoidant cycle detected (PR×DS): one pursues contact, the other withdraws. A pattern to discuss, not a verdict.',es:'Ciclo ansioso-evitativo (PR×DS).',fr:'Cycle anxieux-évitant (PR×DS).',zh:'检测到 PR×DS 焦虑—回避循环。'},
-bothHigh:{ru:'У обоих сильно выраженный небезопасный стиль — буфера надёжности нет, балл снижается.',en:'Both partners strongly insecure — no secure buffer, score reduced.',es:'Ambos fuertemente inseguros.',fr:'Deux partenaires fortement insécures.',zh:'双方均强不安全型。'},
+bothHigh:{ru:'У обоих сильно выраженный небезопасный стиль — надёжности мало, балл снижается.',en:'Both partners strongly insecure — little security, score reduced.',es:'Ambos fuertemente inseguros.',fr:'Deux partenaires fortement insécures.',zh:'双方均强不安全型。'},
 w:{ru:'Тепло к партнёру W',en:'Partner warmth W',es:'Calidez pareja W',fr:'Chaleur partenaire W',zh:'伴侣温暖 W'},
 o:{ru:'Тепло к другим O',en:'Warmth to others O',es:'Calidez otros O',fr:'Chaleur autres O',zh:'对外界温暖 O'},
 h:{ru:'Приоритет партнёра H',en:'Partner priority H',es:'Prioridad pareja H',fr:'Priorité partenaire H',zh:'伴侣优先 H'},
@@ -8220,25 +8220,29 @@ defA:{ru:'Точно A',en:'Definitely A',es:'A seguro',fr:'A sûr',zh:'确定A'
 ratA:{ru:'Скорее A',en:'Rather A',es:'A probable',fr:'A plutôt',zh:'较A'},
 ratB:{ru:'Скорее B',en:'Rather B',es:'B probable',fr:'B plutôt',zh:'较B'},
 defB:{ru:'Точно B',en:'Definitely B',es:'B seguro',fr:'B sûr',zh:'确定B'},
-hHead:{ru:'H · 30 жёстких выборов',en:'H · 30 forced choices',es:'H · 30 elecciones',fr:'H · 30 choix',zh:'H · 30 强制选择'},
+hHead:{ru:'H · 30 жёстких выборов (приоритет партнёра)',en:'H · 30 forced choices (partner priority)',es:'H · 30 elecciones',fr:'H · 30 choix',zh:'H · 30 强制选择'},
 wHead:{ru:'W · тепло к партнёру (1 = нет … 5 = да)',en:'W · warmth to partner (1 = no … 5 = yes)',es:'W · calidez pareja',fr:'W · chaleur partenaire',zh:'W · 伴侣温暖'},
 oHead:{ru:'O · тепло к другим (1 = нет … 5 = да)',en:'O · warmth to others (1 = no … 5 = yes)',es:'O · calidez otros',fr:'O · chaleur autres',zh:'O · 对外界温暖'},
-lopTheoryTitle:{ru:'📖 16 подтипов LOP + H-фактор силы связи',en:'📖 16 LOP subtypes + H-factor of connection strength',es:'📖 16 subtipos LOP + factor H',fr:'📖 16 sous-types LOP + facteur H',zh:'📖 LOP 16 亚型 + H 因子'},
-lopTheory:{ru:'LOP измеряет КУДА течёт тепло: W = партнёру, O = остальным. Две оси: ДОЛЯ P=W/(W+O) и УРОВЕНЬ L=(W+O)/2. Чтобы попасть в линию конфликта (Лазер/Витрина), нужно экстремальное P И достаточный общий уровень L≥35 — иначе это просто изоляция или бедность теплом везде (линия нормы CD/SU). Линия конфликта: SC-1 (всем 90–100, партнёру почти ничего) → SC-2 → SC-3 → SC-4 (всем 51–60) → переход → LA-4 (разбавленный лазер ~70/30) → LA-3 → LA-2 → LA-1 (фанатичный лазер ≥90 партнёру). Линия нормы: CD-1 (полный холод) → CD-2 → CD-3 → CD-4 → SU-4 → SU-3 → SU-2 → SU-1 (полное солнце). Матрица пар симметрична: у Солнца лучше всего с Солнцем, затем Лазер, Витрина, Холод; у Лазера: Лазер, Солнце, Холод, Витрина. Сила эффекта умножается на выраженность подтипов SEV[n]: LA-1+SC-4 мягче, чем LA-1+SC-1. НОВОЕ v8: итоговый вклад также масштабируется фактором H = (HA+HB)/2 через hFactor = 0.6 + 0.4·(H/100). Если пара ставит Партнёра высоко (H≈90), эффект максимальный ×1.0; если низко (H≈20), эффект ослаблен до ×0.68 — потому что при низком приоритете даже сильный дисбаланс тепла менее критичен для отношений.',en:'LOP measures WHERE warmth flows: W = to partner, O = to others. Two axes: SHARE P=W/(W+O) and LEVEL L=(W+O)/2. To enter the conflict line (Laser/Showcase) you need extreme P AND sufficient overall level L≥35 — otherwise it is mere isolation or poverty of warmth everywhere (norm line CD/SU). Conflict line: SC-1 → SC-2 → SC-3 → SC-4 → LA-4 (diluted laser ~70/30) → LA-3 → LA-2 → LA-1 (fanatic laser ≥90 to partner). Norm line: CD-1 (full cold) → CD-2 → CD-3 → CD-4 → SU-4 → SU-3 → SU-2 → SU-1 (full sun). Symmetric pair matrix: Sun best with Sun, then Laser, Showcase, Cold; Laser: Laser, Sun, Cold, Showcase. Effect strength scales with subtype severity SEV[n]: LA-1+SC-4 milder than LA-1+SC-1. NEW v8: final contribution also scaled by H-factor = (HA+HB)/2 via hFactor = 0.6 + 0.4·(H/100). If the pair prioritizes Partner highly (H≈90), effect is maximal ×1.0; if low (H≈20), effect dampened to ×0.68 — because at low priority even strong warmth imbalance matters less for the relationship.',es:'LOP mide HACIA DÓNDE fluye el calor; dos ejes: proporción y nivel total; regla L≥35 para línea de conflicto; matriz simétrica; nuevo factor H modula fuerza del efecto.',fr:'LOP mesure OÙ va la chaleur ; deux axes : part et niveau total ; règle L≥35 pour ligne de conflit ; matrice symétrique ; nouveau facteur H module la force de l’effet.',zh:'LOP 测量温暖流向；两轴：份额与水平；L≥35 进入冲突线；对称矩阵；新增 H 因子调节效应强度。'},
+lopTheoryTitle:{ru:'📖 LOP: квадрант W/O + приставка приоритета H',en:'📖 LOP: W/O quadrant + H priority prefix',es:'📖 LOP: cuadrante W/O + prefijo H',fr:'📖 LOP : quadrant W/O + préfixe H',zh:'📖 LOP：W/O 象限 + H 优先缀'},
+lopTheory:{ru:'LOP измеряет КУДА течёт тепло (W партнёру, O остальным) и НАСКОЛЬКО партнёр в приоритете в жёстких выборах (H). Квадрант: правило 2× и уровень L≥35 дают линию конфликта LA/SC, иначе линию нормы CD/SU, каждый с подуровнем 1–4. Приставка приоритета из H по зонам: T (0–30) партнёр не в приоритете, L (31–50) ниже середины, C (51–70) в приоритете, F (71–100) партнёр прежде всего. Это зоны H, НЕ буква A из Big Five. Балл пары = 35% квадрант + 65% приставка: F+F лучше всего, F+T хуже всего (один вложился, другой нет), T+T холодно но симметрично. Поэтому высокий H может смягчить «витрину», а низкий H — обесценить даже тёплый квадрант.',en:'LOP measures WHERE warmth flows (W to partner, O to others) and HOW MUCH the partner is prioritized in forced choices (H). Quadrant: the 2× rule and level L≥35 give the conflict line LA/SC, else the norm line CD/SU, each with sublevel 1–4. Priority prefix from H zones: T (0–30) partner not a priority, L (31–50) below mid, C (51–70) prioritized, F (71–100) partner first. These are H zones, NOT the Big Five A letter. Pair score = 35% quadrant + 65% prefix: F+F best, F+T worst (one invested, the other not), T+T cold but symmetric. So a high H can soften a showcase, and a low H can devalue even a warm quadrant.',es:'LOP mide HACIA DÓNDE va el calor (W/O) y la prioridad H; prefijo T/L/C/F por zonas de H; par = 35% cuadrante + 65% prefijo.',fr:'LOP mesure OÙ va la chaleur (W/O) et la priorité H ; préfixe T/L/C/F par zones de H ; paire = 35% quadrant + 65% préfixe.',zh:'LOP 测量温暖流向（W/O）与 H 优先；按 H 区加 T/L/C/F 前缀；配对 = 35% 象限 + 65% 前缀。'},
 attTheoryTitle:{ru:'📖 16 подтипов привязанности',en:'📖 16 attachment subtypes',es:'📖 16 subtipos de apego',fr:'📖 16 sous-types d’attachement',zh:'📖 依恋 16 亚型'},
-attTheory:{ru:'Каждый стиль (SE надёжный, PR тревожно-ищущий, DS избегающе-дистанцирующийся, FE тревожно-избегающий) получает подуровень 1–4 по силе выраженности (насколько ANX/AVO далеки от 50). Матрица пар симметрична: SE×SE = максимум; PR×DS = тревожно-избегающая ловушка (минимум); DS×DS = отстранённая стабильность; FE×FE = хаос. Вклад пары умножается на выраженность подтипов, поэтому мягкие варианты дают мягкие эффекты.',en:'Each style (SE secure, PR preoccupied, DS dismissing, FE fearful) gets sublevel 1–4 by severity (how far ANX/AVO are from 50). The pair matrix is symmetric: SE×SE = max; PR×DS = anxious-avoidant trap (min); DS×DS = detached stability; FE×FE = chaos. Pair contribution scales with subtype severity, so mild variants give mild effects.',es:'Cada estilo recibe subnivel 1–4; matriz simétrica de parejas.',fr:'Chaque style reçoit un sous-niveau 1–4 ; matrice symétrique.',zh:'每种风格获 1–4 亚级；对称配对矩阵。'},
+attTheory:{ru:'Каждый стиль (SE надёжный, PR тревожно-ищущий, DS избегающе-дистанцирующийся, FE тревожно-избегающий) получает подуровень 1–4 по силе выраженности. Матрица пар симметрична: SE×SE максимум; PR×DS ловушка (минимум); DS×DS отстранённая стабильность; FE×FE хаос. Вклад умножается на выраженность подтипов.',en:'Each style (SE secure, PR preoccupied, DS dismissing, FE fearful) gets sublevel 1–4 by severity. Symmetric pair matrix: SE×SE max; PR×DS trap (min); DS×DS detached stability; FE×FE chaos. Contribution scales with severity.',es:'Cada estilo recibe subnivel 1–4; matriz simétrica.',fr:'Chaque style reçoit un sous-niveau 1–4 ; matrice symétrique.',zh:'每种风格获 1–4 亚级；对称配对矩阵。'},
 edcLegendTitle:{ru:'🔎 Что значит каждый код приоритета',en:'🔎 What each priority code means',es:'🔎 Qué significa cada código',fr:'🔎 Signification des codes',zh:'🔎 代码含义'},
 pts:{ru:'пункта',en:'points',es:'puntos',fr:'points',zh:'分'},
 deltaLine:{ru:'Вклад в QCI: ',en:'Contribution to QCI: ',es:'Aporte al QCI: ',fr:'Apport au QCI : ',zh:'对 QCI 贡献：'},
 uf7name:{ru:'UF-7 — Привязанность: безопасность пары (16 подтипов)',en:'UF-7 — Attachment: couple security (16 subtypes)',es:'UF-7 — Apego: seguridad de la pareja',fr:'UF-7 — Attachement : sécurité du couple',zh:'UF-7 — 依恋：伴侣安全感'},
-uf7plain:{ru:'Полоса 0–100 = надёжная база пары по матрице стилей (SE/PR/DS/FE × 1–4). Ловушка PR×DS и оба сильных небезопасных стиля снижают балл; мягкие подтипы дают мягкие эффекты.',en:'Bar 0–100 = couple secure base from the style matrix (SE/PR/DS/FE × 1–4). The PR×DS trap and two strong insecure styles reduce it; mild subtypes give mild effects.',es:'Barra 0–100 = base segura según matriz de estilos.',fr:'Barre 0–100 = base sécurisée selon la matrice des styles.',zh:'0–100 条 = 风格矩阵的安全基地。'},
+uf7plain:{ru:'Полоса 0–100 = надёжная база пары по матрице стилей (SE/PR/DS/FE × 1–4). Ловушка PR×DS и оба сильных небезопасных стиля снижают балл.',en:'Bar 0–100 = couple secure base from the style matrix (SE/PR/DS/FE × 1–4). The PR×DS trap and two strong insecure styles reduce it.',es:'Barra 0–100 = base segura según matriz de estilos.',fr:'Barre 0–100 = base sécurisée selon la matrice des styles.',zh:'0–100 条 = 风格矩阵的安全基地。'},
 uf8name:{ru:'UF-8 — Быт: ежедневное трение привычек',en:'UF-8 — Habits: daily friction',es:'UF-8 — Hábitos: fricción diaria',fr:'UF-8 — Habitudes : friction quotidienne',zh:'UF-8 — 习惯：日常摩擦'},
-uf8plain:{ru:'Полоса 0–100 = бытовая совместимость. Совпадения ритмов дают плюс; храп, курение, алкоголь и ночные смены у одного при отсутствии у другого — минус; ценностный конфликт (пьёт vs не пьёт) удваивает штраф.',en:'Bar 0–100 = household compatibility. Matching rhythms bonus; snoring, smoking, alcohol, late shifts in one partner only — minus; value clash doubles the penalty.',es:'Barra 0–100 = compatibilidad doméstica.',fr:'Barre 0–100 = compatibilité domestique.',zh:'0–100 条 = 生活兼容度。'},
-uf9name:{ru:'UF-9 — Тепло к партнёру: матрица 16 подтипов + H-фактор',en:'UF-9 — Partner warmth: 16-subtype matrix + H-factor',es:'UF-9 — Calidez: matriz de 16 subtipos + factor H',fr:'UF-9 — Chaleur : matrice de 16 sous-types + facteur H',zh:'UF-9 — 伴侣温暖：16 亚型矩阵 + H 因子'},
-uf9plain:{ru:'Полоса 0–100 = совместимость тепловых профилей (LA/SC/CD/SU × 1–4) по симметричной матрице. Солнце ладит с Солнцем лучше всего; Лазер с Витриной — хуже всего; мягкие подтипы смягчают и бонусы, и штрафы. Итоговый вклад дополнительно масштабируется средним приоритетом Партнёра (H): высокий H усиливает эффект, низкий ослабляет.',en:'Bar 0–100 = warmth-profile compatibility (LA/SC/CD/SU × 1–4) via the symmetric matrix. Sun pairs best with Sun; Laser with Showcase is worst; mild subtypes soften both bonuses and penalties. Final contribution additionally scaled by average Partner priority (H): high H amplifies, low H dampens.',es:'Barra 0–100 = compatibilidad de perfiles de calidez; factor H modula intensidad.',fr:'Barre 0–100 = compatibilité des profils de chaleur ; facteur H module intensité.',zh:'0–100 条 = 温暖剖面兼容性；H 因子调制强度。'},
+uf8plain:{ru:'Полоса 0–100 = бытовая совместимость. Совпадения ритмов плюс; храп/курение/алкоголь/ночные смены у одного при отсутствии у другого минус; ценностный конфликт удваивает штраф.',en:'Bar 0–100 = household compatibility. Matching rhythms bonus; snoring/smoking/alcohol/late shifts in one only minus; value clash doubles penalty.',es:'Barra 0–100 = compatibilidad doméstica.',fr:'Barre 0–100 = compatibilité domestique.',zh:'0–100 条 = 生活兼容度。'},
+uf9name:{ru:'UF-9 — Тепло + приоритет партнёра (приставка H)',en:'UF-9 — Warmth + partner priority (H prefix)',es:'UF-9 — Calidez + prioridad (prefijo H)',fr:'UF-9 — Chaleur + priorité (préfixe H)',zh:'UF-9 — 温暖 + 优先（H 前缀）'},
+uf9plain:{ru:'Полоса 0–100 = 35% квадрант тепла (LA/SC/CD/SU ×1–4) + 65% приставка приоритета H (T/L/C/F). F+F лучше всего; F+T хуже всего; низкий H обесценивает даже тёплый квадрант.',en:'Bar 0–100 = 35% warmth quadrant (LA/SC/CD/SU ×1–4) + 65% H priority prefix (T/L/C/F). F+F best; F+T worst; a low H devalues even a warm quadrant.',es:'Barra 0–100 = 35% cuadrante + 65% prefijo H.',fr:'Barre 0–100 = 35% quadrant + 65% préfixe H.',zh:'0–100 条 = 35% 象限 + 65% H 前缀。'},
 noDataAtt:{ru:'Нет данных: пройди тест ATT кнопкой «🔗 ATT» в шапке для обоих партнёров.',en:'No data: take the ATT test via the “🔗 ATT” header button for both partners.',es:'Sin datos: haz el test ATT para ambas parejas.',fr:'Pas de données : passez le test ATT pour les deux partenaires.',zh:'无数据：请为双方完成 ATT 测试。'},
 noDataLop:{ru:'Нет данных: пройди тест LOP кнопкой «💘 LOP» в шапке для обоих партнёров.',en:'No data: take the LOP test via the “💘 LOP” header button for both partners.',es:'Sin datos: haz el test LOP para ambas parejas.',fr:'Pas de données : passez le test LOP pour les deux partenaires.',zh:'无数据：请为双方完成 LOP 测试。'},
-staleData:{ru:'Данные теста сохранены старой версией — пересдай тест заново (кнопка 🔗 ATT / 💘 LOP).',en:'Test data saved by an older version — retake the test (🔗 ATT / 💘 LOP buttons).',es:'Datos antiguos: rehaz el test.',fr:'Données anciennes : refaites le test.',zh:'旧版本数据：请重测。'}
+staleData:{ru:'Данные теста сохранены старой версией — пересдай тест заново (кнопка 🔗 ATT / 💘 LOP).',en:'Test data saved by an older version — retake the test (🔗 ATT / 💘 LOP buttons).',es:'Datos antiguos: rehaz el test.',fr:'Données anciennes : refaites le test.',zh:'旧版本数据：请重测。'},
+hPrefT:{ru:'партнёр не в приоритете',en:'partner not a priority',es:'pareja no prioritaria',fr:'partenaire non prioritaire',zh:'伴侣非优先'},
+hPrefL:{ru:'партнёр ниже середины',en:'partner below mid',es:'pareja bajo medio',fr:'partenaire sous milieu',zh:'伴侣低于中'},
+hPrefC:{ru:'партнёр в приоритете',en:'partner prioritized',es:'pareja prioritaria',fr:'partenaire prioritaire',zh:'伴侣优先'},
+hPrefF:{ru:'партнёр прежде всего',en:'partner first',es:'pareja primero',fr:'partenaire d’abord',zh:'伴侣至上'}
 };
 const LIKERT={ru:['Совершенно нет','Скорее нет','Нейтрально','Скорее да','Совершенно да'],en:['Strongly no','Rather no','Neutral','Rather yes','Strongly yes'],es:['No fuerte','Más bien no','Neutral','Más bien sí','Sí fuerte'],fr:['Non fort','Plutôt non','Neutre','Plutôt oui','Oui fort'],zh:['强烈否','较否','中立','较是','强烈是']};
 function likertLegend(){const L=LIKERT[lang()]||LIKERT.en;return '<div class="q7-legend">'+L.map(function(x,i){return '<b>'+(i+1)+'</b> — '+esc(x);}).join(' &nbsp;•&nbsp; ')+'</div>';}
@@ -8248,14 +8252,18 @@ const EDC_NAMES={BD:{ru:'Тело',en:'Body'},CA:{ru:'Карьера',en:'Career
 const SEV=[1.0,0.72,0.48,0.28];
 const LOP_M={SU:{SU:100,LA:88,SC:62,CD:48},LA:{SU:88,LA:96,SC:30,CD:58},SC:{SU:62,LA:30,SC:55,CD:40},CD:{SU:48,LA:58,SC:40,CD:25}};
 const ATT_M={SE:{SE:100,PR:70,DS:74,FE:62},PR:{SE:70,PR:46,DS:26,FE:40},DS:{SE:74,PR:26,DS:50,FE:30},FE:{SE:62,PR:40,DS:30,FE:34}};
-function pairScore(M,qa,na,qb,nb){
-if(!qa||!qb||!na||!nb||!M[qa]||M[qa][qb]==null)return null;
-return 50+(M[qa][qb]-50)*Math.sqrt(SEV[clamp(na,1,4)-1]*SEV[clamp(nb,1,4)-1]);
-}
+/* H-priority prefix pair matrix (symmetric): F+F best, F+T worst */
+const H_M={F:{F:100,C:86,L:58,T:24},C:{F:86,C:74,L:56,T:34},L:{F:58,C:56,L:48,T:40},T:{F:24,C:34,L:40,T:36}};
+const W_QUAD=0.35, W_H=0.65;
+function hPrefix(H){if(H<=30)return 'T';if(H<=50)return 'L';if(H<=70)return 'C';return 'F';}
+function hPrefName(p){return p==='T'?pick(TXT.hPrefT):p==='L'?pick(TXT.hPrefL):p==='C'?pick(TXT.hPrefC):pick(TXT.hPrefF);}
+function pairScore(M,qa,na,qb,nb){if(!qa||!qb||!na||!nb||!M[qa]||M[qa][qb]==null)return null;return 50+(M[qa][qb]-50)*Math.sqrt(SEV[clamp(na,1,4)-1]*SEV[clamp(nb,1,4)-1]);}
 function lopQuadName(q){return q==='LA'?pick(TXT.laser):q==='SU'?pick(TXT.sun):q==='SC'?pick(TXT.showcase):pick(TXT.cold);}
 function attQuadName(q){return q==='SE'?pick(TXT.secure):q==='PR'?pick(TXT.preoccupied):q==='DS'?pick(TXT.dismissing):pick(TXT.fearful);}
 function attValid(r){return r&&typeof r.anx==='number'&&typeof r.avo==='number'&&r.q&&r.n>=1&&r.n<=4;}
-function lopValid(r){return r&&typeof r.W==='number'&&typeof r.O==='number'&&typeof r.H==='number'&&r.q&&r.n>=1&&r.n<=4;}
+function lopValid(r){return r&&typeof r.W==='number'&&typeof r.O==='number'&&typeof r.H==='number'&&r.q&&r.n>=1&&r.n<=4&&['T','L','C','F'].indexOf(r.p)>=0;}
+/* auto-migrate old records: add prefix from stored H, rebuild code */
+function normLop(r){if(r&&typeof r.W==='number'&&typeof r.O==='number'&&typeof r.H==='number'&&r.q&&r.n>=1&&r.n<=4){if(['T','L','C','F'].indexOf(r.p)<0)r.p=hPrefix(r.H);r.code=r.p+'-'+r.q+'-'+r.n;return r;}return r;}
 
 const ATT_ITEMS=[
 {a:'anx',r:false,t:{ru:'Когда партнёр долго не отвечает, я начинаю думать, что между нами что-то не так.',en:'When my partner takes long to reply, I think something is wrong between us.'}},
@@ -8358,9 +8366,11 @@ const HABITS=[
 ];
 function habDefault(x){return x.kind==='S'?1:0;}
 let state={att:Jget('q7_att',{A:null,B:null}),lop:Jget('q7_lop',{A:null,B:null}),hab:Jget('q7_hab',{}),flags:Jget('q7_flags',{att:false,hab:false,lop:false})};
+state.lop.A=normLop(state.lop.A);state.lop.B=normLop(state.lop.B);
 function saveAll(){Jset('q7_att',state.att);Jset('q7_lop',state.lop);Jset('q7_hab',state.hab);Jset('q7_flags',state.flags);}
+saveAll();
 
-/* ===== scoring v8 ===== */
+/* ===== scoring ===== */
 function scoreATT(ans){const sum={anx:0,avo:0},cnt={anx:0,avo:0};
 for(let i=0;i<ATT_ITEMS.length;i++){const it=ATT_ITEMS[i],v=ans[i];const val=it.r?(5-v):(v-1);sum[it.a]+=val*25;cnt[it.a]++;}
 const anx=Math.round(sum.anx/cnt.anx),avo=Math.round(sum.avo/cnt.avo);
@@ -8369,15 +8379,14 @@ const inten=Math.max(Math.abs(anx-50),Math.abs(avo-50))/50;
 const n=inten>=0.6?1:inten>=0.4?2:inten>=0.22?3:4;
 return {anx,avo,q,n,code:q+'-'+n};}
 function computeATT(A,B){if(!attValid(A)||!attValid(B))return null;
-const ps=pairScore(ATT_M,A.q,A.n,B.q,B.n);
-if(ps==null)return null;
+const ps=pairScore(ATT_M,A.q,A.n,B.q,B.n);if(ps==null)return null;
 const score=c100(ps);
 const trap=((A.q==='PR'&&B.q==='DS')||(A.q==='DS'&&B.q==='PR'))?1:0;
 const bothHigh=(A.q!=='SE'&&B.q!=='SE'&&A.n<=2&&B.n<=2)?1:0;
 return {score,delta:(score-50)*0.16,trap,bothHigh};}
 function scoreLOP(hA,wA,oA){let hSum=0;
 for(let i=0;i<LOP_H.length;i++){const raw=[25,12,-12,-25][hA[i]];hSum+=LOP_H[i].rev?-raw:raw;}
-const H=Math.round((hSum+750)/1500*100);   // <-- сохраняем H в объекте
+const H=Math.round((hSum+750)/1500*100);
 function avg(items,arr){let s=0;for(let i=0;i<items.length;i++){const v=arr[i];s+=(items[i].r?(5-v):(v-1))*25;}return Math.round(s/items.length);}
 const W=avg(LOP_W,wA),O=avg(LOP_O,oA);
 const selectivity=Math.round(0.45*H+0.55*((W-O+100)/2));
@@ -8387,16 +8396,13 @@ if(L>=35&&P>=0.667){q='LA';n=P>=0.90?1:P>=0.80?2:P>=0.73?3:4;}
 else if(L>=35&&P<=0.333){q='SC';n=P<=0.10?1:P<=0.20?2:P<=0.27?3:4;}
 else if(L<35){q='CD';n=L<=12?1:L<=22?2:L<=30?3:4;}
 else{q='SU';n=L>85?1:L>75?2:L>65?3:4;}
-return {W,O,H,selectivity,q,n,code:q+'-'+n};}
+const p=hPrefix(H);
+return {W,O,H,selectivity,q,n,p,code:p+'-'+q+'-'+n};}
 function computeLOP(cA,cB,A,B){if(!lopValid(A)||!lopValid(B)||!validCode(cA)||!validCode(cB))return null;
-const ps=pairScore(LOP_M,A.q,A.n,B.q,B.n);
-if(ps==null)return null;
-const baseDelta=(c100(ps)-50)*0.16;
-/* v8: масштабировать вклад по среднему приоритету Партнёра (H) */
-const hAvg=(A.H+B.H)/2;
-const hFactor=0.6+0.4*(hAvg/100);        // от 0.6 (H=0) до 1.0 (H=100)
-const delta=baseDelta*hFactor;
-return {score:c100(ps),delta,hAvg,hFactor};}
+const qp=pairScore(LOP_M,A.q,A.n,B.q,B.n);if(qp==null)return null;
+const hp=(H_M[A.p]&&H_M[A.p][B.p]!=null)?H_M[A.p][B.p]:null;if(hp==null)return null;
+const score=c100(W_QUAD*qp+W_H*hp);
+return {score,delta:(score-50)*0.16,quadPart:qp,hPart:hp};}
 function getHab(){const h=state.hab||{};HABITS.forEach(function(x){if(!h[x.id])h[x.id]={a:habDefault(x),b:habDefault(x),name:'',kind:x.kind};});return h;}
 function computeHAB(){const h=getHab();let S=0;const rows=[],warnings=[];
 HABITS.forEach(function(x){const row=h[x.id]||{a:habDefault(x),b:habDefault(x)};
@@ -8408,26 +8414,156 @@ S+=c;rows.push({id:x.id,name:(x.custom&&row.name)?row.name:pick(x.n),a,b,c});});
 const score=c100(50+S/2.5);
 return {S,score,delta:(score-50)*0.16,rows,warnings};}
 
-/* ===== UI functions (same structure as v7/v6, abbreviated for space) ===== */
-function addHeaderButtons(){/* identical to previous versions */}
-function ensureOverlay(){/* identical */}
-function openQ7(t){/* identical */}
-function closeQ7(){/* identical */}
-function personTabs(active){/* identical */}
-function gotoRow(id){/* identical */}
-function theoryBlock(kind){/* updated text includes H-factor explanation */}
-function openTestModal(kind,person){/* unchanged except display shows H prominently */}
-function showAttResult(p,r){/* unchanged */}
-function showLopResult(p,r){/* displays H clearly alongside W/O */}
-function openHabModal(){/* unchanged */}
-function renderHabOut(){/* unchanged */}
-function ensureEdcLegend(){/* unchanged */}
-function ensureTopScore(){/* unchanged */}
-function ensureCardsBox(){/* unchanged */}
-function ensureCompatBox(){/* unchanged */}
-function currentCodes(){/* unchanged */}
-function ufCard(name,score,delta,refHtml,gray){/* unchanged */}
-function writeOverall(final,mode,base,uf6){/* unchanged */}
+/* ===== UI ===== */
+function addHeaderButtons(){const anchor=document.getElementById('btnEdc')||document.getElementById('btnRights');if(!anchor||!anchor.parentElement)return;
+['btnQ7ATT','btnQ7HAB','btnQ7LOP'].forEach(function(id){const o=document.getElementById(id);if(o)o.remove();});
+const b1=document.createElement('button');b1.className='hdr-btn';b1.id='btnQ7ATT';b1.textContent=pick(TXT.attBtn);
+const b2=document.createElement('button');b2.className='hdr-btn';b2.id='btnQ7HAB';b2.textContent=pick(TXT.habBtn);
+const b3=document.createElement('button');b3.className='hdr-btn';b3.id='btnQ7LOP';b3.textContent=pick(TXT.lopBtn);
+anchor.insertAdjacentElement('afterend',b3);anchor.insertAdjacentElement('afterend',b2);anchor.insertAdjacentElement('afterend',b1);
+b1.onclick=function(){openTestModal('att');};b2.onclick=function(){openHabModal();};b3.onclick=function(){openTestModal('lop');};}
+function ensureOverlay(){let ov=document.getElementById('q7Overlay');if(ov)return ov;
+ov=document.createElement('div');ov.className='modal-overlay';ov.id='q7Overlay';
+ov.innerHTML='<div class="modal"><button class="modal-close" id="q7Close">✕</button><h2 id="q7Title"></h2><div id="q7Body"></div></div>';
+document.body.appendChild(ov);
+ov.addEventListener('click',function(e){if(e.target===ov)closeQ7();});
+document.getElementById('q7Close').addEventListener('click',closeQ7);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('open'))closeQ7();});
+return ov;}
+function openQ7(t){const ov=ensureOverlay();document.getElementById('q7Title').textContent=t;ov.classList.add('open');document.body.style.overflow='hidden';}
+function closeQ7(){const ov=document.getElementById('q7Overlay');if(ov)ov.classList.remove('open');document.body.style.overflow='';}
+function personTabs(active){return '<div class="q7-ptabs"><button class="btn '+(active==='A'?'':'btn-outline')+'" id="q7PersonA">'+esc(pick(TXT.partnerA))+'</button><button class="btn '+(active==='B'?'':'btn-outline')+'" id="q7PersonB">'+esc(pick(TXT.partnerB))+'</button></div>';}
+function gotoRow(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});}
+function theoryBlock(kind){const t=kind==='lop'?pick(TXT.lopTheory):pick(TXT.attTheory);const tt=kind==='lop'?pick(TXT.lopTheoryTitle):pick(TXT.attTheoryTitle);
+return '<details style="background:#101826;border:1px solid #4a90d944;border-radius:12px;padding:10px 14px;margin:10px 0;"><summary style="cursor:pointer;color:#8fd0f5;font-weight:800;font-size:0.86rem;">'+esc(tt)+'</summary><div style="margin-top:8px;font-size:0.78rem;color:#cfe2ff;line-height:1.65;">'+esc(t)+'</div></details>';}
+function openTestModal(kind,person){person=person||'A';
+const key=kind==='att'?'q7_att_answers':'q7_lop_answers';
+const store=Jget(key,{A:{},B:{}});if(!store.A)store.A={};if(!store.B)store.B={};
+const ans=store[person]||(store[person]={});
+openQ7(kind==='att'?pick(TXT.attTitle):pick(TXT.lopTitle));
+let h='<div class="t120-warn">'+esc(pick(TXT.warningNow))+'</div>'+personTabs(person);
+if(kind==='lop')h+=theoryBlock('lop');
+h+=likertLegend();
+if(kind==='att'){
+h+=theoryBlock('att');
+h+='<div style="color:#aaa;font-size:0.78rem;margin-bottom:8px;">24 items · ANX / AVO · 16 subtypes (SE/PR/DS/FE × 1–4)</div>';
+ATT_ITEMS.forEach(function(it,i){h+='<div class="t120-row" id="q7Row'+i+'"><div class="t120-q"><span class="t120-num">'+(i+1)+'.</span>'+esc(pick(it.t))+'</div><div class="t120-opts">';
+for(let v=1;v<=5;v++)h+='<button type="button" class="t120-opt'+(ans[i]===v?' sel':'')+'" data-q7="'+i+'" data-v="'+v+'">'+v+'</button>';h+='</div></div>';});
+}else{
+const H=lopLang(LOP_H),W=lopLang(LOP_W),O=lopLang(LOP_O);
+h+='<div class="q7-legend">'+esc(pick(TXT.hHint))+'</div><h3 style="color:#fff;margin:12px 0 8px;">'+esc(pick(TXT.hHead))+'</h3>';
+const hl=[pick(TXT.defA),pick(TXT.ratA),pick(TXT.ratB),pick(TXT.defB)];
+H.forEach(function(it,i){h+='<div class="t120-row" id="q7Rowh'+i+'"><div class="t120-q"><span class="t120-num">'+(i+1)+'.</span><strong>'+esc(it[0])+'</strong><br>A) '+esc(it[1])+'<br>B) '+esc(it[2])+'</div><div class="t120-opts">';
+for(let v=0;v<4;v++)h+='<button type="button" class="q7-hopt'+(ans['h'+i]===v?' sel':'')+'" data-q7="h'+i+'" data-v="'+v+'">'+esc(hl[v])+'</button>';h+='</div></div>';});
+h+='<h3 style="color:#fff;margin:12px 0 8px;">'+esc(pick(TXT.wHead))+'</h3>'+likertLegend();
+W.forEach(function(txt,i){h+='<div class="t120-row" id="q7Roww'+i+'"><div class="t120-q"><span class="t120-num">W'+(i+1)+'.</span>'+esc(txt)+'</div><div class="t120-opts">';
+for(let v=1;v<=5;v++)h+='<button type="button" class="t120-opt'+(ans['w'+i]===v?' sel':'')+'" data-q7="w'+i+'" data-v="'+v+'">'+v+'</button>';h+='</div></div>';});
+h+='<h3 style="color:#fff;margin:12px 0 8px;">'+esc(pick(TXT.oHead))+'</h3>'+likertLegend();
+O.forEach(function(txt,i){h+='<div class="t120-row" id="q7Rowo'+i+'"><div class="t120-q"><span class="t120-num">O'+(i+1)+'.</span>'+esc(txt)+'</div><div class="t120-opts">';
+for(let v=1;v<=5;v++)h+='<button type="button" class="t120-opt'+(ans['o'+i]===v?' sel':'')+'" data-q7="o'+i+'" data-v="'+v+'">'+v+'</button>';h+='</div></div>';});
+}
+h+='<div style="text-align:center;margin:16px 0;"><button class="btn" id="q7CalcTest">'+esc(pick(TXT.calc))+'</button><button class="btn btn-outline" id="q7ResetTest">'+esc(pick(TXT.reset))+'</button></div><div id="q7Result"></div>';
+document.getElementById('q7Body').innerHTML=h;
+document.getElementById('q7PersonA').onclick=function(){openTestModal(kind,'A');};
+document.getElementById('q7PersonB').onclick=function(){openTestModal(kind,'B');};
+document.querySelectorAll('[data-q7]').forEach(function(b){b.onclick=function(){
+const k=b.getAttribute('data-q7'),v=Number(b.getAttribute('data-v'));
+ans[k]=v;store[person]=ans;Jset(key,store);
+const row=b.closest('.t120-row');
+row.querySelectorAll('[data-q7]').forEach(function(x){x.classList.toggle('sel',Number(x.getAttribute('data-v'))===v);});
+row.classList.add('done');};});
+document.getElementById('q7ResetTest').onclick=function(){store[person]={};Jset(key,store);
+if(kind==='att')state.att[person]=null;else state.lop[person]=null;
+saveAll();renderQ7();openTestModal(kind,person);};
+document.getElementById('q7CalcTest').onclick=function(){
+if(kind==='att'){const arr=[];
+for(let i=0;i<ATT_ITEMS.length;i++){if(!ans[i]){alert(pick(TXT.incomplete)+' '+(i+1));gotoRow('q7Row'+i);return;}arr.push(ans[i]);}
+state.att[person]=scoreATT(arr);saveAll();showAttResult(person,state.att[person]);renderQ7();
+}else{const hA=[],wA=[],oA=[];
+for(let i=0;i<LOP_H.length;i++){if(ans['h'+i]==null){alert(pick(TXT.incomplete)+' H'+(i+1));gotoRow('q7Rowh'+i);return;}hA.push(ans['h'+i]);}
+for(let i=0;i<LOP_W.length;i++){if(!ans['w'+i]){alert(pick(TXT.incomplete)+' W'+(i+1));gotoRow('q7Roww'+i);return;}wA.push(ans['w'+i]);}
+for(let i=0;i<LOP_O.length;i++){if(!ans['o'+i]){alert(pick(TXT.incomplete)+' O'+(i+1));gotoRow('q7Rowo'+i);return;}oA.push(ans['o'+i]);}
+state.lop[person]=scoreLOP(hA,wA,oA);saveAll();showLopResult(person,state.lop[person]);renderQ7();}};}
+function showAttResult(p,r){const el=document.getElementById('q7Result');if(!el||!r)return;
+el.innerHTML='<div class="compat-overall"><div class="qci" style="font-size:1.6rem;color:'+color(100-Math.max(r.anx,r.avo))+'">'+esc(attQuadName(r.q))+' · '+esc(r.code)+'</div><div>'+pick(TXT.anx)+': <strong>'+r.anx+'</strong> · '+pick(TXT.avo)+': <strong>'+r.avo+'</strong></div><div style="color:#6bcb77;font-size:0.78rem;margin-top:8px;">✓ '+esc(pick(TXT.saved))+' · '+esc(p==='A'?pick(TXT.partnerA):pick(TXT.partnerB))+'</div></div>'+theoryBlock('att');}
+function showLopResult(p,r){const el=document.getElementById('q7Result');if(!el||!r)return;
+el.innerHTML='<div class="compat-overall"><div class="qci" style="font-size:1.6rem;color:'+color(r.selectivity)+'">'+esc(lopQuadName(r.q))+' · '+esc(r.code)+'</div>'+
+'<div>'+pick(TXT.w)+': <strong>'+r.W+'</strong> · '+pick(TXT.o)+': <strong>'+r.O+'</strong> · '+pick(TXT.h)+': <strong>'+r.H+'</strong> ('+esc(r.p)+' — '+esc(hPrefName(r.p))+')</div>'+
+'<div>Selectivity: <strong>'+r.selectivity+'</strong></div>'+
+'<div style="color:#6bcb77;font-size:0.78rem;margin-top:8px;">✓ '+esc(pick(TXT.saved))+' · '+esc(p==='A'?pick(TXT.partnerA):pick(TXT.partnerB))+'</div></div>'+theoryBlock('lop');}
+function openHabModal(){openQ7(pick(TXT.habTitle));const h=getHab();
+let html='<div class="t120-warn">'+esc(pick(TXT.habWarn))+'</div>';
+html+='<table class="compat-table"><tr><th>'+pick(TXT.habit)+'</th><th>'+esc(pick(TXT.partnerA))+'</th><th>'+esc(pick(TXT.partnerB))+'</th></tr>';
+HABITS.forEach(function(x){const row=h[x.id]||{a:habDefault(x),b:habDefault(x),name:''};
+html+='<tr><td style="color:#fff;font-weight:700;">'+esc(pick(x.n))+(x.custom?'<br><input id="q7Name_'+x.id+'" value="'+esc(row.name||'')+'" placeholder="name" style="margin-top:4px;background:#111;color:#fff;border:1px solid #444;border-radius:8px;padding:4px;width:130px;">':'')+'</td>';
+['a','b'].forEach(function(side){html+='<td><select data-hab="'+x.id+'" data-side="'+side+'" style="background:#111;color:#fff;border:1px solid #444;border-radius:8px;padding:6px;">';
+x.o.forEach(function(op,idx){html+='<option value="'+idx+'"'+(Number(row[side])===idx?' selected':'')+'>'+esc(pick(op))+'</option>';});html+='</select></td>';});
+html+='</tr>';});
+html+='</table><div id="q7HabOut"></div>';
+document.getElementById('q7Body').innerHTML=html;
+document.querySelectorAll('[data-hab]').forEach(function(sel){sel.onchange=function(){
+const id=sel.getAttribute('data-hab'),side=sel.getAttribute('data-side');
+if(!h[id])h[id]={a:0,b:0};h[id][side]=Number(sel.value);state.hab=h;saveAll();renderHabOut();renderQ7();};});
+HABITS.filter(function(x){return x.custom;}).forEach(function(x){const inp=document.getElementById('q7Name_'+x.id);
+if(inp)inp.oninput=function(){if(!h[x.id])h[x.id]={a:0,b:0};h[x.id].name=inp.value;state.hab=h;saveAll();renderHabOut();};});
+renderHabOut();}
+function renderHabOut(){const out=document.getElementById('q7HabOut');if(!out)return;const r=computeHAB();const col=color(r.score);
+let h='<div class="compat-overall"><div style="color:#aaa;">UF-8 score (0–100)</div><div class="qci" style="font-size:2rem;color:'+col+';">'+r.score.toFixed(1)+'</div>'+
+'<div class="uf-bar" style="max-width:420px;margin:8px auto;"><div class="uf-fill" style="width:'+r.score.toFixed(1)+'%;background:'+col+';"></div></div>'+
+'<div style="color:'+(r.delta>=0?'#6bcb77':'#ff6b6b')+';font-weight:800;">'+sgn(r.delta)+' '+pick(TXT.pts)+'</div>'+
+'<table class="compat-table"><tr><th>'+pick(TXT.habit)+'</th><th>'+pick(TXT.contrib)+'</th></tr>';
+r.rows.forEach(function(row){h+='<tr><td>'+esc(row.name)+'</td><td style="color:'+(row.c>=0?'#6bcb77':'#ff6b6b')+';font-weight:800;">'+(row.c>0?'+':'')+row.c.toFixed(2)+'</td></tr>';});
+h+='</table>';r.warnings.forEach(function(w){h+='<div style="color:#ff6b6b;font-weight:800;margin-top:6px;">⛔ '+esc(w)+'</div>';});h+='</div>';out.innerHTML=h;}
+
+function ensureEdcLegend(){const body=document.getElementById('edcUf6Body');if(!body)return;
+let lg=document.getElementById('q7EdcLegend');
+if(!lg){lg=document.createElement('div');lg.id='q7EdcLegend';lg.className='q7-edc-legend';body.insertBefore(lg,body.firstChild);}
+let h='<div style="grid-column:1/-1;font-weight:800;color:#c9b6ff;">'+esc(pick(TXT.edcLegendTitle))+'</div>';
+Object.keys(EDC_NAMES).forEach(function(k){h+='<div><b>'+k+'</b> — '+esc(pick(EDC_NAMES[k]))+'</div>';});
+lg.innerHTML=h;}
+function ensureTopScore(){const cp=document.getElementById('panel-compat');if(!cp)return null;
+let ts=document.getElementById('q7TopScore');
+if(!ts){ts=document.createElement('div');ts.id='q7TopScore';
+const cats=document.getElementById('compatCats');
+if(cats&&cats.parentElement===cp)cp.insertBefore(ts,cats);else cp.appendChild(ts);}
+return ts;}
+function ensureCardsBox(){const uf=document.getElementById('compatUfs');if(!uf)return null;
+let box=document.getElementById('q7UfCards');
+if(!box){box=document.createElement('div');box.id='q7UfCards';uf.insertAdjacentElement('afterend',box);}
+return box;}
+function ensureCompatBox(){const cp=document.getElementById('panel-compat');if(!cp)return null;
+let box=document.getElementById('q7CompatBox');
+if(!box){box=document.createElement('div');box.id='q7CompatBox';
+box.style.cssText='background:#101826;border:1px solid #4a90d966;border-radius:14px;padding:12px 16px;margin:14px 0;font-size:0.82rem;color:#cfe2ff;line-height:1.55;';
+const overall=document.getElementById('compatOverall');
+if(overall&&overall.parentElement===cp)cp.insertBefore(box,overall);else cp.appendChild(box);
+box.innerHTML='<div style="font-weight:900;color:#8fd0f5;margin-bottom:6px;">'+pick(TXT.title)+'</div><div style="color:#9bb8d8;font-size:0.74rem;margin-bottom:10px;">'+pick(TXT.note)+'</div>'+
+'<label style="display:block;margin:6px 0;"><input type="checkbox" id="q7ChkATT"> 🔗 UF-7 · ATT</label>'+
+'<label style="display:block;margin:6px 0;"><input type="checkbox" id="q7ChkHAB"> 🏠 UF-8 · HAB</label>'+
+'<label style="display:block;margin:6px 0;"><input type="checkbox" id="q7ChkLOP"> 💘 UF-9 · LOP</label>'+
+'<div id="q7Out" style="margin-top:10px;"></div>';
+['ATT','HAB','LOP'].forEach(function(k){const chk=document.getElementById('q7Chk'+k);
+chk.checked=!!state.flags[k.toLowerCase()];
+chk.onchange=function(){state.flags[k.toLowerCase()]=chk.checked;saveAll();renderQ7();};});}
+const edc=document.getElementById('edcCompatBox');
+if(edc&&box.parentElement&&edc.parentElement===box.parentElement&&edc.nextSibling!==box){box.parentElement.insertBefore(edc,box);}
+return box;}
+function currentCodes(){const a=document.getElementById('compatAInput'),b=document.getElementById('compatBInput');
+return {A:String(a?a.value:'').toUpperCase().trim(),B:String(b?b.value:'').toUpperCase().trim()};}
+function ufCard(name,score,delta,refHtml,gray){
+const col=gray?'#555':color(score);
+return '<div class="uf-card"><div class="uf-head"><span class="uf-name">'+esc(name)+'</span><span class="uf-score" style="color:'+col+';">'+(gray?'—':score.toFixed(1))+'</span></div>'+
+'<div class="uf-bar"><div class="uf-fill" style="width:'+(gray?0:clamp(score,0,100)).toFixed(1)+'%;background:'+col+';"></div></div>'+
+refHtml+
+(gray?'':'<div class="uf-ref" style="color:#bcd6f5;margin-top:6px;">💡 '+esc(pick(TXT.deltaLine))+'<strong style="color:'+(delta>=0?'#6bcb77':'#ff6b6b')+';">'+sgn(delta)+'</strong> '+esc(pick(TXT.pts))+'</div>')+
+'</div>';}
+function writeOverall(final,mode,base,uf6){const ov=document.getElementById('compatOverall');if(!ov||final==null)return;
+const col=color(final);
+const title=mode==='q7'?pick(TXT.final):mode==='uf6'?pick(TXT.overallUf6):pick(TXT.overallBase);
+const head=mode==='q7'?'🧪 ':'';
+let ranges=pick(TXT.base)+': '+base.toFixed(3);
+if(uf6!=null)ranges+=' · UF-6: '+uf6.toFixed(3);
+ov.innerHTML='<div class="compat-overall"><div style="color:#8fd0f5;font-size:0.8rem;font-weight:900;">'+head+esc(title)+'</div><div class="qci" style="color:'+col+';text-shadow:0 0 14px '+col+';">'+final.toFixed(3)+'</div><div class="verdict" style="color:'+col+';">'+esc(verdict(final))+'</div><div class="ranges">'+ranges+'</div></div>';}
 
 function renderQ7(){addHeaderButtons();ensureEdcLegend();ensureCardsBox();
 const ts=ensureTopScore();const box=ensureCompatBox();if(!box)return;
@@ -8449,7 +8585,7 @@ if(final!=null&&lop)final+=lop.delta;
 window.QFTM7_RESULT={base:base?base.overall:null,withUf6:q,uf6:uf6,att:att,hab:hab,lop:lop,final:final,codes:codes};
 if(base&&final!=null){
 const col=color(final);
-const chips=[];if(att)chips.push('UF-7 '+sgn(att.delta));if(hab)chips.push('UF-8 '+sgn(hab.delta));if(lop)chips.push('UF-9 '+sgn(lop.delta)+' (H='+lop.hAvg.toFixed(0)+')');
+const chips=[];if(att)chips.push('UF-7 '+sgn(att.delta));if(hab)chips.push('UF-8 '+sgn(hab.delta));if(lop)chips.push('UF-9 '+sgn(lop.delta));
 if(ts)ts.innerHTML='<div style="color:#8fd0f5;font-size:0.74rem;font-weight:800;">'+((att||hab||lop)?pick(TXT.final):pick(TXT.overallBase))+'</div><div class="q7ts-num" style="color:'+col+';text-shadow:0 0 16px '+col+';">'+final.toFixed(3)+'</div><div class="q7ts-verdict" style="color:'+col+';">'+esc(verdict(final))+'</div><div class="q7ts-chips">'+(chips.length?chips.join(' · '):'UF-1…UF-6')+'</div>';
 writeOverall(final,(att||hab||lop)?'q7':(uf6!=null?'uf6':'base'),base.overall,uf6);
 }
@@ -8458,8 +8594,7 @@ if(attOn){
 if(att){ch+=ufCard(pick(TXT.uf7name),att.score,att.delta,
 '<div class="uf-ref">'+esc(pick(TXT.uf7plain))+'</div>'+
 '<div class="uf-ref">'+esc(pick(TXT.partnerA))+': '+esc(attQuadName(state.att.A.q))+' '+esc(state.att.A.code)+' (ANX '+state.att.A.anx+' / AVO '+state.att.A.avo+') · '+esc(pick(TXT.partnerB))+': '+esc(attQuadName(state.att.B.q))+' '+esc(state.att.B.code)+' (ANX '+state.att.B.anx+' / AVO '+state.att.B.avo+')</div>',false);}
-else if(state.att.A&&state.att.B&&!attValid(state.att.A)&&!attValid(state.att.B)){ch+=ufCard(pick(TXT.uf7name),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+esc(pick(TXT.staleData))+'</div>',true);}
-else ch+=ufCard(pick(TXT.uf7name),0,0,'<div class="uf-ref">'+esc(pick(TXT.noDataAtt))+'</div>',true);
+else ch+=ufCard(pick(TXT.uf7name),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+esc((state.att.A&&state.att.B)?pick(TXT.staleData):pick(TXT.noDataAtt))+'</div>',true);
 }
 if(habOn){ch+=ufCard(pick(TXT.uf8name),hab.score,hab.delta,
 '<div class="uf-ref">'+esc(pick(TXT.uf8plain))+'</div>'+
@@ -8467,26 +8602,26 @@ if(habOn){ch+=ufCard(pick(TXT.uf8name),hab.score,hab.delta,
 if(lopOn){
 if(lop){ch+=ufCard(pick(TXT.uf9name),lop.score,lop.delta,
 '<div class="uf-ref">'+esc(pick(TXT.uf9plain))+'</div>'+
-'<div class="uf-ref">'+esc(pick(TXT.partnerA))+': '+esc(lopQuadName(state.lop.A.q))+' '+esc(state.lop.A.code)+' (W'+state.lop.A.W+'/O'+state.lop.A.O+'/H'+state.lop.A.H+') · '+esc(pick(TXT.partnerB))+': '+esc(lopQuadName(state.lop.B.q))+' '+esc(state.lop.B.code)+' (W'+state.lop.B.W+'/O'+state.lop.B.O+'/H'+state.lop.B.H+') · hFactor='+lop.hFactor.toFixed(2)+'</div>',false);}
-else if(state.lop.A&&state.lop.B&&!lopValid(state.lop.A)&&!lopValid(state.lop.B)){ch+=ufCard(pick(TXT.uf9name),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+esc(pick(TXT.staleData))+'</div>',true);}
-else ch+=ufCard(pick(TXT.uf9name),0,0,'<div class="uf-ref">'+esc(pick(TXT.noDataLop))+'</div>',true);
+'<div class="uf-ref">'+esc(pick(TXT.partnerA))+': '+esc(lopQuadName(state.lop.A.q))+' '+esc(state.lop.A.code)+' (W'+state.lop.A.W+'/O'+state.lop.A.O+'/H'+state.lop.A.H+') · '+esc(pick(TXT.partnerB))+': '+esc(lopQuadName(state.lop.B.q))+' '+esc(state.lop.B.code)+' (W'+state.lop.B.W+'/O'+state.lop.B.O+'/H'+state.lop.B.H+')</div>'+
+'<div class="uf-ref">quad '+lop.quadPart.toFixed(1)+' ×35% + H '+lop.hPart.toFixed(1)+' ×65%</div>',false);}
+else ch+=ufCard(pick(TXT.uf9name),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+esc((state.lop.A&&state.lop.B)?pick(TXT.staleData):pick(TXT.noDataLop))+'</div>',true);
 }
 cards.innerHTML=ch;}
 if(!base){out.innerHTML='<div style="color:#ffd93d;">'+pick(TXT.needBase)+'</div>';return;}
 let h='<table class="compat-table"><tr><th>Layer</th><th>Score / вклад</th></tr>';
 h+='<tr><td>'+pick(TXT.base)+'</td><td>'+base.overall.toFixed(3)+'</td></tr>';
 if(uf6!=null)h+='<tr><td>UF-6 EDC</td><td>'+uf6.toFixed(3)+'</td></tr>';
-if(attOn)h+=att?('<tr><td>UF-7 ATT</td><td>'+att.score.toFixed(1)+' → <strong style="color:'+(att.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(att.delta)+'</strong> · '+esc(state.att.A.code)+'×'+esc(state.att.B.code)+'</td></tr>'):('<tr><td>UF-7 ATT</td><td style="color:#ffd93d;">'+esc((state.att.A&&state.att.B&&!attValid(state.att.A))||(!state.att.A||!state.att.B)?pick(TXT.noDataAtt):pick(TXT.staleData))+'</td></tr>');
+if(attOn)h+=att?('<tr><td>UF-7 ATT</td><td>'+att.score.toFixed(1)+' → <strong style="color:'+(att.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(att.delta)+'</strong> · '+esc(state.att.A.code)+'×'+esc(state.att.B.code)+'</td></tr>'):('<tr><td>UF-7 ATT</td><td style="color:#ffd93d;">'+esc((state.att.A&&state.att.B)?pick(TXT.staleData):pick(TXT.noDataAtt))+'</td></tr>');
 if(habOn)h+='<tr><td>UF-8 HAB</td><td>'+hab.score.toFixed(1)+' → <strong style="color:'+(hab.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(hab.delta)+'</strong> · S='+hab.S.toFixed(1)+'</td></tr>';
-if(lopOn)h+=lop?('<tr><td>UF-9 LOP</td><td>'+lop.score.toFixed(1)+' → <strong style="color:'+(lop.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(lop.delta)+'</strong> · '+esc(state.lop.A.code)+'×'+esc(state.lop.B.code)+' · H='+lop.hAvg.toFixed(0)+' ×'+lop.hFactor.toFixed(2)+'</td></tr>'):('<tr><td>UF-9 LOP</td><td style="color:#ffd93d;">'+esc((state.lop.A&&state.lop.B&&!lopValid(state.lop.A))||(!state.lop.A||!state.lop.B)?pick(TXT.noDataLop):pick(TXT.staleData))+'</td></tr>');
+if(lopOn)h+=lop?('<tr><td>UF-9 LOP</td><td>'+lop.score.toFixed(1)+' → <strong style="color:'+(lop.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(lop.delta)+'</strong> · '+esc(state.lop.A.code)+'×'+esc(state.lop.B.code)+'</td></tr>'):('<tr><td>UF-9 LOP</td><td style="color:#ffd93d;">'+esc((state.lop.A&&state.lop.B)?pick(TXT.staleData):pick(TXT.noDataLop))+'</td></tr>');
 h+='</table><div style="color:#9bb8d8;font-size:0.72rem;margin-top:4px;">'+pick(TXT.soft)+'</div>';
 if(att&&att.trap)h+='<div style="color:#ff6b6b;font-weight:800;margin-top:6px;">⛔ '+pick(TXT.trap)+'</div>';
 if(att&&att.bothHigh)h+='<div style="color:#ff9f43;font-weight:800;margin-top:6px;">⚠️ '+pick(TXT.bothHigh)+'</div>';
 if(hab)hab.warnings.forEach(function(w){h+='<div style="color:#ff6b6b;font-weight:800;margin-top:6px;">⛔ '+esc(w)+'</div>';});
-if(lop)h+='<div style="margin-top:8px;color:#bbb;">'+esc(pick(TXT.partnerA))+': '+esc(lopQuadName(state.lop.A.q))+' '+esc(state.lop.A.code)+' · '+esc(pick(TXT.partnerB))+': '+esc(lopQuadName(state.lop.B.q))+' '+esc(state.lop.B.code)+' · H-фактор '+lop.hFactor.toFixed(2)+'</div>'+theoryBlock('lop');
+if(lop)h+='<div style="margin-top:8px;color:#bbb;">'+esc(pick(TXT.partnerA))+': '+esc(lopQuadName(state.lop.A.q))+' '+esc(state.lop.A.code)+' · '+esc(pick(TXT.partnerB))+': '+esc(lopQuadName(state.lop.B.q))+' '+esc(state.lop.B.code)+'</div>'+theoryBlock('lop');
 out.innerHTML=h;}
 
-/* ===== PNG export (unchanged logic, just reads new fields) ===== */
+/* ===== PNG card ===== */
 function svgToImage(svgText){return new Promise(function(res,rej){const img=new Image();const blob=new Blob([svgText],{type:'image/svg+xml;charset=utf-8'});const url=URL.createObjectURL(blob);img.onload=function(){URL.revokeObjectURL(url);res(img);};img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('svg'));};img.src=url;});}
 function dl(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);}
 async function exportCard7(){
@@ -8530,7 +8665,7 @@ ctx.fillStyle=color(r.v);ctx.fillRect(140,y-15,690*(c100(r.v)/100),15);
 ctx.textAlign='right';ctx.fillStyle='#fff';ctx.fillText(r.v.toFixed(1),940,y);
 y+=36;});
 ctx.textAlign='center';ctx.fillStyle='#9bb8d8';ctx.font='600 16px "Segoe UI",Inter,system-ui,sans-serif';
-const dl7=[];if(R.att)dl7.push('UF-7 '+sgn(R.att.delta));if(R.hab)dl7.push('UF-8 '+sgn(R.hab.delta));if(R.lop)dl7.push('UF-9 '+sgn(R.lop.delta)+' (H='+R.lop.hAvg.toFixed(0)+')');
+const dl7=[];if(R.att)dl7.push('UF-7 '+sgn(R.att.delta));if(R.hab)dl7.push('UF-8 '+sgn(R.hab.delta));if(R.lop)dl7.push('UF-9 '+sgn(R.lop.delta));
 let sub='';
 if(state.att.A&&state.att.B&&attValid(state.att.A))sub+=state.att.A.code+'×'+state.att.B.code+'  ';
 if(state.lop.A&&state.lop.B&&lopValid(state.lop.A))sub+=state.lop.A.code+'×'+state.lop.B.code;
@@ -8544,7 +8679,6 @@ function hookExport(){const old=document.getElementById('btnCompatExport');if(!o
 const nb=old.cloneNode(true);old.parentNode.replaceChild(nb,old);
 nb.addEventListener('click',exportCard7);}
 
-/* ===== hooks ===== */
 let liveTimer=null;
 function hookCompat(){
 ['btnCompatCalc','btnCompatSwap'].forEach(function(id){const el=document.getElementById(id);if(el)el.addEventListener('click',function(){setTimeout(renderQ7,140);});});
@@ -8561,7 +8695,7 @@ const sel=document.getElementById('languageSelect');
 if(sel)sel.addEventListener('change',function(){setTimeout(function(){addHeaderButtons();ensureCompatBox();ensureEdcLegend();renderQ7();},80);});
 const u6=document.getElementById('edcUf6Chk');if(u6)u6.addEventListener('change',function(){setTimeout(renderQ7,90);});
 ['edcStackA','edcStackB'].forEach(function(id){const el=document.getElementById(id);if(el)el.addEventListener('input',function(){setTimeout(renderQ7,120);});});}
-function initQ7(){addHeaderButtons();ensureCompatBox();ensureEdcLegend();ensureTopScore();ensureCardsBox();hookExport();hookCompat();renderQ7();console.log('QFTM 7.0 v8 loaded (H-factor for LOP impact scaling)');}
+function initQ7(){addHeaderButtons();ensureCompatBox();ensureEdcLegend();ensureTopScore();ensureCardsBox();hookExport();hookCompat();renderQ7();console.log('QFTM 7.0 v8 loaded (H-prefix T/L/C/F, 65% weight)');}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initQ7);else initQ7();
 })();
 </script>
