@@ -1,82 +1,140 @@
-# QFTM-1024
+# QFTM-1024 (v7.2)
 
-**Quadrotomy Factor Typology Model** — a scientific personality typing system built on the Big Five (IPIP-NEO facets), producing **1024 unique profiles** instead of MBTI's 16.
+**Quadrotomy Factor Typology Model** — научная система типирования личности на базе Big Five (фасеты IPIP-NEO), создающая **1024 уникальных профиля** вместо 16 у MBTI. Включает встроенный тест, динамический календарь, процедурных котиков, 9 формул совместимости (UF-1…UF-9) и калькулятор жизненных приоритетов EDC-3.
 
 🌐 **Live demo:** https://Daniil-Myagkov.github.io/qftm-1024/
-🔖 **Current version: 6.5**
+🔖 **Current version: 7.2**
 
 ---
 
-## Why QFTM-1024
+## 🧠 Как работают формулы совместимости (простым языком)
 
-| Criterion | MBTI | Raw Big Five | **QFTM-1024** |
-|-----------|------|--------------|----------------|
-| Profiles | 16 | none (scores only) | **1024** |
-| Neuroticism | ignored | recognized | **4 zones tracked** |
-| Spectrum | dichotomy | percentages | **quadrotomy per factor** |
-| Scientific base | weak (Jung 1920s) | gold standard | **Big Five + readable letters** |
-| Test included | no | no | **yes — 120 items, in-app** |
-| Change over time | fixed type | recognized | **recognized AND logged in calendar** |
-| Life-energy priorities | no | no | **EDC-3: 11 domains mapped** |
+Система совместимости QFTM-1024 не гадает на кофейной гуще. Она берет ваши 5 осей (Экстраверсия, Открытость, Доброжелательность, Добросовестность, Нейротизм) и прогоняет их через фильтры, основанные на психологических исследованиях.
 
-Each of the five factors is split into four zones — `0–30`, `31–50`, `51–70`, `71–100` — giving `4⁵ = 1024` combinations. Every profile maps to one of 16 MBTI-genus families (64 profiles each).
+### Базовые 5 формул (UF-1 … UF-5)
+
+| Формула | Название | Что измеряет (простыми словами) |
+| :--- | :--- | :--- |
+| **UF-1** | **Сходство ценностей** | Насколько вы похожи в главном. Система смотрит, совпадают ли ваша Доброта (A) и Любопытство (O). Но есть нюанс: по Нейротизму (N) сходство **не награждается**. Если оба тревожные — это не «родство душ», это бомба замедленного действия. |
+| **UF-2** | **Комплементарность** | Помогают ли различия? Один дает энергию (E), другой — структуру (C). Если один ведет, а другой поддерживает — балл растет. Если оба тянут одеяло лидерства на себя — возникает конфликт. |
+| **UF-3** | **Стрессоустойчивость** | Хватит ли у пары «брони» пережить плохие дни? Формула берет вашу общую способность успокаиваться (низкий N) и добавляет буфер самого слабого партнера по Доброте (A) и Дисциплине (C). |
+| **UF-4** | **Ремонт отношений** | Кто первым мирится после ссоры? Это самая важная формула (вес 25%). Она ищет «ремонтника» (добрый и дисциплинированный) и «принимающего». Если в паре есть кто-то, способный починить конфликт — отношения выживут. |
+| **UF-5** | **Совместимость жизней** | Строите ли вы одну жизнь? Совпадают ли ваши привычки (C), ритм общения (E) и взгляды на мир (O)? Худшее несовпадение здесь задает потолок: если один домосед-педант, а другой хаотичный тусовщик, быт будет разрушать любовь. |
+
+### Экспериментальные модули (UF-6 … UF-9) — Новое в v7.0+
+
+*   **UF-6 — Согласование энергии (EDC):** Сравнивает ваши 11 жизненных приоритетов. Если Партнер у обоих на 1-м месте — огромный бонус.
+*   **UF-7 — Привязанность (ATT):** 16 подтипов (SE/PR/DS/FE). Ловушка PR×DS (тревожный + избегающий) снижает балл.
+*   **UF-8 — Быт (HAB):** Храп, курение, алкоголь, хронотип. Ценностный конфликт (пьет vs не пьет) бьет по баллу сильнее всего.
+*   **UF-9 — Тепло к партнеру (LOP):** 16 подтипов (LA/SC/CD/SU) + приставка приоритета (T/L/C/F). «Лазер» (все тепло своему) ладит с «Солнцем», но «Витрина» (добр ко всем, холоден дома) — худший паттерн.
+
+---
+
+## 🧭 EDC-3: 11 жизненных приоритетов
+
+EDC (Energy Domain Calculator) показывает, куда уходит ваша энергия **прямо сейчас**. Это не черты характера, а ваши текущие ценности.
+
+### Расшифровка 11 кодов:
+
+| Код | Домен | Что это значит |
+| :---: | :--- | :--- |
+| **BD** | **Body (Тело)** | Здоровье, сон, спорт, самочувствие. «Я чувствую себя живым, когда мое тело в порядке». |
+| **CA** | **Career (Карьера)** | Работа, статус, признание, профессиональный рост. «Моя работа — часть моей личности». |
+| **MN** | **Money (Деньги)** | Доход, финансовая подушка, комфорт, свобода выбора. «Деньги — это безопасность». |
+| **SP** | **Partner (Партнёр)** | Романтическая любовь, интимность, близость с одним человеком. «Любящий партнер — центр счастья». |
+| **PA** | **Parents (Родители)** | Связь с родителями, корни, долг перед старшими, семейные традиции. |
+| **CH** | **Children (Дети)** | Тема детей (существующих, желанных или отказ от них). Смысл, продолжение рода или свобода. |
+| **FR** | **Friends (Друзья)** | Близкий круг доверия, общая история, поддержка. «Мои друзья — моя опора». |
+| **ST** | **Social (Социум)** | Нетворкинг, тусовки, новые знакомства, быть «в теме». Широкая социальная сеть. |
+| **HO** | **Hobby (Хобби)** | Отдых, радость, личное время, поток. «Мое увлечение — мой способ перезагрузиться». |
+| **GR** | **Growth (Рост)** | Самопознание, терапия, обучение, ментальное развитие. «Я постоянно работаю над собой». |
+| **SX** | **Sex (Секс)** | Физическое желание, страсть, частота, сексуальное удовлетворение. |
+
+### Пример записи стека (UF-6)
+
+После прохождения теста EDC-3 вы получаете ранжированный список из 11 кодов. Первый — ваш «суперкор» (самое важное), последний — ваш «главный враг».
+
+**Пример стека:**
+`SP / MN / CA / BD / SX / HO / PA / ST / FR / CH / GR`
+
+**Как читать:**
+1.  **SP (Партнер)** — на 1-м месте. Любовь и отношения — главный приоритет жизни.
+2.  **MN (Деньги)** и **CA (Карьера)** — на 2-3 местах. Финансовая безопасность критически важна.
+3.  ...
+4.  **GR (Рост)** — на 11-м месте. Самокопание сейчас не в приоритете.
+
+В модуле **UF-6** этот стек сравнивается со стеком партнера. Если у обоих `SP` на первом месте — это мощнейший бонус к совместимости.
+
+---
+
+## ⚖️ Разбор примеров совместимости
+
+Почему одни пары получают высокие баллы, а другие — низкие, даже если кажутся похожими?
+
+### Пример 1: EHLJ-B и INCP-Z
+**Базовый QCI: 57.729 — «Тёплая норма»**
+
+*   **EHLJ-B:** Экстраверт (E), Гибрид (H), Логик (L), Рационал (J), Уравновешенный (B).
+*   **INCP-Z:** Интроверт (I), Интуит (N), Хамелеон (C), Иррационал (P), Чувствительный (Z).
+
+**Почему балл высокий (57.7)?**
+1.  **Идеальная комплементарность (UF-2):** Классика «противоположности притягиваются». E (дает заряд) + I (сохраняет) = баланс. J (планирует) + P (адаптируется) = один строит каркас, другой наполняет гибкостью.
+2.  **Стабильность (UF-3):** Оба имеют низкий/средний нейротизм (B и Z). Вместе они создают безопасную гавань.
+3.  **Ремонт (UF-4):** L (Логик) умеет договариваться, C (Хамелеон) умеет подстроиться. Конфликты гасятся быстро.
+
+**Вердикт:** Союз «Якорь и Парус». Различия работают на пару.
+
+---
+
+### Пример 2: DSTW-V и INCP-Z
+**Базовый QCI: 32.537 — «Зона трения»**
+
+*   **DSTW-V:** Сдержанный (D), Сенсор (S), Мыслитель (T), Странник (W), Волатильный (V).
+*   **INCP-Z:** Интроверт (I), Интуит (N), Хамелеон (C), Иррационал (P), Чувствительный (Z).
+
+**Почему балл низкий (32.5), несмотря на интроверсию обоих?**
+
+1.  **Катастрофа по Нейротизму (UF-3, UF-4):** V (Волатильный) — это эмоциональные качели. Z (Чувствительный) — глубокая ранимость. V своими вспышками постоянно травмирует Z. В паре **нет буфера спокойствия**.
+2.  **Конфликт восприятия (UF-1, UF-5):** S (Сенсор) живет фактами, N (Интуит) — идеями. Им буквально **не о чем говорить** на глубоком уровне. Их миры не пересекаются.
+3.  **Хаос против Хаоса (UF-2, UF-5):** W (Странник) + P (Иррационал) = в паре **нет структуры**. Никто не платит по счетам, быт разваливается.
+4.  **Холодный ремонт (UF-4):** T (Мыслитель) пытается «починить» логикой, Z чувствует себя атакованным. Ремонта не происходит.
+
+**Вердикт:** Интроверсия здесь не спасает, а усугубляет. Они молча страдают в разных углах.
+
+---
 
 ## Features
 
-- 📝 **Built-in 120-item test** — a self-contained Big Five assessment adapted from the public-domain IPIP-NEO-120 (Johnson, 2014). 120 statements on a 1–5 Likert scale, scored in-app into 30 facet scales (0–100) and 5 domain scores, then mapped to your QFTM code and cat. Available in all 5 languages. Includes an explicit self-assessment instruction (*“rate yourself as you are now, not as you wish to be”*) to protect validity. No external site, no redirect, no account — the whole instrument lives in the single HTML file.
-- ⚡ **Quick mode** — 5 sliders for instant typing (starts at zero, no preset profile).
-- 📋 **Full mode** — all 30 IPIP-NEO facet scales entered by hand, also starting clean at zero. Useful if you already hold facet scores from any validated IPIP-NEO instrument.
-- 📅 **Dynamic calendar** — save your profile month by month, watch it evolve.
-- 📈 **30-scale graph** — overlay any subset of facets across months.
-- 🧬 **16 families explorer** — browse every genus and its 64 members.
-- 🐱 **Procedural cat avatars** — coat color = exact profile hue; scene = Conscientiousness, tail/ears = Extraversion, eyes = Agreeableness, face = Neuroticism, object = Openness. Name-stamp supported. Custom pixel-cat favicon included.
-- 🧭 **EDC-3 — Energy Domain Calculator** *(new in 6.0)* — where your life energy goes right now across **11 domains**: Body, Career, Money, Partner, Parents, Children, Friends, Social, Hobby, Growth, Sex. Three rounds: **110 forced choices** (each pair asked twice in two wordings), a **commitment round** (“I agree to carry these griefs for the sake of those joys”), and a **sacrifice round** for equal scores. Output: an 11-domain stack with five tiers (top-3 = dark-green core, last = red “main enemy”), a **Lie-Index** for round consistency, and a child-status context (have / want / childfree / undecided) that rewords the Children domain. Saved independently of the IPIP-120 profile.
-- ❤️ **Compatibility module** — two partners' codes produce side-by-side cats, axis breakdown, and **five research-grounded formulas**:
-  - **UF-1** Assortative similarity / value congruence *(Youyou et al., 2017)*
-  - **UF-2** Complementarity & dominance reciprocity *(Tiedens & Fragale, 2003)*
-  - **UF-3** Vulnerability–Stress–Adaptation *(Karney & Bradbury, 1995)*
-  - **UF-4** Co-regulation & repair-attempt floor *(Gottman & Levenson, 2000)*
-  - **UF-5** Niche construction & life-strategy alignment *(Scarr & McCartney, 1983)*
-
-  Final score synthesized as **QCI** with verdict band. Axis values deterministically recovered from zone midpoints (`15 / 40 / 60 / 85`).
-  - 🧪 **UF-6 — Energy alignment** *(experimental, opt-in, new in 6.0)* — compares two full 11-code EDC stacks: per-domain tier similarity/opposition (Children ×2.5 stakes), a global neuro-pair term derived from the type letters, core bonuses (+25 when both put Partner in the dark-green core, +18 for Children), softened Money/Career mismatch penalties, increased Body-similarity rewards, and gap warnings for Partner/Sex/Children. When enabled, QCI is recomputed as `(QCI + 0.5·UF-6) / 1.5`, shown with 3 decimals and an **EXPERIMENTAL** label; the base QCI is always displayed next to it for comparison.
-  - 📥 **Couple card PNG** — the exported card stays in sync with the UF-6 checkbox: with UF-6 on it shows the experimental overall score, verdict, a sixth `UF-6*` bar and an experimental caption (canvas height grows automatically, filename gets a `-withUF6` suffix); with UF-6 off it exports the classic 5-bar card with the base QCI.
-- 🧠 **Schulte table** (3×3 … 12×12) with optional red fixation dot, timer, leaderboards per cat and global, plus a **manual number-size slider (8–48 px, persisted per device)**. The effective font is auto-clamped to the real cell geometry via canvas text measurement, so digits never overflow their cells at any grid size — including three-digit numbers on 11×11 and 12×12.
-- 🎮 **ColorMemory** (Simon-style sequence game, 3 speeds) and **ColorShape** (find matching shape/color among 4 strictly unique options drawn from 8 distinct colors × 6 shapes).
-- 🌍 **5 languages**: English, Русский, Español, Français, 中文.
-- 📱 Fully responsive, mobile-first, Android-friendly. Single-file SPA, zero dependencies.
-- 🔒 **Privacy by design** — all data, including test answers and results, lives in your browser's `localStorage`. No backend, no tracking, no accounts, no network calls during the test. Export/import JSON provided for backup and sharing.
+*   📝 **Built-in 120-item test** — адаптация IPIP-NEO-120. 120 утверждений, шкала 1–5. Считает 30 фасетов и 5 доменов прямо в браузере.
+*   ⚡ **Quick mode** — 5 слайдеров для мгновенного получения типа.
+*   📋 **Full mode** — ручной ввод 30 шкал.
+*   📅 **Dynamic calendar** — сохраняйте профиль каждый месяц, смотрите эволюцию личности.
+*   📈 **30-scale graph** — графики динамики любых фасетов во времени.
+*   🧬 **16 families explorer** — интерактивная карта всех 1024 профилей.
+*   🐱 **Procedural cat avatars** — уникальный котик для каждого кода.
+*   🧭 **EDC-3 — Energy Domain Calculator** — тест из 110 вопросов + раунды преданности и жертвы.
+*   ❤️ **Compatibility module (v7.2)** — полный арсенал анализа отношений (UF-1…UF-9).
+*   🧠 **Schulte table** (3×3 … 12×12) — таблица Шульте с таймером и рекордами.
+*   🎮 **Mini-games** — ColorMemory и ColorShape.
+*   🌍 **5 languages** — English, Русский, Español, Français, 中文.
+*   📱 **Mobile-first** — полностью адаптивный дизайн.
+*   🔒 **Privacy by design** — никаких серверов. Все данные только в вашем `localStorage`.
 
 ## How to use
 
-1. Open the live demo link above in any modern browser (or download `index.html` and double-click it locally — no server needed).
-2. Go to the **📝 Test 120** tab (it opens first) and answer all 120 statements honestly, rating yourself as you are *now*. Press **Calculate and save** — your 30 facet scales, 5 domain scores, QFTM code, cat avatar, and calendar entry are produced instantly, all on-device.
-   - *Already have facet scores from another IPIP-NEO instrument?* Skip the test and enter them directly in the **📋 30 scales** tab (or estimate the 5 axis averages in **⚡ Quick**).
-3. Press **🧭 EDC** in the header to map your life-energy stack across the 11 domains (your last stack is remembered and can auto-fill the UF-6 field later).
-4. In **❤️ Compatibility**, enter two QFTM codes and press **Calculate**. Optionally tick the **🧪 UF-6** checkbox and paste both 11-code stacks (yours auto-fills from the last EDC result) to see the experimental energy-alignment score and the recomputed QCI; use **📥 Couple card PNG** to export exactly what you see.
-5. Explore dynamics, the 1024-profile map, families, and the mini-games.
-
-
-## Architecture notes
-
-- Pure client-side HTML/CSS/JS in one file with two inline `<script>` blocks (core app + EDC-3 module), zero dependencies.
-- Module bridges: `window.QFTM_COMPAT(a, b)` exposes the UF-1…UF-5 engine to the EDC-3 script; `window.QFTM_EDC_STACK`, `window.QFTM_UF6` and `window.qftmComputeUF6` flow back so the couple-card exporter always reads live state.
-- The built-in test follows the IPIP-NEO-120 keying structure (Johnson, 2014): facet assignment is computed from item index by formula and cross-checked by an in-app validator, so a mis-mapped item cannot silently corrupt a profile. Raw IPIP items are public domain; the multilingual wording is an original adaptation.
-- Profile color derived from `(iE·64 + iO·16 + iA·4 + iC)/256 · 360°` hue, lightness shifted by neuroticism zone.
-- Cat SVG generated procedurally per code; PNG export via canvas rasterization; Web Share API used when available.
-- Schulte font clamp: the desired slider value is binary-searched against the usable cell width/height using canvas `measureText` on the widest current label; re-applied on table rebuild, grid-size change, window resize and tab activation.
-- Couple card: single 1000×1000 canvas (1000×1040 when UF-6 is active); cat SVGs rasterized via blob URLs; author + version watermark baked in.
-- SHA-256 configuration hash exposed in the Rights modal for integrity verification (recomputed dynamically from the canonical source string on each load).
-- SEO: rich `<meta>`, Open Graph, Twitter Card, and canonical URL embedded in `<head>` for search engines and AI crawlers.
+1.  Откройте ссылку выше в любом браузере.
+2.  Перейдите на вкладку **📝 Test 120** и честно ответьте на 120 вопросов.
+3.  Нажмите **🧭 EDC** в шапке, чтобы пройти тест жизненных приоритетов.
+4.  Перейдите в **❤️ Compatibility**, введите два кода и нажмите **Calculate**.
+5.  Включите чекбоксы **UF-6…UF-9** для глубокого анализа.
+6.  Скачайте **📥 Couple card PNG**.
 
 ## License & authorship
 
 © 2026 **Daniil Vasilievich Myagkov** (Мягков Даниил Васильевич). All rights reserved.
 
-You may host and share this unmodified file with the intact authorship notice. You may NOT claim authorship. Commercial use, paid redistribution, and closed derivatives require written permission from the author. Full terms embedded in the app under **⚖️ Rights** and in the repository `LICENSE` file.
-
-This is intentionally **not** an MIT/Apache/GPL project — the authorship and usage boundaries are part of the work itself. The built-in test items are an adaptation of public-domain IPIP content; the surrounding code, scoring logic, cat generator, and all translations are the author's original work.
+Вы можете размещать и распространять этот файл без изменений с сохранением уведомления об авторстве. Коммерческое использование требует письменного разрешения автора.
 
 ---
 
-*Built because typology deserves better than 16 boxes — and a test that doesn't send you anywhere else to take it.*
+*Создано, потому что типология заслуживает большего, чем 16 коробок.*
