@@ -6854,19 +6854,6 @@ closeModal('modalOverlayShareCat');
     renderSchulteLeaderboards();
     renderSchulteResult();
   }
-
-   // ===== LANGUAGE TOAST + NATIVE NAMES =====
-const LANG_NATIVE = { en: 'English', ru: 'Русский', es: 'Español', fr: 'Français', zh: '中文' };
-const LANG_MSG = {
-en: { auto: 'Language auto-detected from your browser:', manual: 'Language changed:', hint: 'You can switch it anytime in the selector above ↑' },
-ru: { auto: 'Язык определён по браузеру автоматически:', manual: 'Язык изменён:', hint: 'Сменить язык можно в селекторе выше ↑' },
-es: { auto: 'Idioma detectado automáticamente del navegador:', manual: 'Idioma cambiado:', hint: 'Puedes cambiarlo en el selector de arriba ↑' },
-fr: { auto: 'Langue détectée automatiquement depuis le navigateur :', manual: 'Langue changée :', hint: 'Vous pouvez la changer dans le sélecteur ci-dessus ↑' },
-zh: { auto: '已根据浏览器自动检测语言：', manual: '语言已更改：', hint: '可随时在上方选择器中切换 ↑' }
-};
-let langToastTimer = null;
-function showLangToast(kind, lang) {
-  
   function setLanguage(lang) {
     if (!I18N[lang]) {
       lang = 'en';
@@ -6912,7 +6899,17 @@ function showLangToast(kind, lang) {
       renderCompat();
     }
   }
-  
+  // ===== LANGUAGE TOAST + NATIVE NAMES =====
+const LANG_NATIVE = { en: 'English', ru: 'Русский', es: 'Español', fr: 'Français', zh: '中文' };
+const LANG_MSG = {
+en: { auto: 'Language auto-detected from your browser:', manual: 'Language changed:', hint: 'You can switch it anytime in the selector above ↑' },
+ru: { auto: 'Язык определён по браузеру автоматически:', manual: 'Язык изменён:', hint: 'Сменить язык можно в селекторе выше ↑' },
+es: { auto: 'Idioma detectado automáticamente del navegador:', manual: 'Idioma cambiado:', hint: 'Puedes cambiarlo en el selector de arriba ↑' },
+fr: { auto: 'Langue détectée automatiquement depuis le navigateur :', manual: 'Langue changée :', hint: 'Vous pouvez la changer dans le sélecteur ci-dessus ↑' },
+zh: { auto: '已根据浏览器自动检测语言：', manual: '语言已更改：', hint: '可随时在上方选择器中切换 ↑' }
+};
+let langToastTimer = null;
+function showLangToast(kind, lang) {
 const el = document.getElementById('langToast');
 if (!el) return;
 const m = LANG_MSG[lang] || LANG_MSG.en;
