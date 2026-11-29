@@ -1,9 +1,9 @@
-# QFTM-1024 (v7.2)
+# QFTM-1024 (v7.3)
 
 **Quadrotomy Factor Typology Model** — a scientific personality typing system built on the Big Five (IPIP-NEO facets), producing **1024 unique profiles** instead of MBTI's 16. Includes a built-in test, a dynamics calendar, procedural cat avatars, nine compatibility formulas (UF-1…UF-9) and the EDC-3 life-priority calculator.
 
 🌐 **Live demo:** https://Daniil-Myagkov.github.io/qftm-1024/
-🔖 **Current version: 7.2**
+🔖 **Current version: 7.3**
 
 ---
 
@@ -308,6 +308,7 @@ Personality is not static. We change with experience, age and circumstances.
 *   🌍 **5 languages** — English, Русский, Español, Français, 中文.
 *   📱 **Mobile-first** — fully responsive, Android-friendly single-file SPA.
 *   🔒 **Privacy by design** — no servers. All data lives only in your `localStorage`.
+*   🌾 **UF-10 · ARKL** — A test of how much you value what you have
 
 ## How to use
 
