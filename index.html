@@ -8253,9 +8253,17 @@ const EDC_NAMES={BD:{ru:'Тело',en:'Body'},CA:{ru:'Карьера',en:'Career
 const SEV=[1.0,0.72,0.48,0.28];
 const LOP_M={SU:{SU:100,LA:88,SC:62,CD:48},LA:{SU:88,LA:96,SC:30,CD:58},SC:{SU:62,LA:30,SC:55,CD:40},CD:{SU:48,LA:58,SC:40,CD:25}};
 const ATT_M={SE:{SE:100,PR:70,DS:74,FE:62},PR:{SE:70,PR:46,DS:26,FE:40},DS:{SE:74,PR:26,DS:50,FE:30},FE:{SE:62,PR:40,DS:30,FE:34}};
+function attPenalty(q,n){
+const P={PR:[5.8,4.2,2.7,1.1],DS:[6.4,4.8,3.2,1.5],FE:[7.5,5.8,4.1,2.2]};
+if(!P[q])return 0;
+return P[q][clamp(n,1,4)-1];
+}
 function pairScore(M,qa,na,qb,nb){
-if(!qa||!qb||!na||!nb||!M[qa]||M[qa][qb]==null)return null;   // NaN-guard v7
-return 50+(M[qa][qb]-50)*Math.sqrt(SEV[clamp(na,1,4)-1]*SEV[clamp(nb,1,4)-1]);
+if(!qa||!qb||!na||!nb||!M[qa]||M[qa][qb]==null)return null;
+const base=50+(M[qa][qb]-50)*Math.sqrt(SEV[clamp(na,1,4)-1]*SEV[clamp(nb,1,4)-1]);
+const pen=Math.max(attPenalty(qa,na),attPenalty(qb,nb));
+if(pen>0)return Math.min(base,49)-pen*2;
+return base-pen*2;
 }
 function lopQuadName(q){return q==='LA'?pick(TXT.laser):q==='SU'?pick(TXT.sun):q==='SC'?pick(TXT.showcase):pick(TXT.cold);}
 function attQuadName(q){return q==='SE'?pick(TXT.secure):q==='PR'?pick(TXT.preoccupied):q==='DS'?pick(TXT.dismissing):pick(TXT.fearful);}
@@ -8382,7 +8390,7 @@ function saveAll(){Jset('q7_att',state.att);Jset('q7_lop',state.lop);Jset('q7_ha
 function scoreATT(ans){const sum={anx:0,avo:0},cnt={anx:0,avo:0};
 for(let i=0;i<ATT_ITEMS.length;i++){const it=ATT_ITEMS[i],v=ans[i];const val=it.r?(5-v):(v-1);sum[it.a]+=val*25;cnt[it.a]++;}
 const anx=Math.round(sum.anx/cnt.anx),avo=Math.round(sum.avo/cnt.avo);
-let q;if(anx<50&&avo<50)q='SE';else if(anx>=50&&avo<50)q='PR';else if(anx<50&&avo>=50)q='DS';else q='FE';
+let q;if(anx+avo>50)q='FE';else if(anx<50&&avo<50)q='SE';else if(anx>=50&&avo<50)q='PR';else if(anx<50&&avo>=50)q='DS';else q='FE';
 let n;
 if(q==='SE'){const sum=anx+avo;n=sum<=15?1:sum<=25?2:sum<=35?3:4;}
 else{let dev=q==='PR'?anx-50:q==='DS'?avo-50:((anx-50)+(avo-50))/2;const inten=Math.min(Math.max(dev,0),50)/50;n=inten>=0.6?1:inten>=0.4?2:inten>=0.22?3:4;}
