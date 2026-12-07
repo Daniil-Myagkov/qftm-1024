@@ -4,11 +4,13 @@
 
 The Only Typology System with Near-Absolute Uniqueness
 QFTM-1024 is the only test in the world that generates a mathematically unique psychological fingerprint. When combining the core personality profile with all additional modules (Life Priorities, Attachment, Partner Warmth, and Gratitude), the system yields exactly 167,385,497,600,000 (over 167 trillion) distinct identity combinations.
+
 Statistically, this guarantees a 99.9% probability that your complete profile string has never existed before and will never be duplicated by anyone else on Earth.
 Why order matters:
 In QFTM-1024, shifting even two priorities creates an entirely different person. For example:
-DHCW-R * SP/HO/PA/SX/GR/BD/MN/CA/FR/ST/CH * SE-4 * F-LA-1 * KLP
+DHCW-R * SP/HO/PA/SX/GR/BD/MN/CA/FR/ST/CH * SE-4 * F-LA-1 * KLP and
 DHCW-R * SP/HO/PA/SX/GR/BD/MN/CA/ST/FR/CH * SE-4 * F-LA-1 * KLP (Social and Friends swapped)
+
 These are two fundamentally different psychological profiles. Furthermore, changing just the final gratitude metric alters the relationship potential completely:
 ... * CA/ST/FR/CH * SE-4 * F-LA-1 * ARL — The exact same structural profile, but deeply appreciative of the present.
 When calculating compatibility between two such unique individuals, the number of possible pair dynamics reaches the scale of quintillions - ten to the twenty-eighth power. You aren't just getting a type; you are getting your exact coordinates in the human spectrum.
