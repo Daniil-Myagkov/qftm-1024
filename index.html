@@ -8662,8 +8662,10 @@ function svgToImage(svgText){return new Promise(function(res,rej){const img=new 
 function dl(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);}
 async function exportCard7(){
 renderQ7();
-const R=window.QFTM7_RESULT;const codes=currentCodes();
-if(!R||!R.base||!validCode(codes.A)||!validCode(codes.B)){alert(pick(TXT.needBase));return;}
+var R75=window.QFTM75;
+var R=R75?{base:(window.QFTM7_RESULT&&window.QFTM7_RESULT.base)||R75.final,final:R75.final,att:R75.att,hab:R75.hab,lop:R75.lop,uf6:window.QFTM7_RESULT?window.QFTM7_RESULT.uf6:null}:window.QFTM7_RESULT;
+const codes=currentCodes();
+if(!R||R.final==null||!validCode(codes.A)||!validCode(codes.B)){alert(pick(TXT.needBase));return;}
 const svgs=document.querySelectorAll('#compatCats .cat-svg svg');
 if(svgs.length<2){alert(pick(TXT.needBase));return;}
 const nameA=String((document.getElementById('compatNameAInput')||{}).value||'').slice(0,18);
@@ -8674,6 +8676,7 @@ if(R.uf6!=null)rows.push({label:'UF-6',v:R.uf6});
 if(R.att)rows.push({label:'UF-7',v:R.att.score});
 if(R.hab)rows.push({label:'UF-8',v:R.hab.score});
 if(R.lop)rows.push({label:'UF-9',v:R.lop.score});
+if(R75&&R75.ark)rows.push({label:'UF-10',v:R75.ark.score});
 const W=1000,H=780+rows.length*36+80;
 try{
 const imgA=await svgToImage(svgs[0].outerHTML);
@@ -8682,7 +8685,7 @@ const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
 const ctx=canvas.getContext('2d');
 ctx.fillStyle='#0a0a0a';ctx.fillRect(0,0,W,H);
 ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='700 34px "Segoe UI",Inter,system-ui,sans-serif';
-ctx.fillText('QFTM-1024 • v7.0 (LOP v8)',W/2,56);
+ctx.fillText('QFTM-1024 • v7.5',W/2,56);
 ctx.drawImage(imgA,40,90,440,440);ctx.drawImage(imgB,520,90,440,440);
 ctx.font='700 26px "Segoe UI",Inter,system-ui,sans-serif';
 ctx.fillStyle='#8fd0f5';ctx.fillText((nameA?nameA+' • ':'')+codes.A,260,570);
@@ -8707,7 +8710,7 @@ if(state.att.A&&state.att.B&&attValid(state.att.A))sub+=state.att.A.code+'×'+st
 if(state.lop.A&&state.lop.B&&lopValid(state.lop.A))sub+=state.lop.A.code+'×'+state.lop.B.code;
 ctx.fillText(pick(TXT.base)+' '+R.base.toFixed(3)+(dl7.length?'  ·  '+dl7.join('  '):'')+(sub?'  ·  '+sub:''),W/2,y+10);
 ctx.fillStyle='#666';ctx.font='600 16px "Segoe UI",Inter,system-ui,sans-serif';
-ctx.fillText('© Daniil Vasilievich Myagkov • QFTM-1024 v7.0',W/2,H-24);
+ctx.fillText('© Daniil Vasilievich Myagkov • QFTM-1024 v7.5',W/2,H-24);
 canvas.toBlob(function(b){if(b)dl(b,'QFTM-7.0-couple-'+codes.A+'-'+codes.B+'.png');},'image/png');
 }catch(e){alert('PNG error: '+e.message);}
 }
