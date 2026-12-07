@@ -9703,5 +9703,695 @@ initUF10();
 })();
 </script>
 <!-- QFTM 7.3 INNOVATION END -->
+  <!-- QFTM 7.3 HOTFIX START — ATT balance + ARKL safe integration -->
+<script>
+(function(){
+'use strict';
+
+/*
+  QFTM 7.3 HOTFIX
+  1) Rebalances UF-7 ATT:
+     - SE-1..SE-4 give small positive safety.
+     - PR / DS / FE always subtract.
+     - FE is the harshest.
+     - DS is harsher than PR at the same depth.
+     - Deeper insecure subtype hurts much more.
+     - Total ATT delta capped to about ±6 points.
+
+  2) Fixes UF-10 ARKL runaway:
+     - disables old MutationObserver from ARKL block.
+     - stops old ARKL checkbox from triggering broken recalculation.
+     - injects ARKL once after normal compatibility render.
+*/
+
+var PREFIX='qftm1024_';
+
+function LSg(k){try{return localStorage.getItem(PREFIX+k);}catch(e){return null;}}
+function LSs(k,v){try{localStorage.setItem(PREFIX+k,v);}catch(e){}}
+function Jget(k,d){try{var v=LSg(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function Jset(k,v){try{localStorage.setItem(PREFIX+k,JSON.stringify(v));}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function c100(x){return clamp(x,0,100);}
+function sgn(x){return (x>=0?'+':'')+x.toFixed(2);}
+function lang(){var l=LSg('lang')||document.documentElement.lang||'en';return ['ru','en','es','fr','zh'].indexOf(l)>=0?l:'en';}
+function pick(o){return o[lang()]||o.en;}
+function validCode(s){return /^[IDAE][SMHN][TLCF][WPUJ]-[BRZV]$/.test(String(s||'').toUpperCase().trim());}
+
+function color(s){
+  if(s>100)return '#ff4ddc';
+  if(s<0)return '#7a0000';
+  if(s>=93)return '#ff00c8';
+  if(s>=84)return '#a855f7';
+  if(s>=74)return '#4d7cff';
+  if(s>=64)return '#22d3ee';
+  if(s>=52)return '#3ddc84';
+  if(s>=40)return '#ffd93d';
+  if(s>=25)return '#ff9f43';
+  return '#ff5c5c';
+}
+function verdictIndex(x){
+  if(x>100)return 8;
+  if(x<0)return 9;
+  if(x>=93)return 7;
+  if(x>=84)return 6;
+  if(x>=74)return 5;
+  if(x>=64)return 4;
+  if(x>=52)return 3;
+  if(x>=40)return 2;
+  if(x>=25)return 1;
+  return 0;
+}
+var VERDICT={
+  ru:['Столкновение стихий','Зона трения','Хрупкое равновесие','Тёплая норма','Чистая гармония','Глубокий резонанс','Редкое совпадение','Абсолютный резонанс','Выше шкалы','Ниже шкалы'],
+  en:['Elemental Clash','Friction Zone','Fragile Equilibrium','Warm Norm','Clean Harmony','Deep Resonance','Rare Alignment','Absolute Resonance','Above scale','Below scale'],
+  es:['Choque','Fricción','Equilibrio frágil','Norma cálida','Armonía','Resonancia','Alineación rara','Resonancia absoluta','Sobre escala','Bajo escala'],
+  fr:['Choc','Friction','Équilibre fragile','Norme chaude','Harmonie','Résonance','Alignement rare','Résonance absolue','Hors échelle','Sous échelle'],
+  zh:['冲突','摩擦','脆弱平衡','温暖常态','和谐','深度共鸣','罕见契合','绝对共鸣','超标','负值']
+};
+function verdict(x){return (VERDICT[lang()]||VERDICT.en)[verdictIndex(x)];}
+
+var TXT={
+  attName:{
+    ru:'UF-7 — Привязанность: суммарная безопасность партнёров',
+    en:'UF-7 — Attachment: summed partner safety',
+    es:'UF-7 — Apego: seguridad sumada',
+    fr:'UF-7 — Attachement : sécurité cumulée',
+    zh:'UF-7 — 依恋：双方安全感总和'
+  },
+  attPlain:{
+    ru:'Новая логика: SE-1…SE-4 дают небольшой плюс спокойствия; PR/DS/FE всегда дают минус. FE штрафуется сильнее всего, DS сильнее PR, а углубление подтипа резко усиливает штраф. Итог пары ограничен примерно ±6 пунктов.',
+    en:'New logic: SE-1…SE-4 add a small calm bonus; PR/DS/FE always subtract. FE is harshest, DS harsher than PR, and deeper subtypes hurt much more. Pair contribution capped around ±6 points.',
+    es:'Nueva lógica: SE suma calma; PR/DS/FE siempre restan. FE es el más duro; la profundidad aumenta mucho el daño. Peso limitado ~±6.',
+    fr:'Nouvelle logique : SE ajoute un petit calme ; PR/DS/FE retirent toujours. FE est le plus dur ; la profondeur augmente fortement la pénalité. Poids limité ~±6.',
+    zh:'新逻辑：SE-1…SE-4 给少量平静加分；PR/DS/FE 永远扣分。FE最重，DS重于PR，程度越深扣分越强。权重约±6。'
+  },
+  arklName:{
+    ru:'UF-10 — ARKL: способность ценить настоящее',
+    en:'UF-10 — ARKL: ability to appreciate the present',
+    es:'UF-10 — ARKL: apreciar el presente',
+    fr:'UF-10 — ARKL : apprécier le présent',
+    zh:'UF-10 — ARKL：珍惜当下的能力'
+  },
+  arklPlain:{
+    ru:'ARKL больше не пересчитывается циклом. Вклад добавляется один раз после обычного расчёта. LFC снижает устойчивость пары; ARL даёт мягкий бонус. Вес около ±6 пунктов.',
+    en:'ARKL no longer recalculates in a loop. Its contribution is added once after normal calculation. LFC reduces stability; ARL gives a soft bonus. Weight about ±6 points.',
+    es:'ARKL ya no entra en bucle. Se añade una vez tras el cálculo normal. LFC reduce estabilidad; ARL da bono suave. Peso ~±6.',
+    fr:'ARKL ne boucle plus. Son apport est ajouté une seule fois après le calcul normal. LFC réduit la stabilité ; ARL donne un bonus doux. Poids ~±6.',
+    zh:'ARKL不再循环重算。只在正常计算后添加一次。LFC降低稳定性；ARL给柔和加分。权重约±6。'
+  },
+  noAtt:{
+    ru:'Нет данных ATT для обоих партнёров.',
+    en:'No ATT data for both partners.',
+    es:'Sin datos ATT para ambos.',
+    fr:'Pas de données ATT pour les deux.',
+    zh:'双方无ATT数据。'
+  },
+  noArkl:{
+    ru:'Нет данных ARKL. Пройдите 🌾 UF-10 для обоих партнёров.',
+    en:'No ARKL data. Take 🌾 UF-10 for both partners.',
+    es:'Sin datos ARKL. Haz 🌾 UF-10 para ambos.',
+    fr:'Pas de données ARKL. Passez 🌾 UF-10 pour les deux.',
+    zh:'无ARKL数据。双方都需完成🌾 UF-10。'
+  },
+  oneArkl:{
+    ru:'ARKL пройден только у одного партнёра. Для вклада нужны оба.',
+    en:'ARKL exists for only one partner. Both are required.',
+    es:'ARKL solo de una persona. Se necesitan ambos.',
+    fr:'ARKL pour un seul partenaire. Les deux sont nécessaires.',
+    zh:'只有一方有ARKL。需要双方。'
+  },
+  delta:{
+    ru:'Вклад в QCI',
+    en:'Contribution to QCI',
+    es:'Aporte al QCI',
+    fr:'Apport au QCI',
+    zh:'对QCI贡献'
+  },
+  pts:{
+    ru:'пункта',
+    en:'points',
+    es:'puntos',
+    fr:'points',
+    zh:'分'
+  },
+  final:{
+    ru:'Итог QFTM 7.3',
+    en:'QFTM 7.3 final',
+    es:'Resultado QFTM 7.3',
+    fr:'Résultat QFTM 7.3',
+    zh:'QFTM 7.3结果'
+  },
+  base:{
+    ru:'Базовый QCI',
+    en:'Base QCI',
+    es:'QCI base',
+    fr:'QCI de base',
+    zh:'基础QCI'
+  },
+  test:{
+    ru:'🌾 Тест',
+    en:'🌾 Test',
+    es:'🌾 Test',
+    fr:'🌾 Test',
+    zh:'🌾 测试'
+  }
+};
+
+function currentCodes(){
+  var a=document.getElementById('compatAInput');
+  var b=document.getElementById('compatBInput');
+  return {
+    A:String(a?a.value:'').toUpperCase().trim(),
+    B:String(b?b.value:'').toUpperCase().trim()
+  };
+}
+
+/* ---------- disable broken old ARKL observer ---------- */
+function disableOldArkLObserver(){
+  if(window.__qftmOldMOHooked)return;
+  window.__qftmOldMOHooked=true;
+
+  var NativeMO=window.MutationObserver;
+  if(!NativeMO)return;
+
+  function WrappedMO(cb){
+    var wrapped=function(muts,obs){
+      try{
+        for(var i=0;i<muts.length;i++){
+          var t=muts[i].target;
+          var el=t&&t.nodeType===1?t:(t?t.parentElement:null);
+          if(el&&el.closest&&el.closest('#panel-compat')){
+            /*
+              Old ARKL observer caused infinite self-recalculation.
+              New hotfix uses explicit hooks instead.
+            */
+            return;
+          }
+        }
+      }catch(e){}
+      return cb.call(this,muts,obs);
+    };
+    return new NativeMO(wrapped);
+  }
+  WrappedMO.prototype=NativeMO.prototype;
+  window.MutationObserver=WrappedMO;
+}
+
+/* ---------- ATT v7.3 balanced formula ---------- */
+
+function attValid(r){
+  return r&&typeof r.anx==='number'&&typeof r.avo==='number'&&r.q&&r.n>=1&&r.n<=4;
+}
+
+function attSubtypeFromScores(anx,avo){
+  anx=Number(anx)||0;
+  avo=Number(avo)||0;
+
+  var q;
+  if(anx<50&&avo<50)q='SE';
+  else if(anx>=50&&avo<50)q='PR';
+  else if(anx<50&&avo>=50)q='DS';
+  else q='FE';
+
+  var n;
+  if(q==='SE'){
+    var sum=anx+avo;
+    n=sum<=15?1:sum<=25?2:sum<=35?3:4;
+  }else{
+    var dev=q==='PR'?anx-50:q==='DS'?avo-50:((anx-50)+(avo-50))/2;
+    var inten=Math.min(Math.max(dev,0),50)/50;
+    n=inten>=0.6?1:inten>=0.4?2:inten>=0.22?3:4;
+  }
+  return {anx:anx,avo:avo,q:q,n:n,code:q+'-'+n};
+}
+
+function normalizeAttRecord(r){
+  if(!attValid(r))return null;
+  var fixed=attSubtypeFromScores(r.anx,r.avo);
+  r.q=fixed.q;
+  r.n=fixed.n;
+  r.code=fixed.code;
+  return r;
+}
+
+function attPersonPoints(r){
+  r=normalizeAttRecord(r);
+  if(!r)return 0;
+
+  /*
+    SE: calm bonus.
+    SE-1 strongest calm, SE-4 weakest calm.
+    Max two SE-1 = +5.0 total.
+  */
+  if(r.q==='SE'){
+    return ({1:2.5,2:1.8,3:1.1,4:0.4})[r.n]||0;
+  }
+
+  /*
+    Insecure styles: ALWAYS negative.
+    n=1 deepest / strongest expression.
+    n=4 lightest / borderline.
+    FE harsher than DS, DS harsher than PR.
+  */
+  var table={
+    PR:{1:-5.8,2:-4.2,3:-2.7,4:-1.1},
+    DS:{1:-6.4,2:-4.8,3:-3.2,4:-1.5},
+    FE:{1:-7.5,2:-5.8,3:-4.1,4:-2.2}
+  };
+
+  return table[r.q] ? (table[r.q][r.n]||0) : 0;
+}
+
+function computeATT73(A,B){
+  A=normalizeAttRecord(A);
+  B=normalizeAttRecord(B);
+  if(!A||!B)return null;
+
+  var pA=attPersonPoints(A);
+  var pB=attPersonPoints(B);
+  var raw=pA+pB;
+
+  /*
+    Extra pair-risk penalties.
+    Still capped later, so this cannot destroy whole QCI.
+  */
+  var extra=0;
+  var warnings=[];
+
+  var pair=[A.q,B.q].sort().join('-');
+
+  if(pair==='DS-PR'){
+    extra-=1.0;
+    warnings.push(pick({
+      ru:'PR×DS: цикл «догоняющий — убегающий».',
+      en:'PR×DS: pursuit–withdrawal cycle.',
+      es:'PR×DS: ciclo persecución–retirada.',
+      fr:'PR×DS : cycle poursuite–retrait.',
+      zh:'PR×DS：追逐—退缩循环。'
+    }));
+  }
+
+  if(A.q!=='SE'&&B.q!=='SE'){
+    extra-=0.6;
+    warnings.push(pick({
+      ru:'У обоих нет надёжного буфера SE.',
+      en:'No secure SE buffer in either partner.',
+      es:'Ninguno aporta búfer seguro SE.',
+      fr:'Aucun tampon sécure SE.',
+      zh:'双方都没有SE安全缓冲。'
+    }));
+  }
+
+  if(A.q==='FE'||B.q==='FE'){
+    extra-=0.5;
+  }
+
+  if(A.q==='FE'&&B.q==='FE'){
+    extra-=1.2;
+    warnings.push(pick({
+      ru:'FE×FE: столкновение двух тревожно-избегающих систем.',
+      en:'FE×FE: collision of two anxious-avoidant systems.',
+      es:'FE×FE: choque de dos sistemas ansioso-evitativos.',
+      fr:'FE×FE : collision de deux systèmes anxieux-évitants.',
+      zh:'FE×FE：两个焦虑回避系统相撞。'
+    }));
+  }
+
+  var delta=clamp(raw+extra,-6.0,5.0);
+  var score=c100(50+delta*8);
+
+  return {
+    score:score,
+    delta:delta,
+    pA:pA,
+    pB:pB,
+    raw:raw,
+    extra:extra,
+    warnings:warnings,
+    A:A,
+    B:B
+  };
+}
+
+/* ---------- ARKL safe formula ---------- */
+
+function getArklState(){
+  return Jget('arkl_data',{A:null,B:null});
+}
+function getArklFlag(){
+  return LSg('arkl_hotfix_flag')==='1';
+}
+function setArklFlag(on){
+  LSs('arkl_hotfix_flag',on?'1':'0');
+}
+
+function arklType(score){
+  if(score>=71)return 'ARL';
+  if(score>=51)return 'RKL';
+  if(score>=31)return 'KLP';
+  return 'LFC';
+}
+function arklColor(code){
+  return ({ARL:'#22d3ee',RKL:'#3ddc84',KLP:'#ffd93d',LFC:'#ff5c5c'})[code]||'#888';
+}
+
+function computeARKL73(dA,dB){
+  if(!dA||!dB||typeof dA.score!=='number'||typeof dB.score!=='number')return null;
+
+  var tA=dA.type||arklType(dA.score);
+  var tB=dB.type||arklType(dB.score);
+
+  var valMap={ARL:100,RKL:75,KLP:50,LFC:25};
+  var avg=((valMap[tA]||50)+(valMap[tB]||50))/2;
+
+  var penalty=0;
+  if(tA==='LFC')penalty-=15;
+  if(tB==='LFC')penalty-=15;
+
+  var bonus=0;
+  if(tA==='ARL'&&tB==='ARL')bonus+=10;
+  else if((tA==='ARL'||tB==='ARL')&&tA!=='LFC'&&tB!=='LFC')bonus+=5;
+
+  var score=c100(50+(avg-50)*0.5+penalty+bonus);
+  var delta=(score-50)*0.12;
+
+  return {
+    score:score,
+    delta:delta,
+    typeA:tA,
+    typeB:tB,
+    scoreA:dA.score,
+    scoreB:dB.score
+  };
+}
+
+/* ---------- UI helpers ---------- */
+
+function ensureCardsBox(){
+  var uf=document.getElementById('compatUfs');
+  if(!uf)return null;
+  var box=document.getElementById('q7UfCards');
+  if(!box){
+    box=document.createElement('div');
+    box.id='q7UfCards';
+    uf.insertAdjacentElement('afterend',box);
+  }
+  return box;
+}
+
+function cardHTML(id,name,score,delta,ref,gray){
+  var col=gray?'#555':color(score);
+  return '<div class="uf-card" id="'+id+'">'+
+    '<div class="uf-head"><span class="uf-name">'+esc(name)+'</span><span class="uf-score" style="color:'+col+';">'+(gray?'—':score.toFixed(1))+'</span></div>'+
+    '<div class="uf-bar"><div class="uf-fill" style="width:'+(gray?0:c100(score)).toFixed(1)+'%;background:'+col+';"></div></div>'+
+    ref+
+    (gray?'':'<div class="uf-ref" style="color:#bcd6f5;margin-top:6px;">💡 '+esc(pick(TXT.delta))+': <strong style="color:'+(delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(delta)+'</strong> '+esc(pick(TXT.pts))+'</div>')+
+  '</div>';
+}
+
+function removeOldArklCard(){
+  var old=document.getElementById('arklUf10Card');
+  if(old)old.remove();
+  document.querySelectorAll('.arkl-layer-row,.arkl-hotfix-layer-row').forEach(function(x){x.remove();});
+  document.querySelectorAll('.arkl-chip').forEach(function(x){x.remove();});
+}
+
+function patchCheckboxes(){
+  var box=document.getElementById('q7CompatBox');
+  if(!box)return;
+
+  /*
+    Disable old broken ARKL checkbox if it exists.
+    It used to trigger the runaway observer path.
+  */
+  var old=document.getElementById('q7ChkARKL');
+  if(old){
+    var oldLabel=old.closest('label');
+    if(oldLabel)oldLabel.style.display='none';
+    old.checked=false;
+    old.onchange=null;
+    LSs('arkl_flag','0');
+  }
+
+  if(document.getElementById('q7ChkARKL73'))return;
+
+  var lop=document.getElementById('q7ChkLOP');
+  var anchor=lop?(lop.closest('label')||lop.parentElement):box.querySelector('#q7Out');
+
+  var lbl=document.createElement('label');
+  lbl.style.cssText='display:block;margin:6px 0;color:#cfe2ff;';
+  lbl.innerHTML='<input type="checkbox" id="q7ChkARKL73"> 🌾 UF-10 · ARKL';
+
+  if(anchor&&anchor.parentElement){
+    anchor.insertAdjacentElement('afterend',lbl);
+  }else{
+    box.appendChild(lbl);
+  }
+
+  var chk=document.getElementById('q7ChkARKL73');
+  chk.checked=getArklFlag();
+  chk.onchange=function(){
+    setArklFlag(chk.checked);
+    scheduleApply();
+  };
+
+  var btn=document.createElement('button');
+  btn.type='button';
+  btn.className='btn btn-outline';
+  btn.style.cssText='margin-left:8px;padding:4px 10px;font-size:0.72rem;';
+  btn.textContent=pick(TXT.test);
+  btn.onclick=function(){
+    var hb=document.getElementById('btnArkL');
+    if(hb)hb.click();
+  };
+  lbl.appendChild(btn);
+}
+
+function replaceAttCard(att,stateAtt){
+  var cards=ensureCardsBox();
+  if(!cards)return;
+
+  var flags=Jget('q7_flags',{att:false,hab:false,lop:false});
+  if(!flags.att)return;
+
+  var first=cards.firstElementChild;
+
+  if(att){
+    var ref='<div class="uf-ref">'+esc(pick(TXT.attPlain))+'</div>'+
+      '<div class="uf-ref">A: <strong>'+esc(att.A.code)+'</strong> ('+att.pA.toFixed(2)+') · B: <strong>'+esc(att.B.code)+'</strong> ('+att.pB.toFixed(2)+') · extra '+att.extra.toFixed(2)+'</div>';
+
+    var html=cardHTML('attHotfixCard',pick(TXT.attName),att.score,att.delta,ref,false);
+
+    if(first){
+      first.outerHTML=html;
+    }else{
+      cards.insertAdjacentHTML('afterbegin',html);
+    }
+  }else{
+    var gray=cardHTML('attHotfixCard',pick(TXT.attName),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+esc(pick(TXT.noAtt))+'</div>',true);
+    if(first)first.outerHTML=gray;
+    else cards.insertAdjacentHTML('afterbegin',gray);
+  }
+}
+
+function appendArklCard(arkl,data){
+  var cards=ensureCardsBox();
+  if(!cards)return;
+  if(!getArklFlag())return;
+
+  if(!arkl){
+    var msg=(!data.A&&!data.B)?pick(TXT.noArkl):pick(TXT.oneArkl);
+    cards.insertAdjacentHTML('beforeend',cardHTML('arklUf10Card',pick(TXT.arklName),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+esc(msg)+'</div>',true));
+    return;
+  }
+
+  var ref='<div class="uf-ref">'+esc(pick(TXT.arklPlain))+'</div>'+
+    '<div class="uf-ref">A: <strong style="color:'+arklColor(arkl.typeA)+';">'+esc(arkl.typeA)+'</strong> ('+arkl.scoreA.toFixed(1)+') · B: <strong style="color:'+arklColor(arkl.typeB)+';">'+esc(arkl.typeB)+'</strong> ('+arkl.scoreB.toFixed(1)+')</div>';
+
+  cards.insertAdjacentHTML('beforeend',cardHTML('arklUf10Card',pick(TXT.arklName),arkl.score,arkl.delta,ref,false));
+}
+
+function updateLayerTable(att,arkl){
+  var out=document.getElementById('q7Out');
+  if(!out)return;
+  var tbl=out.querySelector('table.compat-table');
+  if(!tbl)return;
+
+  var rows=tbl.querySelectorAll('tr');
+
+  rows.forEach(function(tr){
+    var txt=tr.textContent||'';
+    if(txt.indexOf('UF-7')>=0&&att){
+      tr.innerHTML='<td>UF-7 ATT</td><td>'+att.score.toFixed(1)+' → <strong style="color:'+(att.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(att.delta)+'</strong> · '+esc(att.A.code)+'×'+esc(att.B.code)+'</td>';
+    }
+  });
+
+  if(getArklFlag()){
+    var tr=document.createElement('tr');
+    tr.className='arkl-hotfix-layer-row';
+    if(arkl){
+      tr.innerHTML='<td>UF-10 ARKL</td><td>'+arkl.score.toFixed(1)+' → <strong style="color:'+(arkl.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(arkl.delta)+'</strong> · '+esc(arkl.typeA)+'×'+esc(arkl.typeB)+'</td>';
+    }else{
+      tr.innerHTML='<td>UF-10 ARKL</td><td style="color:#ffd93d;">'+esc(pick(TXT.noArkl))+'</td>';
+    }
+    tbl.appendChild(tr);
+  }
+}
+
+function rewriteScores(att,arkl){
+  var R=window.QFTM7_RESULT;
+  if(!R||typeof R.final!=='number')return;
+
+  var flags=Jget('q7_flags',{att:false,hab:false,lop:false});
+
+  var final=R.final;
+
+  /*
+    Original renderQ7 already included old ATT delta if ATT was on.
+    Replace old ATT delta with new balanced ATT delta.
+  */
+  if(flags.att&&R.att&&typeof R.att.delta==='number'&&att){
+    final=final-R.att.delta+att.delta;
+  }
+
+  /*
+    Add ARKL exactly once.
+  */
+  if(getArklFlag()&&arkl){
+    final+=arkl.delta;
+  }
+
+  var col=color(final);
+
+  var tsNum=document.querySelector('#q7TopScore .q7ts-num');
+  if(tsNum){
+    tsNum.textContent=final.toFixed(3);
+    tsNum.style.color=col;
+    tsNum.style.textShadow='0 0 16px '+col;
+  }
+
+  var tsVerdict=document.querySelector('#q7TopScore .q7ts-verdict');
+  if(tsVerdict){
+    tsVerdict.textContent=verdict(final);
+    tsVerdict.style.color=col;
+  }
+
+  var chips=document.querySelector('#q7TopScore .q7ts-chips');
+  if(chips){
+    var arr=[];
+    if(att)arr.push('UF-7 '+sgn(att.delta));
+    if(R.hab)arr.push('UF-8 '+sgn(R.hab.delta));
+    if(R.lop)arr.push('UF-9 '+sgn(R.lop.delta));
+    if(getArklFlag()&&arkl)arr.push('UF-10 '+sgn(arkl.delta));
+    chips.textContent=arr.length?arr.join(' · '):'UF-1…UF-6';
+  }
+
+  var ov=document.getElementById('compatOverall');
+  if(ov){
+    var base=(typeof R.base==='number')?R.base:final;
+    var ranges=pick(TXT.base)+': '+base.toFixed(3);
+    if(typeof R.uf6==='number')ranges+=' · UF-6: '+R.uf6.toFixed(3);
+
+    ov.innerHTML='<div class="compat-overall">'+
+      '<div style="color:#8fd0f5;font-size:0.8rem;font-weight:900;">🧪 '+esc(pick(TXT.final))+'</div>'+
+      '<div class="qci" style="color:'+col+';text-shadow:0 0 14px '+col+';">'+final.toFixed(3)+'</div>'+
+      '<div class="verdict" style="color:'+col+';">'+esc(verdict(final))+'</div>'+
+      '<div class="ranges">'+ranges+'</div>'+
+    '</div>';
+  }
+
+  window.QFTM73_HOTFIX_RESULT={
+    base:R.base,
+    q7Final:R.final,
+    att:att,
+    arkl:arkl,
+    final:final
+  };
+}
+
+/* ---------- main apply ---------- */
+
+var applying=false;
+var timer=null;
+
+function applyHotfix(){
+  if(applying)return;
+  applying=true;
+
+  try{
+    patchCheckboxes();
+    removeOldArklCard();
+
+    var stateAtt=Jget('q7_att',{A:null,B:null});
+    var att=computeATT73(stateAtt.A,stateAtt.B);
+
+    var arklData=getArklState();
+    var arkl=getArklFlag()?computeARKL73(arklData.A,arklData.B):null;
+
+    replaceAttCard(att,stateAtt);
+    appendArklCard(arkl,arklData);
+    updateLayerTable(att,arkl);
+    rewriteScores(att,arkl);
+
+  }catch(e){
+    console.warn('QFTM 7.3 hotfix error:',e);
+  }finally{
+    setTimeout(function(){applying=false;},0);
+  }
+}
+
+function scheduleApply(){
+  clearTimeout(timer);
+  timer=setTimeout(applyHotfix,220);
+}
+
+/* ---------- hooks ---------- */
+
+function hook(){
+  ['btnCompatCalc','btnCompatSwap'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.addEventListener('click',function(){setTimeout(scheduleApply,260);});
+  });
+
+  ['compatAInput','compatBInput','compatNameAInput','compatNameBInput'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.addEventListener('input',function(){setTimeout(scheduleApply,350);});
+  });
+
+  ['q7ChkATT','q7ChkHAB','q7ChkLOP','edcUf6Chk'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.addEventListener('change',function(){setTimeout(scheduleApply,260);});
+  });
+
+  var tab=document.querySelector('[data-tab="compat"]');
+  if(tab)tab.addEventListener('click',function(){setTimeout(scheduleApply,300);});
+
+  var sel=document.getElementById('languageSelect');
+  if(sel)sel.addEventListener('change',function(){setTimeout(scheduleApply,300);});
+
+  var arklBtn=document.getElementById('btnArkL');
+  if(arklBtn)arklBtn.addEventListener('click',function(){setTimeout(scheduleApply,300);});
+
+  setInterval(function(){
+    patchCheckboxes();
+  },1500);
+
+  setTimeout(scheduleApply,500);
+}
+
+disableOldArkLObserver();
+
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',hook);
+}else{
+  hook();
+}
+
+console.log('QFTM 7.3 HOTFIX loaded: ATT balanced + ARKL runaway fixed');
+
+})();
+</script>
+<!-- QFTM 7.3 HOTFIX END -->
 </body>
 </html>
