@@ -8383,8 +8383,9 @@ function scoreATT(ans){const sum={anx:0,avo:0},cnt={anx:0,avo:0};
 for(let i=0;i<ATT_ITEMS.length;i++){const it=ATT_ITEMS[i],v=ans[i];const val=it.r?(5-v):(v-1);sum[it.a]+=val*25;cnt[it.a]++;}
 const anx=Math.round(sum.anx/cnt.anx),avo=Math.round(sum.avo/cnt.avo);
 let q;if(anx<50&&avo<50)q='SE';else if(anx>=50&&avo<50)q='PR';else if(anx<50&&avo>=50)q='DS';else q='FE';
-const inten=Math.max(Math.abs(anx-50),Math.abs(avo-50))/50;
-const n=inten>=0.6?1:inten>=0.4?2:inten>=0.22?3:4;
+let n;
+if(q==='SE'){const sum=anx+avo;n=sum<=15?1:sum<=25?2:sum<=35?3:4;}
+else{let dev=q==='PR'?anx-50:q==='DS'?avo-50:((anx-50)+(avo-50))/2;const inten=Math.min(Math.max(dev,0),50)/50;n=inten>=0.6?1:inten>=0.4?2:inten>=0.22?3:4;}
 return {anx,avo,q,n,code:q+'-'+n};}
 function computeATT(A,B){if(!attValid(A)||!attValid(B))return null;
 const ps=pairScore(ATT_M,A.q,A.n,B.q,B.n);
