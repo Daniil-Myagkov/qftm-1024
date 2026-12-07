@@ -2022,7 +2022,7 @@ animation: fadeInUp 0.3s ease;
 (function() {
   const AUTHOR = 'Daniil Vasilievich Myagkov';
   const AUTHOR_RU = 'Мягков Даниил Васильевич';
-  const VERSION = '7.4';
+  const VERSION = '7.5';
   const RIGHTS_YEAR = '2026';
 
   // ===== Storage with migration from old fftm1024_* keys =====
@@ -9711,1208 +9711,429 @@ initUF10();
 })();
 </script>
 <!-- QFTM 7.3 INNOVATION END -->
-  <!-- QFTM 7.3 HOTFIX START — ATT balance + ARKL safe integration -->
+  <!-- QFTM 7.5 UNIFIED START -->
 <script>
-(function(){
-'use strict';
-
-/*
-  QFTM 7.3 HOTFIX
-  1) Rebalances UF-7 ATT:
-     - SE-1..SE-4 give small positive safety.
-     - PR / DS / FE always subtract.
-     - FE is the harshest.
-     - DS is harsher than PR at the same depth.
-     - Deeper insecure subtype hurts much more.
-     - Total ATT delta capped to about ±6 points.
-
-  2) Fixes UF-10 ARKL runaway:
-     - disables old MutationObserver from ARKL block.
-     - stops old ARKL checkbox from triggering broken recalculation.
-     - injects ARKL once after normal compatibility render.
-*/
-
-var PREFIX='qftm1024_';
-
-function LSg(k){try{return localStorage.getItem(PREFIX+k);}catch(e){return null;}}
-function LSs(k,v){try{localStorage.setItem(PREFIX+k,v);}catch(e){}}
-function Jget(k,d){try{var v=LSg(k);return v?JSON.parse(v):d;}catch(e){return d;}}
-function Jset(k,v){try{localStorage.setItem(PREFIX+k,JSON.stringify(v));}catch(e){}}
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
-function c100(x){return clamp(x,0,100);}
-function sgn(x){return (x>=0?'+':'')+x.toFixed(2);}
-function lang(){var l=LSg('lang')||document.documentElement.lang||'en';return ['ru','en','es','fr','zh'].indexOf(l)>=0?l:'en';}
-function pick(o){return o[lang()]||o.en;}
-function validCode(s){return /^[IDAE][SMHN][TLCF][WPUJ]-[BRZV]$/.test(String(s||'').toUpperCase().trim());}
-
-function color(s){
-  if(s>100)return '#ff4ddc';
-  if(s<0)return '#7a0000';
-  if(s>=93)return '#ff00c8';
-  if(s>=84)return '#a855f7';
-  if(s>=74)return '#4d7cff';
-  if(s>=64)return '#22d3ee';
-  if(s>=52)return '#3ddc84';
-  if(s>=40)return '#ffd93d';
-  if(s>=25)return '#ff9f43';
-  return '#ff5c5c';
-}
-function verdictIndex(x){
-  if(x>100)return 8;
-  if(x<0)return 9;
-  if(x>=93)return 7;
-  if(x>=84)return 6;
-  if(x>=74)return 5;
-  if(x>=64)return 4;
-  if(x>=52)return 3;
-  if(x>=40)return 2;
-  if(x>=25)return 1;
-  return 0;
-}
-var VERDICT={
-  ru:['Столкновение стихий','Зона трения','Хрупкое равновесие','Тёплая норма','Чистая гармония','Глубокий резонанс','Редкое совпадение','Абсолютный резонанс','Выше шкалы','Ниже шкалы'],
-  en:['Elemental Clash','Friction Zone','Fragile Equilibrium','Warm Norm','Clean Harmony','Deep Resonance','Rare Alignment','Absolute Resonance','Above scale','Below scale'],
-  es:['Choque','Fricción','Equilibrio frágil','Norma cálida','Armonía','Resonancia','Alineación rara','Resonancia absoluta','Sobre escala','Bajo escala'],
-  fr:['Choc','Friction','Équilibre fragile','Norme chaude','Harmonie','Résonance','Alignement rare','Résonance absolue','Hors échelle','Sous échelle'],
-  zh:['冲突','摩擦','脆弱平衡','温暖常态','和谐','深度共鸣','罕见契合','绝对共鸣','超标','负值']
-};
-function verdict(x){return (VERDICT[lang()]||VERDICT.en)[verdictIndex(x)];}
-
-var TXT={
-  attName:{
-    ru:'UF-7 — Привязанность: суммарная безопасность партнёров',
-    en:'UF-7 — Attachment: summed partner safety',
-    es:'UF-7 — Apego: seguridad sumada',
-    fr:'UF-7 — Attachement : sécurité cumulée',
-    zh:'UF-7 — 依恋：双方安全感总和'
-  },
-  attPlain:{
-    ru:'Новая логика: SE-1…SE-4 дают небольшой плюс спокойствия; PR/DS/FE всегда дают минус. FE штрафуется сильнее всего, DS сильнее PR, а углубление подтипа резко усиливает штраф. Итог пары ограничен примерно ±6 пунктов.',
-    en:'New logic: SE-1…SE-4 add a small calm bonus; PR/DS/FE always subtract. FE is harshest, DS harsher than PR, and deeper subtypes hurt much more. Pair contribution capped around ±6 points.',
-    es:'Nueva lógica: SE suma calma; PR/DS/FE siempre restan. FE es el más duro; la profundidad aumenta mucho el daño. Peso limitado ~±6.',
-    fr:'Nouvelle logique : SE ajoute un petit calme ; PR/DS/FE retirent toujours. FE est le plus dur ; la profondeur augmente fortement la pénalité. Poids limité ~±6.',
-    zh:'新逻辑：SE-1…SE-4 给少量平静加分；PR/DS/FE 永远扣分。FE最重，DS重于PR，程度越深扣分越强。权重约±6。'
-  },
-  arklName:{
-    ru:'UF-10 — ARKL: способность ценить настоящее',
-    en:'UF-10 — ARKL: ability to appreciate the present',
-    es:'UF-10 — ARKL: apreciar el presente',
-    fr:'UF-10 — ARKL : apprécier le présent',
-    zh:'UF-10 — ARKL：珍惜当下的能力'
-  },
-  arklPlain:{
-    ru:'ARKL больше не пересчитывается циклом. Вклад добавляется один раз после обычного расчёта. LFC снижает устойчивость пары; ARL даёт мягкий бонус. Вес около ±6 пунктов.',
-    en:'ARKL no longer recalculates in a loop. Its contribution is added once after normal calculation. LFC reduces stability; ARL gives a soft bonus. Weight about ±6 points.',
-    es:'ARKL ya no entra en bucle. Se añade una vez tras el cálculo normal. LFC reduce estabilidad; ARL da bono suave. Peso ~±6.',
-    fr:'ARKL ne boucle plus. Son apport est ajouté une seule fois après le calcul normal. LFC réduit la stabilité ; ARL donne un bonus doux. Poids ~±6.',
-    zh:'ARKL不再循环重算。只在正常计算后添加一次。LFC降低稳定性；ARL给柔和加分。权重约±6。'
-  },
-  noAtt:{
-    ru:'Нет данных ATT для обоих партнёров.',
-    en:'No ATT data for both partners.',
-    es:'Sin datos ATT para ambos.',
-    fr:'Pas de données ATT pour les deux.',
-    zh:'双方无ATT数据。'
-  },
-  noArkl:{
-    ru:'Нет данных ARKL. Пройдите 🌾 UF-10 для обоих партнёров.',
-    en:'No ARKL data. Take 🌾 UF-10 for both partners.',
-    es:'Sin datos ARKL. Haz 🌾 UF-10 para ambos.',
-    fr:'Pas de données ARKL. Passez 🌾 UF-10 pour les deux.',
-    zh:'无ARKL数据。双方都需完成🌾 UF-10。'
-  },
-  oneArkl:{
-    ru:'ARKL пройден только у одного партнёра. Для вклада нужны оба.',
-    en:'ARKL exists for only one partner. Both are required.',
-    es:'ARKL solo de una persona. Se necesitan ambos.',
-    fr:'ARKL pour un seul partenaire. Les deux sont nécessaires.',
-    zh:'只有一方有ARKL。需要双方。'
-  },
-  delta:{
-    ru:'Вклад в QCI',
-    en:'Contribution to QCI',
-    es:'Aporte al QCI',
-    fr:'Apport au QCI',
-    zh:'对QCI贡献'
-  },
-  pts:{
-    ru:'пункта',
-    en:'points',
-    es:'puntos',
-    fr:'points',
-    zh:'分'
-  },
-  final:{
-    ru:'Итог QFTM 7.3',
-    en:'QFTM 7.3 final',
-    es:'Resultado QFTM 7.3',
-    fr:'Résultat QFTM 7.3',
-    zh:'QFTM 7.3结果'
-  },
-  base:{
-    ru:'Базовый QCI',
-    en:'Base QCI',
-    es:'QCI base',
-    fr:'QCI de base',
-    zh:'基础QCI'
-  },
-  test:{
-    ru:'🌾 Тест',
-    en:'🌾 Test',
-    es:'🌾 Test',
-    fr:'🌾 Test',
-    zh:'🌾 测试'
-  }
-};
-
-function currentCodes(){
-  var a=document.getElementById('compatAInput');
-  var b=document.getElementById('compatBInput');
-  return {
-    A:String(a?a.value:'').toUpperCase().trim(),
-    B:String(b?b.value:'').toUpperCase().trim()
-  };
-}
-
-/* ---------- disable broken old ARKL observer ---------- */
-function disableOldArkLObserver(){
-  if(window.__qftmOldMOHooked)return;
-  window.__qftmOldMOHooked=true;
-
-  var NativeMO=window.MutationObserver;
-  if(!NativeMO)return;
-
-  function WrappedMO(cb){
-    var wrapped=function(muts,obs){
-      try{
-        for(var i=0;i<muts.length;i++){
-          var t=muts[i].target;
-          var el=t&&t.nodeType===1?t:(t?t.parentElement:null);
-          if(el&&el.closest&&el.closest('#panel-compat')){
-            /*
-              Old ARKL observer caused infinite self-recalculation.
-              New hotfix uses explicit hooks instead.
-            */
-            return;
-          }
-        }
-      }catch(e){}
-      return cb.call(this,muts,obs);
-    };
-    return new NativeMO(wrapped);
-  }
-  WrappedMO.prototype=NativeMO.prototype;
-  window.MutationObserver=WrappedMO;
-}
-
-/* ---------- ATT v7.3 balanced formula ---------- */
-
-function attValid(r){
-  return r&&typeof r.anx==='number'&&typeof r.avo==='number'&&r.q&&r.n>=1&&r.n<=4;
-}
-
-function attSubtypeFromScores(anx,avo){
-  anx=Number(anx)||0;
-  avo=Number(avo)||0;
-
-  var q;
-  if(anx<50&&avo<50)q='SE';
-  else if(anx>=50&&avo<50)q='PR';
-  else if(anx<50&&avo>=50)q='DS';
-  else q='FE';
-
-  var n;
-  if(q==='SE'){
-    var sum=anx+avo;
-    n=sum<=15?1:sum<=25?2:sum<=35?3:4;
-  }else{
-    var dev=q==='PR'?anx-50:q==='DS'?avo-50:((anx-50)+(avo-50))/2;
-    var inten=Math.min(Math.max(dev,0),50)/50;
-    n=inten>=0.6?1:inten>=0.4?2:inten>=0.22?3:4;
-  }
-  return {anx:anx,avo:avo,q:q,n:n,code:q+'-'+n};
-}
-
-function normalizeAttRecord(r){
-  if(!attValid(r))return null;
-  var fixed=attSubtypeFromScores(r.anx,r.avo);
-  r.q=fixed.q;
-  r.n=fixed.n;
-  r.code=fixed.code;
-  return r;
-}
-
-function attPersonPoints(r){
-  r=normalizeAttRecord(r);
-  if(!r)return 0;
-
-  /*
-    SE: calm bonus.
-    SE-1 strongest calm, SE-4 weakest calm.
-    Max two SE-1 = +5.0 total.
-  */
-  if(r.q==='SE'){
-    return ({1:2.5,2:1.8,3:1.1,4:0.4})[r.n]||0;
-  }
-
-  /*
-    Insecure styles: ALWAYS negative.
-    n=1 deepest / strongest expression.
-    n=4 lightest / borderline.
-    FE harsher than DS, DS harsher than PR.
-  */
-  var table={
-    PR:{1:-5.8,2:-4.2,3:-2.7,4:-1.1},
-    DS:{1:-6.4,2:-4.8,3:-3.2,4:-1.5},
-    FE:{1:-7.5,2:-5.8,3:-4.1,4:-2.2}
-  };
-
-  return table[r.q] ? (table[r.q][r.n]||0) : 0;
-}
-
-function computeATT73(A,B){
-  A=normalizeAttRecord(A);
-  B=normalizeAttRecord(B);
-  if(!A||!B)return null;
-
-  var pA=attPersonPoints(A);
-  var pB=attPersonPoints(B);
-  var raw=pA+pB;
-
-  /*
-    Extra pair-risk penalties.
-    Still capped later, so this cannot destroy whole QCI.
-  */
-  var extra=0;
-  var warnings=[];
-
-  var pair=[A.q,B.q].sort().join('-');
-
-  if(pair==='DS-PR'){
-    extra-=1.0;
-    warnings.push(pick({
-      ru:'PR×DS: цикл «догоняющий — убегающий».',
-      en:'PR×DS: pursuit–withdrawal cycle.',
-      es:'PR×DS: ciclo persecución–retirada.',
-      fr:'PR×DS : cycle poursuite–retrait.',
-      zh:'PR×DS：追逐—退缩循环。'
-    }));
-  }
-
-  if(A.q!=='SE'&&B.q!=='SE'){
-    extra-=0.6;
-    warnings.push(pick({
-      ru:'У обоих нет надёжного буфера SE.',
-      en:'No secure SE buffer in either partner.',
-      es:'Ninguno aporta búfer seguro SE.',
-      fr:'Aucun tampon sécure SE.',
-      zh:'双方都没有SE安全缓冲。'
-    }));
-  }
-
-  if(A.q==='FE'||B.q==='FE'){
-    extra-=0.5;
-  }
-
-  if(A.q==='FE'&&B.q==='FE'){
-    extra-=1.2;
-    warnings.push(pick({
-      ru:'FE×FE: столкновение двух тревожно-избегающих систем.',
-      en:'FE×FE: collision of two anxious-avoidant systems.',
-      es:'FE×FE: choque de dos sistemas ansioso-evitativos.',
-      fr:'FE×FE : collision de deux systèmes anxieux-évitants.',
-      zh:'FE×FE：两个焦虑回避系统相撞。'
-    }));
-  }
-
-  var delta=clamp(raw+extra,-6.0,5.0);
-  var score=c100(50+delta*8);
-
-  return {
-    score:score,
-    delta:delta,
-    pA:pA,
-    pB:pB,
-    raw:raw,
-    extra:extra,
-    warnings:warnings,
-    A:A,
-    B:B
-  };
-}
-
-/* ---------- ARKL safe formula ---------- */
-
-function getArklState(){
-  return Jget('arkl_data',{A:null,B:null});
-}
-function getArklFlag(){
-  return LSg('arkl_hotfix_flag')==='1';
-}
-function setArklFlag(on){
-  LSs('arkl_hotfix_flag',on?'1':'0');
-}
-
-function arklType(score){
-  if(score>=71)return 'ARL';
-  if(score>=51)return 'RKL';
-  if(score>=31)return 'KLP';
-  return 'LFC';
-}
-function arklColor(code){
-  return ({ARL:'#22d3ee',RKL:'#3ddc84',KLP:'#ffd93d',LFC:'#ff5c5c'})[code]||'#888';
-}
-
-function computeARKL73(dA,dB){
-  if(!dA||!dB||typeof dA.score!=='number'||typeof dB.score!=='number')return null;
-
-  var tA=dA.type||arklType(dA.score);
-  var tB=dB.type||arklType(dB.score);
-
-  var valMap={ARL:100,RKL:75,KLP:50,LFC:25};
-  var avg=((valMap[tA]||50)+(valMap[tB]||50))/2;
-
-  var penalty=0;
-  if(tA==='LFC')penalty-=15;
-  if(tB==='LFC')penalty-=15;
-
-  var bonus=0;
-  if(tA==='ARL'&&tB==='ARL')bonus+=10;
-  else if((tA==='ARL'||tB==='ARL')&&tA!=='LFC'&&tB!=='LFC')bonus+=5;
-
-  var score=c100(50+(avg-50)*0.5+penalty+bonus);
-  var delta=(score-50)*0.12;
-
-  return {
-    score:score,
-    delta:delta,
-    typeA:tA,
-    typeB:tB,
-    scoreA:dA.score,
-    scoreB:dB.score
-  };
-}
-
-/* ---------- UI helpers ---------- */
-
-function ensureCardsBox(){
-  var uf=document.getElementById('compatUfs');
-  if(!uf)return null;
-  var box=document.getElementById('q7UfCards');
-  if(!box){
-    box=document.createElement('div');
-    box.id='q7UfCards';
-    uf.insertAdjacentElement('afterend',box);
-  }
-  return box;
-}
-
-function cardHTML(id,name,score,delta,ref,gray){
-  var col=gray?'#555':color(score);
-  return '<div class="uf-card" id="'+id+'">'+
-    '<div class="uf-head"><span class="uf-name">'+esc(name)+'</span><span class="uf-score" style="color:'+col+';">'+(gray?'—':score.toFixed(1))+'</span></div>'+
-    '<div class="uf-bar"><div class="uf-fill" style="width:'+(gray?0:c100(score)).toFixed(1)+'%;background:'+col+';"></div></div>'+
-    ref+
-    (gray?'':'<div class="uf-ref" style="color:#bcd6f5;margin-top:6px;">💡 '+esc(pick(TXT.delta))+': <strong style="color:'+(delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(delta)+'</strong> '+esc(pick(TXT.pts))+'</div>')+
-  '</div>';
-}
-
-function removeOldArklCard(){
-  var old=document.getElementById('arklUf10Card');
-  if(old)old.remove();
-  document.querySelectorAll('.arkl-layer-row,.arkl-hotfix-layer-row').forEach(function(x){x.remove();});
-  document.querySelectorAll('.arkl-chip').forEach(function(x){x.remove();});
-}
-
-function patchCheckboxes(){
-  var box=document.getElementById('q7CompatBox');
-  if(!box)return;
-
-  /*
-    Disable old broken ARKL checkbox if it exists.
-    It used to trigger the runaway observer path.
-  */
-  var old=document.getElementById('q7ChkARKL');
-  if(old){
-    var oldLabel=old.closest('label');
-    if(oldLabel)oldLabel.style.display='none';
-    old.checked=false;
-    old.onchange=null;
-    LSs('arkl_flag','0');
-  }
-
-  if(document.getElementById('q7ChkARKL73'))return;
-
-  var lop=document.getElementById('q7ChkLOP');
-  var anchor=lop?(lop.closest('label')||lop.parentElement):box.querySelector('#q7Out');
-
-  var lbl=document.createElement('label');
-  lbl.style.cssText='display:block;margin:6px 0;color:#cfe2ff;';
-  lbl.innerHTML='<input type="checkbox" id="q7ChkARKL73"> 🌾 UF-10 · ARKL';
-
-  if(anchor&&anchor.parentElement){
-    anchor.insertAdjacentElement('afterend',lbl);
-  }else{
-    box.appendChild(lbl);
-  }
-
-  var chk=document.getElementById('q7ChkARKL73');
-  chk.checked=getArklFlag();
-  chk.onchange=function(){
-    setArklFlag(chk.checked);
-    scheduleApply();
-  };
-
-  var btn=document.createElement('button');
-  btn.type='button';
-  btn.className='btn btn-outline';
-  btn.style.cssText='margin-left:8px;padding:4px 10px;font-size:0.72rem;';
-  btn.textContent=pick(TXT.test);
-  btn.onclick=function(){
-    var hb=document.getElementById('btnArkL');
-    if(hb)hb.click();
-  };
-  lbl.appendChild(btn);
-}
-
-function replaceAttCard(att,stateAtt){
-  var cards=ensureCardsBox();
-  if(!cards)return;
-
-  var flags=Jget('q7_flags',{att:false,hab:false,lop:false});
-  if(!flags.att)return;
-
-  var first=cards.firstElementChild;
-
-  if(att){
-    var ref='<div class="uf-ref">'+esc(pick(TXT.attPlain))+'</div>'+
-      '<div class="uf-ref">A: <strong>'+esc(att.A.code)+'</strong> ('+att.pA.toFixed(2)+') · B: <strong>'+esc(att.B.code)+'</strong> ('+att.pB.toFixed(2)+') · extra '+att.extra.toFixed(2)+'</div>';
-
-    var html=cardHTML('attHotfixCard',pick(TXT.attName),att.score,att.delta,ref,false);
-
-    if(first){
-      first.outerHTML=html;
-    }else{
-      cards.insertAdjacentHTML('afterbegin',html);
-    }
-  }else{
-    var gray=cardHTML('attHotfixCard',pick(TXT.attName),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+esc(pick(TXT.noAtt))+'</div>',true);
-    if(first)first.outerHTML=gray;
-    else cards.insertAdjacentHTML('afterbegin',gray);
-  }
-}
-
-function appendArklCard(arkl,data){
-  var cards=ensureCardsBox();
-  if(!cards)return;
-  if(!getArklFlag())return;
-
-  if(!arkl){
-    var msg=(!data.A&&!data.B)?pick(TXT.noArkl):pick(TXT.oneArkl);
-    cards.insertAdjacentHTML('beforeend',cardHTML('arklUf10Card',pick(TXT.arklName),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+esc(msg)+'</div>',true));
-    return;
-  }
-
-  var ref='<div class="uf-ref">'+esc(pick(TXT.arklPlain))+'</div>'+
-    '<div class="uf-ref">A: <strong style="color:'+arklColor(arkl.typeA)+';">'+esc(arkl.typeA)+'</strong> ('+arkl.scoreA.toFixed(1)+') · B: <strong style="color:'+arklColor(arkl.typeB)+';">'+esc(arkl.typeB)+'</strong> ('+arkl.scoreB.toFixed(1)+')</div>';
-
-  cards.insertAdjacentHTML('beforeend',cardHTML('arklUf10Card',pick(TXT.arklName),arkl.score,arkl.delta,ref,false));
-}
-
-function updateLayerTable(att,arkl){
-  var out=document.getElementById('q7Out');
-  if(!out)return;
-  var tbl=out.querySelector('table.compat-table');
-  if(!tbl)return;
-
-  var rows=tbl.querySelectorAll('tr');
-
-  rows.forEach(function(tr){
-    var txt=tr.textContent||'';
-    if(txt.indexOf('UF-7')>=0&&att){
-      tr.innerHTML='<td>UF-7 ATT</td><td>'+att.score.toFixed(1)+' → <strong style="color:'+(att.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(att.delta)+'</strong> · '+esc(att.A.code)+'×'+esc(att.B.code)+'</td>';
-    }
-  });
-
-  if(getArklFlag()){
-    var tr=document.createElement('tr');
-    tr.className='arkl-hotfix-layer-row';
-    if(arkl){
-      tr.innerHTML='<td>UF-10 ARKL</td><td>'+arkl.score.toFixed(1)+' → <strong style="color:'+(arkl.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(arkl.delta)+'</strong> · '+esc(arkl.typeA)+'×'+esc(arkl.typeB)+'</td>';
-    }else{
-      tr.innerHTML='<td>UF-10 ARKL</td><td style="color:#ffd93d;">'+esc(pick(TXT.noArkl))+'</td>';
-    }
-    tbl.appendChild(tr);
-  }
-}
-
-function rewriteScores(att,arkl){
-  var R=window.QFTM7_RESULT;
-  if(!R||typeof R.final!=='number')return;
-
-  var flags=Jget('q7_flags',{att:false,hab:false,lop:false});
-
-  var final=R.final;
-
-  /*
-    Original renderQ7 already included old ATT delta if ATT was on.
-    Replace old ATT delta with new balanced ATT delta.
-  */
-  if(flags.att&&R.att&&typeof R.att.delta==='number'&&att){
-    final=final-R.att.delta+att.delta;
-  }
-
-  /*
-    Add ARKL exactly once.
-  */
-  if(getArklFlag()&&arkl){
-    final+=arkl.delta;
-  }
-
-  var col=color(final);
-
-  var tsNum=document.querySelector('#q7TopScore .q7ts-num');
-  if(tsNum){
-    tsNum.textContent=final.toFixed(3);
-    tsNum.style.color=col;
-    tsNum.style.textShadow='0 0 16px '+col;
-  }
-
-  var tsVerdict=document.querySelector('#q7TopScore .q7ts-verdict');
-  if(tsVerdict){
-    tsVerdict.textContent=verdict(final);
-    tsVerdict.style.color=col;
-  }
-
-  var chips=document.querySelector('#q7TopScore .q7ts-chips');
-  if(chips){
-    var arr=[];
-    if(att)arr.push('UF-7 '+sgn(att.delta));
-    if(R.hab)arr.push('UF-8 '+sgn(R.hab.delta));
-    if(R.lop)arr.push('UF-9 '+sgn(R.lop.delta));
-    if(getArklFlag()&&arkl)arr.push('UF-10 '+sgn(arkl.delta));
-    chips.textContent=arr.length?arr.join(' · '):'UF-1…UF-6';
-  }
-
-  var ov=document.getElementById('compatOverall');
-  if(ov){
-    var base=(typeof R.base==='number')?R.base:final;
-    var ranges=pick(TXT.base)+': '+base.toFixed(3);
-    if(typeof R.uf6==='number')ranges+=' · UF-6: '+R.uf6.toFixed(3);
-
-    ov.innerHTML='<div class="compat-overall">'+
-      '<div style="color:#8fd0f5;font-size:0.8rem;font-weight:900;">🧪 '+esc(pick(TXT.final))+'</div>'+
-      '<div class="qci" style="color:'+col+';text-shadow:0 0 14px '+col+';">'+final.toFixed(3)+'</div>'+
-      '<div class="verdict" style="color:'+col+';">'+esc(verdict(final))+'</div>'+
-      '<div class="ranges">'+ranges+'</div>'+
-    '</div>';
-  }
-
-  window.QFTM73_HOTFIX_RESULT={
-    base:R.base,
-    q7Final:R.final,
-    att:att,
-    arkl:arkl,
-    final:final
-  };
-}
-
-/* ---------- main apply ---------- */
-
-var applying=false;
-var timer=null;
-
-function applyHotfix(){
-  if(applying)return;
-  applying=true;
-
-  try{
-    patchCheckboxes();
-    removeOldArklCard();
-
-    var stateAtt=Jget('q7_att',{A:null,B:null});
-    var att=computeATT73(stateAtt.A,stateAtt.B);
-
-    var arklData=getArklState();
-    var arkl=getArklFlag()?computeARKL73(arklData.A,arklData.B):null;
-
-    replaceAttCard(att,stateAtt);
-    appendArklCard(arkl,arklData);
-    updateLayerTable(att,arkl);
-    rewriteScores(att,arkl);
-
-  }catch(e){
-    console.warn('QFTM 7.3 hotfix error:',e);
-  }finally{
-    setTimeout(function(){applying=false;},0);
-  }
-}
-
-function scheduleApply(){
-  clearTimeout(timer);
-  timer=setTimeout(applyHotfix,220);
-}
-
-/* ---------- hooks ---------- */
-
-function hook(){
-  ['btnCompatCalc','btnCompatSwap'].forEach(function(id){
-    var el=document.getElementById(id);
-    if(el)el.addEventListener('click',function(){setTimeout(scheduleApply,260);});
-  });
-
-  ['compatAInput','compatBInput','compatNameAInput','compatNameBInput'].forEach(function(id){
-    var el=document.getElementById(id);
-    if(el)el.addEventListener('input',function(){setTimeout(scheduleApply,350);});
-  });
-
-  ['q7ChkATT','q7ChkHAB','q7ChkLOP','edcUf6Chk'].forEach(function(id){
-    var el=document.getElementById(id);
-    if(el)el.addEventListener('change',function(){setTimeout(scheduleApply,260);});
-  });
-
-  var tab=document.querySelector('[data-tab="compat"]');
-  if(tab)tab.addEventListener('click',function(){setTimeout(scheduleApply,300);});
-
-  var sel=document.getElementById('languageSelect');
-  if(sel)sel.addEventListener('change',function(){setTimeout(scheduleApply,300);});
-
-  var arklBtn=document.getElementById('btnArkL');
-  if(arklBtn)arklBtn.addEventListener('click',function(){setTimeout(scheduleApply,300);});
-
-  setInterval(function(){
-    patchCheckboxes();
-  },1500);
-
-  setTimeout(scheduleApply,500);
-}
-
-disableOldArkLObserver();
-
-if(document.readyState==='loading'){
-  document.addEventListener('DOMContentLoaded',hook);
-}else{
-  hook();
-}
-
-console.log('QFTM 7.3 HOTFIX loaded: ATT balanced + ARKL runaway fixed');
-
-})();
-</script>
-<!-- QFTM 7.3 HOTFIX END -->
-  <!-- QFTM 7.4 REBALANCE START — UF-8 custom habits + weights, UF-9 ×2 + manual codes, UF-10 per-partner -->
-<script>
-(function(){
-'use strict';
-
+(function(){'use strict';
 /* ============================================================
-   QFTM 7.4 REBALANCE
-   - kills old ARKL MutationObserver (runaway −26785 bug)
-   - rebuilds UF-8: up to 15 custom habits, per-habit importance,
-     perfect match = 100, harsher snoring
-   - UF-9: deviation ×2, manual code entry for both partners
-   - UF-10: per-partner scoring, non-appreciating always negative
-   Nothing inside modules 6.x / 7.0 / 7.3 is edited.
+   QFTM 7.5 UNIFIED — единственный владелец UF-7/8/9/10
+   - никаких вторых боксов: контролы внутри #q7CompatBox
+   - один проход в микротаске (до paint) => нет дёргания
+   - всегда от QFTM7_RESULT.final => нет накопления/убегания
+   - предупреждения пересоздаются, а не дописываются
+   - старый ARKL-наблюдатель нейтрализован (arkl_flag='0')
 ============================================================ */
-
 var P='qftm1024_';
-function LSg(k){try{return localStorage.getItem(P+k);}catch(e){return null;}}
-function LSs(k,v){try{localStorage.setItem(P+k,v);}catch(e){}}
-function Jget(k,d){try{var v=LSg(k);return v?JSON.parse(v):d;}catch(e){return d;}}
-function Jset(k,v){try{localStorage.setItem(P+k,JSON.stringify(v));}catch(e){}}
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
-function c100(x){return clamp(x,0,100);}
-function sgn(x){return (x>=0?'+':'')+x.toFixed(2);}
-function lang(){var l=LSg('lang')||document.documentElement.lang||'en';return ['ru','en','es','fr','zh'].indexOf(l)>=0?l:'en';}
-function pick(o){return o[lang()]||o.en;}
-function validCode(s){return /^[IDAE][SMHN][TLCF][WPUJ]-[BRZV]$/.test(String(s||'').toUpperCase().trim());}
-function col(s){if(s>100)return '#ff4ddc';if(s<0)return '#7a0000';if(s>=93)return '#ff00c8';if(s>=84)return '#a855f7';if(s>=74)return '#4d7cff';if(s>=64)return '#22d3ee';if(s>=52)return '#3ddc84';if(s>=40)return '#ffd93d';if(s>=25)return '#ff9f43';return '#ff5c5c';}
-function vIdx(x){if(x>100)return 8;if(x<0)return 9;if(x>=93)return 7;if(x>=84)return 6;if(x>=74)return 5;if(x>=64)return 4;if(x>=52)return 3;if(x>=40)return 2;if(x>=25)return 1;return 0;}
-var VERD={ru:['Столкновение стихий','Зона трения','Хрупкое равновесие','Тёплая норма','Чистая гармония','Глубокий резонанс','Редкое совпадение','Абсолютный резонанс','Выше шкалы','Ниже шкалы'],en:['Elemental Clash','Friction Zone','Fragile Equilibrium','Warm Norm','Clean Harmony','Deep Resonance','Rare Alignment','Absolute Resonance','Above scale','Below scale'],es:['Choque','Fricción','Equilibrio frágil','Norma cálida','Armonía','Resonancia','Alineación rara','Resonancia absoluta','Sobre escala','Bajo escala'],fr:['Choc','Friction','Équilibre fragile','Norme chaude','Harmonie','Résonance','Alignement rare','Résonance absolue','Hors échelle','Sous échelle'],zh:['冲突','摩擦','脆弱平衡','温暖常态','和谐','深度共鸣','罕见契合','绝对共鸣','超标','负值']};
-function verdict(x){return (VERD[lang()]||VERD.en)[vIdx(x)];}
+function g(k){try{return localStorage.getItem(P+k);}catch(e){return null;}}
+function s(k,v){try{localStorage.setItem(P+k,v);}catch(e){}}
+function J(k,d){try{var v=g(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function W(k,v){try{localStorage.setItem(P+k,JSON.stringify(v));}catch(e){}}
+function L(){var l=g('lang');return ['ru','en','es','fr','zh'].indexOf(l)>=0?l:'en';}
+function t(o){return o[L()]||o.en;}
+function e(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function cl(x,a,b){return Math.max(a,Math.min(b,x));}
+function c100(x){return cl(x,0,100);}
+function sg(x){return (x>=0?'+':'')+x.toFixed(2);}
+function col(x){if(x>100)return'#ff4ddc';if(x<0)return'#7a0000';if(x>=93)return'#ff00c8';if(x>=84)return'#a855f7';if(x>=74)return'#4d7cff';if(x>=64)return'#22d3ee';if(x>=52)return'#3ddc84';if(x>=40)return'#ffd93d';if(x>=25)return'#ff9f43';return'#ff5c5c';}
+function vI(x){if(x>100)return 8;if(x<0)return 9;if(x>=93)return 7;if(x>=84)return 6;if(x>=74)return 5;if(x>=64)return 4;if(x>=52)return 3;if(x>=40)return 2;if(x>=25)return 1;return 0;}
+var VER={ru:['Столкновение стихий','Зона трения','Хрупкое равновесие','Тёплая норма','Чистая гармония','Глубокий резонанс','Редкое совпадение','Абсолютный резонанс','Выше шкалы','Ниже шкалы'],en:['Elemental Clash','Friction Zone','Fragile Equilibrium','Warm Norm','Clean Harmony','Deep Resonance','Rare Alignment','Absolute Resonance','Above scale','Below scale'],es:['Choque','Fricción','Equilibrio frágil','Norma cálida','Armonía','Resonancia','Alineación rara','Resonancia absoluta','Sobre escala','Bajo escala'],fr:['Choc','Friction','Équilibre fragile','Norme chaude','Harmonie','Résonance','Alignement rare','Résonance absolue','Hors échelle','Sous échelle'],zh:['冲突','摩擦','脆弱平衡','温暖常态','和谐','深度共鸣','罕见契合','绝对共鸣','超标','负值']};
+function verdict(x){return (VER[L()]||VER.en)[vI(x)];}
 
 var T={
-  imp:{ru:'Важность',en:'Importance',es:'Importancia',fr:'Importance',zh:'重要性'},
-  w0:{ru:'нулевая',en:'none',es:'nula',fr:'nulle',zh:'零'},
-  w1:{ru:'лёгкая',en:'light',es:'ligera',fr:'légère',zh:'轻'},
-  w2:{ru:'средняя',en:'medium',es:'media',fr:'moyenne',zh:'中'},
-  w3:{ru:'сильная',en:'strong',es:'fuerte',fr:'forte',zh:'强'},
-  w4:{ru:'очень сильная',en:'very strong',es:'muy fuerte',fr:'très forte',zh:'很强'},
-  add:{ru:'➕ Добавить свою привычку',en:'➕ Add custom habit',es:'➕ Añadir hábito',fr:'➕ Ajouter habitude',zh:'➕ 添加习惯'},
-  del:{ru:'🗑 Удалить',en:'🗑 Remove',es:'🗑 Quitar',fr:'🗑 Retirer',zh:'🗑 删除'},
-  kind:{ru:'Тип',en:'Type',es:'Tipo',fr:'Type',zh:'类型'},
-  kS:{ru:'ритм / стиль (разница = трение)',en:'rhythm / style (difference = friction)',es:'ritmo / estilo',fr:'rythme / style',zh:'节奏/风格'},
-  kD:{ru:'вредная (сама по себе минус)',en:'harmful (minus by itself)',es:'dañino',fr:'nocif',zh:'有害'},
-  locked:{ru:'фиксировано',en:'fixed',es:'fijo',fr:'fixé',zh:'固定'},
-  namePh:{ru:'название привычки',en:'habit name',es:'nombre',fr:'nom',zh:'名称'},
-  max15:{ru:'Максимум 15 своих привычек.',en:'Maximum 15 custom habits.',es:'Máximo 15.',fr:'Maximum 15.',zh:'最多15个。'},
-  uf8name:{ru:'UF-8 — Быт: настраиваемая важность привычек',en:'UF-8 — Habits: adjustable importance',es:'UF-8 — Hábitos: importancia ajustable',fr:'UF-8 — Habitudes : importance réglable',zh:'UF-8 — 习惯：可调重要性'},
-  uf8plain:{ru:'Идеальное совпадение = 100. Каждая привычка умножается на выбранную важность (нулевая → очень сильная). Храп и алкоголь имеют фиксированный вес; храп штрафуется вдвое сильнее. Совпадение двух вредных привычек даёт небольшой плюс «понимаем друг друга».',en:'Perfect match = 100. Each habit is multiplied by its chosen importance (none → very strong). Snoring and alcohol have fixed weight; snoring penalty doubled. Two matching harmful habits give a small "we understand each other" bonus.',es:'Coincidencia perfecta = 100. Cada hábito se multiplica por su importancia. Ronquido y alcohol fijos; ronquido penalizado doble.',fr:'Correspondance parfaite = 100. Chaque habitude multipliée par son importance. Ronflement et alcool fixes ; ronflement doublé.',zh:'完美匹配=100。每项习惯乘以所选重要性。打鼾与酒精固定权重；打鼾惩罚加倍。'},
-  uf9name:{ru:'UF-9 — Тепло к партнёру (градация ×2)',en:'UF-9 — Partner warmth (×2 gradation)',es:'UF-9 — Calidez (×2)',fr:'UF-9 — Chaleur (×2)',zh:'UF-9 — 伴侣温暖（×2）'},
-  uf9plain:{ru:'Отклонение от 50 усилено вдвое: совместимые тепловые профили дают заметно больший плюс, несовместимые — заметно больший минус. Можно ввести код вручную вместо теста.',en:'Deviation from 50 doubled: compatible warmth profiles give a much larger plus, incompatible ones a much larger minus. Manual code entry available instead of the test.',es:'Desviación ×2. Código manual disponible.',fr:'Écart ×2. Saisie manuelle possible.',zh:'偏差×2。可手动输入代码。'},
-  uf10name:{ru:'UF-10 — ARKL: вклад каждого партнёра',en:'UF-10 — ARKL: per-partner contribution',es:'UF-10 — ARKL: aporte por persona',fr:'UF-10 — ARKL : apport par partenaire',zh:'UF-10 — ARKL：逐人计分'},
-  uf10plain:{ru:'Считается отдельно для каждого: ARL +1.0, RKL +0.4, KLP −1.6, LFC −3.6. Два неценящих хуже одного. Дополнительно: оба LFC −1.5, оба ARL +0.8, разрыв 2+ типа −0.8. Итог ограничен −6…+2.8.',en:'Scored per person: ARL +1.0, RKL +0.4, KLP −1.6, LFC −3.6. Two non-appreciating is worse than one. Extra: both LFC −1.5, both ARL +0.8, type gap 2+ −0.8. Capped −6…+2.8.',es:'Por persona: ARL +1.0, RKL +0.4, KLP −1.6, LFC −3.6. Dos no valoradores peor que uno.',fr:'Par personne : ARL +1.0, RKL +0.4, KLP −1.6, LFC −3.6. Deux non-appréciateurs pire qu’un.',zh:'逐人：ARL +1.0、RKL +0.4、KLP −1.6、LFC −3.6。两个不珍惜比一个更差。'},
-  manual:{ru:'✍️ Ручной ввод кодов UF-9 (для проверки логики без теста)',en:'✍️ Manual UF-9 codes (to verify logic without the test)',es:'✍️ Códigos UF-9 manuales',fr:'✍️ Codes UF-9 manuels',zh:'✍️ 手动UF-9代码'},
-  manualHint:{ru:'Формат: ПРЕФИКС-ЛИНИЯ-УРОВЕНЬ, например T-SU-3, F-LA-1, L-SC-2, C-CD-4. Префикс T/L/C/F = приоритет партнёра, линия SU/LA/SC/CD, уровень 1–4. Пустое поле = брать результат теста.',en:'Format: PREFIX-LINE-LEVEL, e.g. T-SU-3, F-LA-1, L-SC-2, C-CD-4. Prefix T/L/C/F = partner priority, line SU/LA/SC/CD, level 1–4. Empty field = use test result.',es:'Formato: PREFIJO-LÍNEA-NIVEL, p.ej. T-SU-3.',fr:'Format : PRÉFIXE-LIGNE-NIVEAU, ex. T-SU-3.',zh:'格式：前缀-线-等级，例如 T-SU-3。'},
-  badCode:{ru:'Неверный код UF-9',en:'Invalid UF-9 code',es:'Código inválido',fr:'Code invalide',zh:'代码无效'},
-  srcManual:{ru:'вручную',en:'manual',es:'manual',fr:'manuel',zh:'手动'},
-  srcTest:{ru:'из теста',en:'from test',es:'del test',fr:'du test',zh:'来自测试'},
-  noData:{ru:'Нет данных для обоих партнёров.',en:'No data for both partners.',es:'Sin datos para ambos.',fr:'Pas de données.',zh:'双方无数据。'},
-  delta:{ru:'Вклад в QCI',en:'Contribution to QCI',es:'Aporte al QCI',fr:'Apport au QCI',zh:'对QCI贡献'},
-  pts:{ru:'пункта',en:'points',es:'puntos',fr:'points',zh:'分'},
-  final:{ru:'Итог QFTM 7.4',en:'QFTM 7.4 final',es:'Resultado 7.4',fr:'Résultat 7.4',zh:'7.4结果'},
-  base:{ru:'Базовый QCI',en:'Base QCI',es:'QCI base',fr:'QCI de base',zh:'基础QCI'},
-  openHab:{ru:'🏠 Настроить привычки',en:'🏠 Configure habits',es:'🏠 Configurar',fr:'🏠 Configurer',zh:'🏠 设置习惯'},
-  openArk:{ru:'🌾 Тест ARKL',en:'🌾 ARKL test',es:'🌾 Test ARKL',fr:'🌾 Test ARKL',zh:'🌾 ARKL测试'},
-  chk8:{ru:'🏠 UF-8 · Быт (свои привычки + важность)',en:'🏠 UF-8 · Habits (custom + importance)',es:'🏠 UF-8 · Hábitos',fr:'🏠 UF-8 · Habitudes',zh:'🏠 UF-8 · 习惯'},
-  chk9:{ru:'💘 UF-9 · LOP (×2 + ручной ввод)',en:'💘 UF-9 · LOP (×2 + manual)',es:'💘 UF-9 · LOP',fr:'💘 UF-9 · LOP',zh:'💘 UF-9 · LOP'},
-  chk10:{ru:'🌾 UF-10 · ARKL (по каждому)',en:'🌾 UF-10 · ARKL (per partner)',es:'🌾 UF-10 · ARKL',fr:'🌾 UF-10 · ARKL',zh:'🌾 UF-10 · ARKL'}
+ habBtn:{ru:'🏠 Настроить привычки',en:'🏠 Configure habits',es:'🏠 Configurar',fr:'🏠 Configurer',zh:'🏠 设置习惯'},
+ arkChk:{ru:'🌾 UF-10 · ARKL',en:'🌾 UF-10 · ARKL',es:'🌾 UF-10 · ARKL',fr:'🌾 UF-10 · ARKL',zh:'🌾 UF-10 · ARKL'},
+ arkBtn:{ru:'🌾 Тест',en:'🌾 Test',es:'🌾 Test',fr:'🌾 Test',zh:'🌾 测试'},
+ manTgl:{ru:'✍️ свой код UF-9',en:'✍️ manual UF-9 code',es:'✍️ código manual',fr:'✍️ code manuel',zh:'✍️ 手动代码'},
+ manHint:{ru:'ПРЕФИКС-ЛИНИЯ-УРОВЕНЬ: T-SU-3, F-LA-1, L-SC-2, C-CD-4. Пусто = из теста.',en:'PREFIX-LINE-LEVEL: T-SU-3, F-LA-1, L-SC-2, C-CD-4. Empty = from test.',es:'PREFIJO-LÍNEA-NIVEL. Vacío = del test.',fr:'PRÉFIXE-LIGNE-NIVEAU. Vide = du test.',zh:'前缀-线-等级。留空=取测试结果。'},
+ manBad:{ru:'Неверный код',en:'Invalid code',es:'Código inválido',fr:'Code invalide',zh:'代码无效'},
+ srcM:{ru:'вручную',en:'manual',es:'manual',fr:'manuel',zh:'手动'},
+ srcT:{ru:'тест',en:'test',es:'test',fr:'test',zh:'测试'},
+ imp:{ru:'Важность',en:'Importance',es:'Importancia',fr:'Importance',zh:'重要性'},
+ w0:{ru:'нулевая',en:'none',es:'nula',fr:'nulle',zh:'零'},
+ w1:{ru:'лёгкая',en:'light',es:'ligera',fr:'légère',zh:'轻'},
+ w2:{ru:'средняя',en:'medium',es:'media',fr:'moyenne',zh:'中'},
+ w3:{ru:'сильная',en:'strong',es:'fuerte',fr:'forte',zh:'强'},
+ w4:{ru:'оч. сильная',en:'very strong',es:'muy fuerte',fr:'très forte',zh:'很强'},
+ lock:{ru:'фикс.',en:'fixed',es:'fijo',fr:'fixé',zh:'固定'},
+ add:{ru:'➕ Своя привычка',en:'➕ Custom habit',es:'➕ Hábito propio',fr:'➕ Habitude perso',zh:'➕ 自定义习惯'},
+ del:{ru:'🗑',en:'🗑',es:'🗑',fr:'🗑',zh:'🗑'},
+ kind:{ru:'тип',en:'type',es:'tipo',fr:'type',zh:'类型'},
+ kS:{ru:'ритм (разница = трение)',en:'rhythm (difference = friction)',es:'ritmo',fr:'rythme',zh:'节奏'},
+ kD:{ru:'вредная (сама по себе минус)',en:'harmful (minus by itself)',es:'dañino',fr:'nocif',zh:'有害'},
+ nm:{ru:'название',en:'name',es:'nombre',fr:'nom',zh:'名称'},
+ max:{ru:'Максимум 15 своих привычек.',en:'Maximum 15 custom habits.',es:'Máximo 15.',fr:'Maximum 15.',zh:'最多15个。'},
+ hab:{ru:'Привычка',en:'Habit',es:'Hábito',fr:'Habitude',zh:'习惯'},
+ ctr:{ru:'Вклад',en:'Contribution',es:'Aporte',fr:'Contribution',zh:'贡献'},
+ pts:{ru:'пункта',en:'points',es:'puntos',fr:'points',zh:'分'},
+ dlt:{ru:'Вклад в QCI',en:'Contribution to QCI',es:'Aporte al QCI',fr:'Apport au QCI',zh:'对QCI贡献'},
+ fin:{ru:'Итог QFTM 7.5',en:'QFTM 7.5 final',es:'Resultado 7.5',fr:'Résultat 7.5',zh:'7.5结果'},
+ base:{ru:'Базовый QCI',en:'Base QCI',es:'QCI base',fr:'QCI de base',zh:'基础QCI'},
+ pA:{ru:'Партнёр A',en:'Partner A',es:'Pareja A',fr:'Partenaire A',zh:'伴侣A'},
+ pB:{ru:'Партнёр B',en:'Partner B',es:'Pareja B',fr:'Partenaire B',zh:'伴侣B'},
+ n7:{ru:'UF-7 — Привязанность: сумма безопасности партнёров',en:'UF-7 — Attachment: summed partner safety',es:'UF-7 — Apego: seguridad sumada',fr:'UF-7 — Attachement : sécurité cumulée',zh:'UF-7 — 依恋：双方安全感总和'},
+ p7:{ru:'SE-1…SE-4 дают небольшой плюс спокойствия. PR/DS/FE всегда минус: FE тяжелее DS, DS тяжелее PR, углубление подтипа резко усиливает штраф. Любой небезопасный стиль делает итог отрицательным. Вес ≈ −8…+2.5.',en:'SE-1…SE-4 add a small calm bonus. PR/DS/FE always subtract: FE harsher than DS, DS harsher than PR, deeper subtype hurts much more. Any insecure style makes the total negative. Weight ≈ −8…+2.5.',es:'SE suma calma; PR/DS/FE siempre restan; FE el más duro. Peso ≈ −8…+2.5.',fr:'SE ajoute du calme ; PR/DS/FE retirent toujours ; FE le plus dur. Poids ≈ −8…+2.5.',zh:'SE给少量加分；PR/DS/FE永远扣分；FE最重。权重≈−8…+2.5。'},
+ n8:{ru:'UF-8 — Быт: настраиваемая важность + свои привычки',en:'UF-8 — Habits: adjustable importance + custom',es:'UF-8 — Hábitos ajustables',fr:'UF-8 — Habitudes réglables',zh:'UF-8 — 习惯：可调重要性'},
+ p8:{ru:'Идеал = 100. Каждая привычка × важность (нулевая…оч. сильная). Храп штрафуется вдвое, алкоголь/курение при ценностном конфликте тоже. До 15 своих привычек. Совпадение двух вредных даёт малый плюс «понимаем друг друга».',en:'Perfect = 100. Each habit × importance (none…very strong). Snoring penalty doubled; alcohol/tobacco value clash doubled. Up to 15 custom habits. Two matching harmful habits give a small bonus.',es:'Ideal = 100. Cada hábito × importancia. Ronquido doble. Hasta 15 propios.',fr:'Idéal = 100. Chaque habitude × importance. Ronflement doublé. Jusqu’à 15 perso.',zh:'理想=100。每项×重要性。打鼾加倍。最多15项自定义。'},
+ n9:{ru:'UF-9 — Тепло к партнёру (градация ×2)',en:'UF-9 — Partner warmth (×2 gradation)',es:'UF-9 — Calidez (×2)',fr:'UF-9 — Chaleur (×2)',zh:'UF-9 — 伴侣温暖（×2）'},
+ p9:{ru:'Отклонение от 50 усилено вдвое: совместимые профили дают заметно больший плюс, несовместимые — больший минус. Код можно ввести вручную рядом с галочкой.',en:'Deviation from 50 doubled: compatible profiles gain much more, incompatible lose much more. Code can be entered manually next to the checkbox.',es:'Desviación ×2. Código manual junto a la casilla.',fr:'Écart ×2. Code manuel à côté de la case.',zh:'偏差×2。可在勾选框旁手动输入。'},
+ n10:{ru:'UF-10 — ARKL: вклад каждого партнёра',en:'UF-10 — ARKL: per-partner contribution',es:'UF-10 — ARKL por persona',fr:'UF-10 — ARKL par partenaire',zh:'UF-10 — ARKL：逐人计分'},
+ p10:{ru:'По каждому отдельно: ARL +1.0, RKL +0.4, KLP −1.6, LFC −3.6. Оба LFC −1.5, оба ARL +0.8, разрыв 2+ типа −0.8. Итог −6…+2.8. Два неценящих хуже одного.',en:'Per person: ARL +1.0, RKL +0.4, KLP −1.6, LFC −3.6. Both LFC −1.5, both ARL +0.8, type gap 2+ −0.8. Capped −6…+2.8. Two non-appreciating is worse than one.',es:'Por persona: ARL +1.0, RKL +0.4, KLP −1.6, LFC −3.6. Tope −6…+2.8.',fr:'Par personne : ARL +1.0, RKL +0.4, KLP −1.6, LFC −3.6. Limité −6…+2.8.',zh:'逐人：ARL +1.0、RKL +0.4、KLP −1.6、LFC −3.6。上限−6…+2.8。'},
+ noD:{ru:'Нет данных для обоих партнёров.',en:'No data for both partners.',es:'Sin datos para ambos.',fr:'Pas de données.',zh:'双方无数据。'},
+ noA:{ru:'Нет ARKL. Пройди 🌾 UF-10 для обоих.',en:'No ARKL. Take 🌾 UF-10 for both.',es:'Sin ARKL para ambos.',fr:'Pas d’ARKL pour les deux.',zh:'双方需完成🌾 UF-10。'},
+ wTrap:{ru:'PR×DS: цикл «догоняющий — убегающий».',en:'PR×DS: pursuit–withdrawal cycle.',es:'PR×DS: persecución–retirada.',fr:'PR×DS : poursuite–retrait.',zh:'PR×DS：追逐—退缩循环。'},
+ wNoSE:{ru:'Ни у одного нет надёжного буфера SE.',en:'No secure SE buffer in either partner.',es:'Ninguno aporta búfer SE.',fr:'Aucun tampon SE.',zh:'双方都没有SE缓冲。'},
+ wFEFE:{ru:'FE×FE: столкновение двух тревожно-избегающих систем.',en:'FE×FE: two anxious-avoidant systems colliding.',es:'FE×FE: choque de dos sistemas.',fr:'FE×FE : collision de deux systèmes.',zh:'FE×FE：两个焦虑回避系统相撞。'},
+ wLFC:{ru:'Оба LFC: никто не ценит то, что есть.',en:'Both LFC: nobody appreciates what exists.',es:'Ambos LFC.',fr:'Deux LFC.',zh:'双方LFC。'},
+ wGap:{ru:'Разрыв 2+ типа ARKL: один ценит, другой нет.',en:'ARKL type gap 2+: one appreciates, the other does not.',es:'Brecha ARKL 2+.',fr:'Écart ARKL 2+.',zh:'ARKL类型差2+。'},
+ wClash:{ru:'Ценностный конфликт',en:'Value clash',es:'Choque de valores',fr:'Conflit de valeurs',zh:'价值冲突'}
 };
 
-/* ---------- kill old ARKL observer ---------- */
-(function(){
-  var N=window.MutationObserver; if(!N||window.__q74mo)return; window.__q74mo=1;
-  function W(cb){
-    return new N(function(m,o){
-      try{for(var i=0;i<m.length;i++){var t=m[i].target,e=t&&t.nodeType===1?t:(t?t.parentElement:null);
-        if(e&&e.closest&&e.closest('#panel-compat'))return;}}catch(err){}
-      return cb.call(this,m,o);
+/* ---------- UF-8 data ---------- */
+var NO=['нет','none','no','non','无'],SOM=['иногда','sometimes','a veces','parfois','有时'],ALW=['постоянно','constant','constante','constant','总是'],MID=['норма','normal','normal','normal','正常'];
+var HB=[
+{id:'CHR',k:'S',w:1.4,i:2,n:['Хронотип','Chronotype','Cronotipo','Chronotype','作息'],o:[['жаворонок','morning','madrugador','matinal','早起'],MID,['сова','night','nocturno','nocturne','夜猫']]},
+{id:'TID',k:'S',w:1.3,i:2,n:['Порядок в доме','Home order','Orden','Ordre','整洁'],o:[['неряха','messy','desordenado','désordonné','凌乱'],MID,['чистюля','tidy','pulcro','soigneux','洁癖']]},
+{id:'TMP',k:'S',w:0.9,i:2,n:['Температура сна','Sleep temperature','Temperatura','Température','睡眠温度'],o:[['холодно','cold','frío','froid','冷'],MID,['жарко','warm','calor','chaud','热']]},
+{id:'NOI',k:'S',w:1.0,i:2,n:['Шум и тишина','Noise / silence','Ruido','Bruit','噪音'],o:[['тишина','silence','silencio','silence','安静'],MID,['фон','background','fondo','fond','背景音']]},
+{id:'SOC',k:'S',w:1.2,i:2,n:['Дом как место','Home social style','Casa social','Maison sociale','家中社交'],o:[['крепость','fortress','fortaleza','forteresse','堡垒'],MID,['проходной двор','open house','casa abierta','maison ouverte','开放']]},
+{id:'MON',k:'S',w:1.3,i:2,n:['Траты','Spending','Gastos','Dépenses','花钱'],o:[['экономный','frugal','ahorrador','économe','节俭'],MID,['тратит легко','spends easily','gasta fácil','dépense facile','大手大脚']]},
+{id:'SNR',k:'D',w:1.5,i:3,lock:1,n:['Храп','Snoring','Ronquido','Ronflement','打鼾'],o:[NO,['лёгкий','light','leve','léger','轻'],['громкий','loud','fuerte','fort','响']]},
+{id:'SMK',k:'D',w:1.8,i:3,n:['Курение','Smoking','Tabaco','Tabac','吸烟'],o:[NO,['редко','rarely','rara vez','rarement','偶尔'],['регулярно','regularly','regular','régulier','经常']]},
+{id:'ALC',k:'D',w:2.2,i:3,lock:1,n:['Алкоголь','Alcohol','Alcohol','Alcool','酒精'],o:[['не пьёт','no drink','no bebe','ne boit pas','不喝'],['умеренно','moderate','moderado','modéré','适度'],['часто','often','a menudo','souvent','频繁']]},
+{id:'SLP',k:'D',w:1.3,i:2,n:['Ночные приходы','Late arrivals','Llegadas tarde','Rentrées tardives','晚归'],o:[NO,SOM,ALW]},
+{id:'PET',k:'D',w:0.7,i:1,n:['Животные в постели','Pets in bed','Mascotas en cama','Animaux au lit','宠物上床'],o:[NO,['да','yes','sí','oui','有'],['много','many','muchos','plusieurs','很多']]},
+{id:'SCR',k:'D',w:0.9,i:1,n:['Экран в постели','Screen in bed','Pantalla en cama','Écran au lit','床上屏幕'],o:[NO,SOM,ALW]}
+];
+var WM=[0,0.5,1.0,1.7,2.6];
+var cfg=J('q75_hab',null);
+if(!cfg){
+  cfg={imp:{},custom:[],vals:{}};
+  var old=J('q7_hab',{});
+  HB.forEach(function(h){ if(old[h.id])cfg.vals[h.id]={a:Number(old[h.id].a)||0,b:Number(old[h.id].b)||0}; });
+  W('q75_hab',cfg);
+}
+function saveCfg(){W('q75_hab',cfg);}
+function impOf(h){if(h.lock)return h.i;var v=cfg.imp[h.id];return cl(v==null?h.i:Number(v)||0,0,4);}
+function ew(h){return h.w*WM[impOf(h)];}
+function vOf(h){var v=cfg.vals[h.id];return v?{a:Number(v.a)||0,b:Number(v.b)||0}:{a:h.k==='S'?1:0,b:h.k==='S'?1:0};}
+function hList(){
+  var a=HB.slice();
+  cfg.custom.forEach(function(c){a.push({id:c.id,k:c.k||'S',w:1.0,i:2,custom:1,n:[c.name||'—',c.name||'—'],o:c.k==='D'?[NO,SOM,ALW]:[['вариант A','option A','opción A','option A','选项A'],MID,['вариант C','option C','opción C','option C','选项C']]});});
+  return a;
+}
+function calcHAB(){
+  var list=hList(),S=0,P=0,rows=[],warn=[];
+  list.forEach(function(h){
+    var v=vOf(h),w=ew(h),c=0;
+    if(h.k==='S'){var gp=Math.abs(v.a-v.b);c=w*(gp===0?4:gp===1?-3:-9);P+=w*4;}
+    else{
+      c=(v.a+v.b)*w*-2+Math.abs(v.a-v.b)*w*-3+((v.a===v.b&&v.a>0)?w*1.5:0);
+      if(h.id==='SNR')c*=2;
+      if((h.id==='ALC'||h.id==='SMK')&&((v.a===0&&v.b===2)||(v.a===2&&v.b===0))){c*=2;warn.push(t(T.wClash)+': '+t({ru:h.n[0],en:h.n[1]}));}
+    }
+    S+=c;rows.push({n:h.custom?(h.n[0]||'—'):t({ru:h.n[0],en:h.n[1],es:h.n[2]||h.n[1],fr:h.n[3]||h.n[1],zh:h.n[4]||h.n[1]}),c:c,i:impOf(h),lock:!!h.lock});
+  });
+  var score=P>0?c100(100*(P+S)/(2*P)):(S>=0?100:c100(100+S*4));
+  return {score:score,delta:(score-50)*0.16,S:S,P:P,rows:rows,warn:warn};
+}
+
+/* ---------- UF-7 ---------- */
+function attNorm(r){
+  if(!r||typeof r.anx!=='number'||typeof r.avo!=='number')return null;
+  var a=r.anx,v=r.avo,q;
+  if(a<50&&v<50)q='SE';else if(a>=50&&v<50)q='PR';else if(a<50&&v>=50)q='DS';else q='FE';
+  var n;
+  if(q==='SE'){var sm=a+v;n=sm<=15?1:sm<=25?2:sm<=35?3:4;}
+  else{var d=q==='PR'?a-50:q==='DS'?v-50:((a-50)+(v-50))/2;var it=cl(d,0,50)/50;n=it>=0.6?1:it>=0.4?2:it>=0.22?3:4;}
+  return {anx:a,avo:v,q:q,n:n,code:q+'-'+n};
+}
+function attPts(r){
+  if(r.q==='SE')return ({1:2.5,2:1.8,3:1.1,4:0.4})[r.n];
+  var T2={PR:{1:-11.6,2:-8.4,3:-5.4,4:-2.2},DS:{1:-12.8,2:-9.6,3:-6.4,4:-3.0},FE:{1:-15.0,2:-11.6,3:-8.2,4:-4.4}};
+  return T2[r.q][r.n];
+}
+function calcATT(a0,b0){
+  var A=attNorm(a0),B=attNorm(b0);if(!A||!B)return null;
+  var pA=attPts(A),pB=attPts(B),raw=pA+pB,ex=0,w=[],pen=(A.q!=='SE'||B.q!=='SE');
+  var pair=[A.q,B.q].sort().join('-');
+  if(pair==='DS-PR'){ex-=2.0;w.push(t(T.wTrap));}
+  if(A.q!=='SE'&&B.q!=='SE'){ex-=1.2;w.push(t(T.wNoSE));}
+  if(A.q==='FE'||B.q==='FE')ex-=1.0;
+  if(A.q==='FE'&&B.q==='FE'){ex-=2.4;w.push(t(T.wFEFE));}
+  raw+=ex;
+  if(pen)raw=Math.min(raw,-0.8);
+  var d=cl(raw*0.5,-8,2.5);
+  return {score:c100(50+d*6.25),delta:d,pA:pA,pB:pB,ex:ex,A:A,B:B,warn:w};
+}
+
+/* ---------- UF-9 ---------- */
+var SEV=[1.0,0.72,0.48,0.28];
+var LM={SU:{SU:100,LA:88,SC:62,CD:48},LA:{SU:88,LA:96,SC:30,CD:58},SC:{SU:62,LA:30,SC:55,CD:40},CD:{SU:48,LA:58,SC:40,CD:25}};
+var HZ=['T','L','C','F'],HM=[15,40,60,85];
+var man=J('q75_lopm',{on:false,A:'',B:''});
+function parseC(x){var m=String(x||'').toUpperCase().trim().match(/^([TLCF])-(SU|LA|SC|CD)-([1-4])$/);if(!m)return null;var z=HZ.indexOf(m[1]);return {p:m[1],q:m[2],n:+m[3],zi:z,H:HM[z]};}
+function lopSide(sd){
+  if(man.on){var p=parseC(man[sd]);if(p)return {r:p,src:'m'};}
+  var r=J('q7_lop',{A:null,B:null})[sd];
+  if(!r||typeof r.H!=='number'||!r.q||!(r.n>=1&&r.n<=4))return null;
+  var z=(r.zi>=0&&r.zi<=3)?r.zi:(r.H<=30?0:r.H<=50?1:r.H<=70?2:3);
+  return {r:{p:HZ[z],q:r.q,n:r.n,zi:z,H:r.H},src:'t'};
+}
+function calcLOP(){
+  var a=lopSide('A'),b=lopSide('B');if(!a||!b)return null;
+  var A=a.r,B=b.r,M=LM[A.q]&&LM[A.q][B.q];if(M==null)return null;
+  var ps=50+(M-50)*Math.sqrt(SEV[cl(A.n,1,4)-1]*SEV[cl(B.n,1,4)-1]);
+  var al=100-Math.abs(A.H-B.H),lv=(A.H+B.H)/2,zg=Math.abs(A.zi-B.zi);
+  var sc=c100(0.35*ps+0.65*(0.5*al+0.5*lv)-zg*12-((A.zi<=1&&B.zi<=1)?8:0));
+  return {score:sc,delta:(sc-50)*0.32,A:A,B:B,sA:a.src,sB:b.src,al:al,lv:lv,zg:zg,
+    codeA:A.p+'-'+A.q+'-'+A.n,codeB:B.p+'-'+B.q+'-'+B.n};
+}
+
+/* ---------- UF-10 ---------- */
+function arkOn(){return g('q75_ark')==='1';}
+var AP={ARL:1.0,RKL:0.4,KLP:-1.6,LFC:-3.6},AR={ARL:3,RKL:2,KLP:1,LFC:0};
+function aCol(x){return ({ARL:'#22d3ee',RKL:'#3ddc84',KLP:'#ffd93d',LFC:'#ff5c5c'})[x]||'#888';}
+function aType(s){return s>=71?'ARL':s>=51?'RKL':s>=31?'KLP':'LFC';}
+function calcARK(){
+  var d=J('arkl_data',{A:null,B:null});
+  if(!d.A||!d.B||typeof d.A.score!=='number'||typeof d.B.score!=='number')return null;
+  var tA=d.A.type||aType(d.A.score),tB=d.B.type||aType(d.B.score);
+  var pA=AP[tA],pB=AP[tB],ex=0,w=[];
+  if(tA==='LFC'&&tB==='LFC'){ex-=1.5;w.push(t(T.wLFC));}
+  if(tA==='ARL'&&tB==='ARL')ex+=0.8;
+  if(Math.abs(AR[tA]-AR[tB])>=2){ex-=0.8;w.push(t(T.wGap));}
+  var dl=cl(pA+pB+ex,-6,2.8);
+  return {score:c100(50+dl*8),delta:dl,tA:tA,tB:tB,sA:d.A.score,sB:d.B.score,pA:pA,pB:pB,ex:ex,warn:w};
+}
+
+/* ---------- controls inside the existing 7.0 box ---------- */
+function inject(){
+  var box=document.getElementById('q7CompatBox');if(!box)return;
+  var old=document.getElementById('q7ChkARKL');
+  if(old){var ol=old.closest('label');if(ol)ol.style.display='none';}
+  s('arkl_flag','0');
+  var hab=document.getElementById('q7ChkHAB'),lop=document.getElementById('q7ChkLOP');
+  if(hab&&!document.getElementById('q75HabBtn')){
+    var b=document.createElement('button');b.type='button';b.id='q75HabBtn';b.className='btn btn-outline';
+    b.style.cssText='margin-left:8px;padding:3px 9px;font-size:0.7rem;';b.textContent=t(T.habBtn);
+    b.onclick=openHab;(hab.closest('label')||hab.parentElement).appendChild(b);
+  }
+  if(lop&&!document.getElementById('q75ManRow')){
+    var row=document.createElement('div');row.id='q75ManRow';
+    row.style.cssText='margin:2px 0 6px 22px;font-size:0.72rem;color:#9bb8d8;';
+    row.innerHTML='<label style="cursor:pointer;"><input type="checkbox" id="q75ManTgl"'+(man.on?' checked':'')+'> '+e(t(T.manTgl))+'</label>'+
+      '<span id="q75ManIn" style="display:'+(man.on?'inline':'none')+';margin-left:8px;">'+
+      'A <input id="q75MA" maxlength="8" value="'+e(man.A)+'" placeholder="T-SU-3" style="width:82px;background:#111;color:#fff;border:1px solid #444;border-radius:6px;padding:3px 5px;text-transform:uppercase;"> '+
+      'B <input id="q75MB" maxlength="8" value="'+e(man.B)+'" placeholder="F-LA-1" style="width:82px;background:#111;color:#fff;border:1px solid #444;border-radius:6px;padding:3px 5px;text-transform:uppercase;">'+
+      '</span><div id="q75ManErr" style="color:#ff6b6b;margin-top:3px;"></div>'+
+      '<div style="color:#6f88a8;margin-top:2px;">'+e(t(T.manHint))+'</div>';
+    var ll=lop.closest('label')||lop.parentElement;
+    ll.insertAdjacentElement('afterend',row);
+    document.getElementById('q75ManTgl').onchange=function(){man.on=this.checked;W('q75_lopm',man);document.getElementById('q75ManIn').style.display=man.on?'inline':'none';pass();};
+    ['A','B'].forEach(function(sd){
+      document.getElementById('q75M'+sd).oninput=function(){
+        man[sd]=this.value.toUpperCase().trim();W('q75_lopm',man);
+        var bad=[];['A','B'].forEach(function(k){if(man[k]&&!parseC(man[k]))bad.push(k);});
+        document.getElementById('q75ManErr').textContent=bad.length?t(T.manBad)+': '+bad.join(', '):'';
+        pass();
+      };
     });
   }
-  W.prototype=N.prototype; window.MutationObserver=W;
-})();
-
-/* ================= UF-8 ================= */
-var BASE=[
- {id:'CHR',k:'S',w:1.4,n:{ru:'Хронотип',en:'Chronotype',es:'Cronotipo',fr:'Chronotype',zh:'作息'},o:[{ru:'жаворонок',en:'morning'},{ru:'середина',en:'middle'},{ru:'сова',en:'night'}]},
- {id:'TID',k:'S',w:1.3,n:{ru:'Порядок в доме',en:'Home order',es:'Orden',fr:'Ordre',zh:'整洁'},o:[{ru:'неряха',en:'messy'},{ru:'норма',en:'normal'},{ru:'чистюля',en:'tidy'}]},
- {id:'TMP',k:'S',w:0.9,n:{ru:'Температура сна',en:'Sleep temperature',es:'Temperatura',fr:'Température',zh:'睡眠温度'},o:[{ru:'холодно',en:'cold'},{ru:'норма',en:'normal'},{ru:'жарко',en:'warm'}]},
- {id:'NOI',k:'S',w:1.0,n:{ru:'Шум и тишина',en:'Noise/silence',es:'Ruido',fr:'Bruit',zh:'噪音'},o:[{ru:'тишина',en:'silence'},{ru:'норма',en:'normal'},{ru:'фон',en:'background'}]},
- {id:'SOC',k:'S',w:1.2,n:{ru:'Дом как место',en:'Home social style',es:'Casa social',fr:'Maison sociale',zh:'家中社交'},o:[{ru:'крепость',en:'fortress'},{ru:'норма',en:'normal'},{ru:'проходной двор',en:'open house'}]},
- {id:'MON',k:'S',w:1.3,n:{ru:'Траты',en:'Spending',es:'Gastos',fr:'Dépenses',zh:'花钱'},o:[{ru:'экономный',en:'frugal'},{ru:'норма',en:'normal'},{ru:'тратит легко',en:'spends easily'}]},
- {id:'SNR',k:'D',w:1.5,lock:1,n:{ru:'Храп',en:'Snoring',es:'Ronquido',fr:'Ronflement',zh:'打鼾'},o:[{ru:'нет',en:'none'},{ru:'лёгкий',en:'light'},{ru:'громкий',en:'loud'}]},
- {id:'SMK',k:'D',w:1.8,n:{ru:'Курение',en:'Smoking',es:'Tabaco',fr:'Tabac',zh:'吸烟'},o:[{ru:'нет',en:'none'},{ru:'редко',en:'rarely'},{ru:'регулярно',en:'regularly'}]},
- {id:'ALC',k:'D',w:2.2,lock:1,n:{ru:'Алкоголь',en:'Alcohol',es:'Alcohol',fr:'Alcool',zh:'酒精'},o:[{ru:'не пьёт',en:'no drink'},{ru:'умеренно',en:'moderate'},{ru:'часто',en:'often'}]},
- {id:'SLP',k:'D',w:1.3,n:{ru:'Ночные приходы',en:'Late arrivals',es:'Llegadas tarde',fr:'Rentrées tardives',zh:'晚归'},o:[{ru:'нет',en:'none'},{ru:'иногда',en:'sometimes'},{ru:'постоянно',en:'constant'}]},
- {id:'PET',k:'D',w:0.7,n:{ru:'Животные в постели',en:'Pets in bed',es:'Mascotas en cama',fr:'Animaux au lit',zh:'宠物上床'},o:[{ru:'нет',en:'none'},{ru:'да',en:'yes'},{ru:'много',en:'many'}]},
- {id:'SCR',k:'D',w:0.9,n:{ru:'Экран в постели',en:'Screen in bed',es:'Pantalla en cama',fr:'Écran au lit',zh:'床上屏幕'},o:[{ru:'нет',en:'none'},{ru:'иногда',en:'sometimes'},{ru:'всегда',en:'always'}]}
-];
-var WMUL=[0,0.5,1.0,1.7,2.6];
-var IMPDEF={CHR:2,TID:2,TMP:2,NOI:2,SOC:2,MON:2,SNR:3,SMK:3,ALC:3,SLP:2,PET:1,SCR:1};
-var MAXCUSTOM=15;
-
-var habCfg=Jget('q74_hab',{imp:{},custom:[],vals:{}});
-if(!habCfg.imp)habCfg.imp={};
-if(!Array.isArray(habCfg.custom))habCfg.custom=[];
-if(!habCfg.vals)habCfg.vals={};
-
-function allHabits(){
-  var list=BASE.slice();
-  habCfg.custom.forEach(function(c){
-    list.push({id:c.id,k:c.k||'S',w:1.0,custom:1,
-      n:{ru:c.name||'—',en:c.name||'—'},
-      o:c.k==='D'?[{ru:'нет',en:'none'},{ru:'иногда',en:'sometimes'},{ru:'постоянно',en:'constant'}]
-                 :[{ru:'вариант A',en:'option A'},{ru:'вариант B',en:'option B'},{ru:'вариант C',en:'option C'}]});
-  });
-  return list;
-}
-function impOf(h){
-  if(h.lock)return h.id==='SNR'?3:3;
-  var v=habCfg.imp[h.id];
-  if(v==null)v=IMPDEF[h.id]!=null?IMPDEF[h.id]:2;
-  return clamp(Number(v)||0,0,4);
-}
-function effW(h){return h.w*WMUL[impOf(h)];}
-function valsOf(h){
-  var v=habCfg.vals[h.id];
-  if(!v)v={a:h.k==='S'?1:0,b:h.k==='S'?1:0};
-  return {a:Number(v.a)||0,b:Number(v.b)||0};
-}
-function saveHab(){Jset('q74_hab',habCfg);}
-
-function computeHAB74(){
-  var list=allHabits(),rows=[],warn=[],posMax=0,sum=0;
-  list.forEach(function(h){
-    var v=valsOf(h),w=effW(h),c=0;
-    if(h.k==='S'){
-      var gap=Math.abs(v.a-v.b);
-      var raw=gap===0?4:gap===1?-3:-9;
-      c=w*raw;
-      posMax+=w*4;
-    }else{
-      var pen=(v.a+v.b)*w*(-2)+Math.abs(v.a-v.b)*w*(-3)+((v.a===v.b&&v.a>0)?w*1.5:0);
-      if(h.id==='SNR')pen*=2;                       /* harsher snoring */
-      if((h.id==='ALC'||h.id==='SMK')&&((v.a===0&&v.b===2)||(v.a===2&&v.b===0))){
-        pen*=2; warn.push(pick({ru:'Ценностный конфликт',en:'Value clash',es:'Choque de valores',fr:'Conflit de valeurs',zh:'价值冲突'})+': '+pick(h.n));
-      }
-      c=pen;
-      posMax+=w*1.5;                              /* best case: both share it */
-    }
-    sum+=c;
-    rows.push({name:pick(h.n),c:c,imp:impOf(h),lock:!!h.lock});
-  });
-  var score=posMax>0?c100(100*(posMax+sum)/(2*posMax)):50;
-  return {score:score,delta:(score-50)*0.16,S:sum,posMax:posMax,rows:rows,warnings:warn};
-}
-
-/* ================= UF-9 ================= */
-var SEV=[1.0,0.72,0.48,0.28];
-var LOP_M={SU:{SU:100,LA:88,SC:62,CD:48},LA:{SU:88,LA:96,SC:30,CD:58},SC:{SU:62,LA:30,SC:55,CD:40},CD:{SU:48,LA:58,SC:40,CD:25}};
-var HZ=['T','L','C','F'];
-var lopManual=Jget('q74_lop_manual',{on:false,A:'',B:''});
-
-function parseLopCode(s){
-  var m=String(s||'').toUpperCase().trim().match(/^([TLCF])-(SU|LA|SC|CD)-([1-4])$/);
-  if(!m)return null;
-  var zi=HZ.indexOf(m[1]);
-  return {p:m[1],q:m[2],n:Number(m[3]),zi:zi,H:[15,40,60,85][zi],code:m[1]+'-'+m[2]+'-'+m[3]};
-}
-function normTestLop(r){
-  if(!r||!r.q||!(r.n>=1&&r.n<=4))return null;
-  var zi=(r.zi!=null&&r.zi>=0&&r.zi<=3)?r.zi:(typeof r.H==='number'?(r.H<=30?0:r.H<=50?1:r.H<=70?2:3):1);
-  return {p:HZ[zi],q:r.q,n:r.n,zi:zi,H:typeof r.H==='number'?r.H:[15,40,60,85][zi],code:(r.p||HZ[zi])+'-'+r.q+'-'+r.n};
-}
-function lopSource(side){
-  var st=Jget('q7_lop',{A:null,B:null});
-  if(lopManual.on){
-    var m=parseLopCode(lopManual[side]);
-    if(m)return {rec:m,src:'manual'};
+  if(!document.getElementById('q75ArkLbl')){
+    var anchor=document.getElementById('q75ManRow')||(lop?(lop.closest('label')||lop.parentElement):null);
+    var lbl=document.createElement('label');lbl.id='q75ArkLbl';lbl.style.cssText='display:block;margin:6px 0;';
+    lbl.innerHTML='<input type="checkbox" id="q75Ark"'+(arkOn()?' checked':'')+'> '+e(t(T.arkChk));
+    var bt=document.createElement('button');bt.type='button';bt.className='btn btn-outline';
+    bt.style.cssText='margin-left:8px;padding:3px 9px;font-size:0.7rem;';bt.textContent=t(T.arkBtn);
+    bt.onclick=function(){var x=document.getElementById('btnArkL');if(x)x.click();};
+    lbl.appendChild(bt);
+    if(anchor&&anchor.parentElement)anchor.insertAdjacentElement('afterend',lbl);else box.appendChild(lbl);
+    document.getElementById('q75Ark').onchange=function(){s('q75_ark',this.checked?'1':'0');pass();};
   }
-  var t=normTestLop(st[side]);
-  return t?{rec:t,src:'test'}:null;
-}
-function computeLOP74(){
-  var sa=lopSource('A'),sb=lopSource('B');
-  if(!sa||!sb)return null;
-  var A=sa.rec,B=sb.rec;
-  var M=LOP_M[A.q]&&LOP_M[A.q][B.q];
-  if(M==null)return null;
-  var ps=50+(M-50)*Math.sqrt(SEV[clamp(A.n,1,4)-1]*SEV[clamp(B.n,1,4)-1]);
-  var hAlign=100-Math.abs(A.H-B.H);
-  var hLevel=(A.H+B.H)/2;
-  var zGap=Math.abs(A.zi-B.zi);
-  var hScore=0.5*hAlign+0.5*hLevel;
-  var score=c100(0.35*ps+0.65*hScore-zGap*12-((A.zi<=1&&B.zi<=1)?8:0));
-  var warn=[];
-  if(zGap>=2)warn.push(pick({ru:'Разрыв приоритета партнёра: 2+ зоны (−12 за зону).',en:'Partner priority gap: 2+ zones (−12 per zone).',es:'Brecha de prioridad 2+ zonas.',fr:'Écart de priorité 2+ zones.',zh:'伴侣优先差2+区。'}));
-  if(A.zi<=1&&B.zi<=1)warn.push(pick({ru:'Оба в T/L: никто не ставит партнёра в приоритет (−8).',en:'Both in T/L: nobody prioritizes the partner (−8).',es:'Ambos en T/L (−8).',fr:'Tous deux en T/L (−8).',zh:'双方T/L（−8）。'}));
-  return {score:score,delta:(score-50)*0.32,A:A,B:B,srcA:sa.src,srcB:sb.src,hAlign:hAlign,hLevel:hLevel,zGap:zGap,warnings:warn};
 }
 
-/* ================= UF-10 ================= */
-var ARK_PTS={ARL:1.0,RKL:0.4,KLP:-1.6,LFC:-3.6};
-var ARK_RANK={ARL:3,RKL:2,KLP:1,LFC:0};
-function arkFlag(){return LSg('q74_ark_on')==='1';}
-function arkSet(v){LSs('q74_ark_on',v?'1':'0');}
-function arkTypeOf(s){return s>=71?'ARL':s>=51?'RKL':s>=31?'KLP':'LFC';}
-function arkCol(t){return ({ARL:'#22d3ee',RKL:'#3ddc84',KLP:'#ffd93d',LFC:'#ff5c5c'})[t]||'#888';}
-function computeARK74(){
-  if(!arkFlag())return null;
-  var d=Jget('arkl_data',{A:null,B:null});
-  if(!d.A||!d.B||typeof d.A.score!=='number'||typeof d.B.score!=='number')return null;
-  var tA=d.A.type||arkTypeOf(d.A.score),tB=d.B.type||arkTypeOf(d.B.score);
-  var pA=ARK_PTS[tA]!=null?ARK_PTS[tA]:0,pB=ARK_PTS[tB]!=null?ARK_PTS[tB]:0;
-  var extra=0,notes=[];
-  if(tA==='LFC'&&tB==='LFC'){extra-=1.5;notes.push(pick({ru:'Оба LFC:没有人珍惜当下 → −1.5',en:'Both LFC: nobody appreciates the present → −1.5',es:'Ambos LFC −1.5',fr:'Deux LFC −1.5',zh:'双方LFC −1.5'}));}
-  if(tA==='ARL'&&tB==='ARL'){extra+=0.8;}
-  var gap=Math.abs((ARK_RANK[tA]||0)-(ARK_RANK[tB]||0));
-  if(gap>=2){extra-=0.8;notes.push(pick({ru:'Разрыв 2+ типа: один ценит, другой нет → −0.8',en:'Type gap 2+: one appreciates, the other does not → −0.8',es:'Brecha 2+ tipos −0.8',fr:'Écart 2+ types −0.8',zh:'类型差2+ −0.8'}));}
-  var delta=clamp(pA+pB+extra,-6.0,2.8);
-  var score=c100(50+delta*8);
-  return {score:score,delta:delta,pA:pA,pB:pB,extra:extra,tA:tA,tB:tB,sA:d.A.score,sB:d.B.score,notes:notes};
-}
-
-/* ================= UI ================= */
-function ensureBox(){
-  var cp=document.getElementById('panel-compat'); if(!cp)return null;
-  var b=document.getElementById('q74Box');
-  if(!b){
-    b=document.createElement('div'); b.id='q74Box';
-    b.style.cssText='background:#0f1a24;border:1px solid #22d3ee55;border-radius:14px;padding:12px 16px;margin:14px 0;font-size:0.82rem;color:#cfe9f5;line-height:1.55;';
-    var ov=document.getElementById('compatOverall');
-    if(ov&&ov.parentElement===cp)cp.insertBefore(b,ov); else cp.appendChild(b);
-  }
-  return b;
-}
-function renderBox(){
-  var b=ensureBox(); if(!b)return;
-  var flags=Jget('q7_flags',{att:false,hab:false,lop:false});
-  var h='<div style="font-weight:900;color:#22d3ee;margin-bottom:8px;">⚙️ QFTM 7.4 · Rebalance UF-8 / UF-9 / UF-10</div>';
-  h+='<label style="display:block;margin:5px 0;"><input type="checkbox" id="q74c8"'+(flags.hab?' checked':'')+'> '+esc(pick(T.chk8))+'</label>';
-  h+='<button type="button" class="btn btn-outline" id="q74openHab" style="margin:2px 0 8px;padding:4px 10px;font-size:0.72rem;">'+esc(pick(T.openHab))+'</button>';
-  h+='<label style="display:block;margin:5px 0;"><input type="checkbox" id="q74c9"'+(flags.lop?' checked':'')+'> '+esc(pick(T.chk9))+'</label>';
-  h+='<label style="display:block;margin:5px 0 8px;"><input type="checkbox" id="q74c9m"'+(lopManual.on?' checked':'')+'> '+esc(pick(T.manual))+'</label>';
-  h+='<div id="q74manualWrap" style="display:'+(lopManual.on?'block':'none')+';margin:0 0 10px;">';
-  h+='<div style="color:#8fb8c8;font-size:0.72rem;margin-bottom:6px;">'+esc(pick(T.manualHint))+'</div>';
-  h+='<div style="display:flex;gap:10px;flex-wrap:wrap;">';
-  h+='<label>A <input id="q74mA" class="cat-in" style="width:120px;text-transform:uppercase;" maxlength="8" value="'+esc(lopManual.A)+'" placeholder="T-SU-3"></label>';
-  h+='<label>B <input id="q74mB" class="cat-in" style="width:120px;text-transform:uppercase;" maxlength="8" value="'+esc(lopManual.B)+'" placeholder="F-LA-1"></label>';
-  h+='</div><div id="q74mErr" style="color:#ff6b6b;font-size:0.72rem;margin-top:4px;"></div></div>';
-  h+='<label style="display:block;margin:5px 0;"><input type="checkbox" id="q74c10"'+(arkFlag()?' checked':'')+'> '+esc(pick(T.chk10))+'</label>';
-  h+='<button type="button" class="btn btn-outline" id="q74openArk" style="margin:2px 0 0;padding:4px 10px;font-size:0.72rem;">'+esc(pick(T.openArk))+'</button>';
-  b.innerHTML=h;
-
-  document.getElementById('q74c8').onchange=function(){flags.hab=this.checked;Jset('q7_flags',flags);syncOld();schedule();};
-  document.getElementById('q74c9').onchange=function(){flags.lop=this.checked;Jset('q7_flags',flags);syncOld();schedule();};
-  document.getElementById('q74c9m').onchange=function(){lopManual.on=this.checked;Jset('q74_lop_manual',lopManual);renderBox();schedule();};
-  document.getElementById('q74c10').onchange=function(){arkSet(this.checked);LSs('arkl_flag','0');schedule();};
-  document.getElementById('q74openHab').onclick=openHabModal;
-  document.getElementById('q74openArk').onclick=function(){var x=document.getElementById('btnArkL');if(x)x.click();};
-  ['A','B'].forEach(function(s){
-    var el=document.getElementById('q74m'+s);
-    if(el)el.oninput=function(){
-      lopManual[s]=this.value.toUpperCase().trim();
-      Jset('q74_lop_manual',lopManual);
-      var err=document.getElementById('q74mErr'),bad=[];
-      ['A','B'].forEach(function(k){if(lopManual[k]&&!parseLopCode(lopManual[k]))bad.push(k);});
-      if(err)err.textContent=bad.length?(pick(T.badCode)+': '+bad.join(', ')):'';
-      schedule();
-    };
-  });
-}
-function syncOld(){
-  var flags=Jget('q7_flags',{att:false,hab:false,lop:false});
-  ['ATT','HAB','LOP'].forEach(function(k){
-    var el=document.getElementById('q7Chk'+k);
-    if(el)el.checked=!!flags[k.toLowerCase()];
-  });
-  var old=document.getElementById('q7ChkARKL');
-  if(old){var l=old.closest('label');if(l)l.style.display='none';old.checked=false;old.onchange=null;}
-  LSs('arkl_flag','0');
-}
-
-/* ---------- habit modal ---------- */
+/* ---------- habits modal ---------- */
 var hov=null;
-function openHabModal(){
-  if(!hov){
-    hov=document.createElement('div'); hov.className='modal-overlay'; hov.id='q74HabOv';
-    hov.innerHTML='<div class="modal"><button class="modal-close" id="q74HabClose">✕</button><h2>🏠 UF-8 · '+esc(pick(T.openHab))+'</h2><div id="q74HabBody"></div></div>';
+function openHab(){
+  if(!hov){hov=document.createElement('div');hov.className='modal-overlay';hov.id='q75HabOv';
+    hov.innerHTML='<div class="modal"><button class="modal-close" id="q75HabX">✕</button><h2>'+e(t(T.habBtn))+'</h2><div id="q75HabB"></div></div>';
     document.body.appendChild(hov);
-    hov.addEventListener('click',function(e){if(e.target===hov)closeHab();});
-    document.getElementById('q74HabClose').addEventListener('click',closeHab);
+    hov.addEventListener('click',function(ev){if(ev.target===hov)closeHab();});
+    document.getElementById('q75HabX').addEventListener('click',closeHab);
   }
-  hov.classList.add('open'); document.body.style.overflow='hidden'; drawHab();
+  hov.classList.add('open');document.body.style.overflow='hidden';drawHab();
 }
-function closeHab(){if(hov)hov.classList.remove('open');document.body.style.overflow='';schedule();}
+function closeHab(){if(hov)hov.classList.remove('open');document.body.style.overflow='';pass();}
 function drawHab(){
-  var body=document.getElementById('q74HabBody'); if(!body)return;
-  var list=allHabits();
-  var h='<table class="compat-table"><tr><th>'+esc(pick({ru:'Привычка',en:'Habit',es:'Hábito',fr:'Habitude',zh:'习惯'}))+'</th><th>A</th><th>B</th><th>'+esc(pick(T.imp))+'</th></tr>';
-  list.forEach(function(x){
-    var v=valsOf(x);
-    h+='<tr><td style="color:#fff;font-weight:700;">'+esc(pick(x.n));
+  var b=document.getElementById('q75HabB');if(!b)return;
+  var h='<table class="compat-table"><tr><th>'+e(t(T.hab))+'</th><th>A</th><th>B</th><th>'+e(t(T.imp))+'</th></tr>';
+  hList().forEach(function(x){
+    var v=vOf(x);
+    h+='<tr><td style="color:#fff;font-weight:700;">'+e(x.custom?(x.n[0]||'—'):t({ru:x.n[0],en:x.n[1],es:x.n[2]||x.n[1],fr:x.n[3]||x.n[1],zh:x.n[4]||x.n[1]}));
     if(x.custom){
-      h+='<br><input data-hname="'+x.id+'" value="'+esc(x.n.ru)+'" placeholder="'+esc(pick(T.namePh))+'" style="margin-top:4px;background:#111;color:#fff;border:1px solid #444;border-radius:8px;padding:4px;width:140px;">';
-      h+='<br><select data-hkind="'+x.id+'" style="margin-top:4px;background:#111;color:#fff;border:1px solid #444;border-radius:8px;padding:4px;font-size:0.7rem;">';
-      h+='<option value="S"'+(x.k==='S'?' selected':'')+'>'+esc(pick(T.kS))+'</option>';
-      h+='<option value="D"'+(x.k==='D'?' selected':'')+'>'+esc(pick(T.kD))+'</option></select>';
-      h+='<br><button type="button" class="btn btn-danger" data-hdel="'+x.id+'" style="margin-top:4px;padding:3px 8px;font-size:0.68rem;">'+esc(pick(T.del))+'</button>';
+      h+='<br><input data-nm="'+x.id+'" value="'+e(x.n[0]||'')+'" placeholder="'+e(t(T.nm))+'" style="margin-top:4px;background:#111;color:#fff;border:1px solid #444;border-radius:6px;padding:3px;width:130px;">';
+      h+='<br><select data-kd="'+x.id+'" style="margin-top:4px;background:#111;color:#fff;border:1px solid #444;border-radius:6px;padding:3px;font-size:0.68rem;"><option value="S"'+(x.k==='S'?' selected':'')+'>'+e(t(T.kS))+'</option><option value="D"'+(x.k==='D'?' selected':'')+'>'+e(t(T.kD))+'</option></select>';
+      h+=' <button type="button" class="btn btn-danger" data-dl="'+x.id+'" style="padding:2px 7px;font-size:0.66rem;">'+e(t(T.del))+'</button>';
     }
     h+='</td>';
-    ['a','b'].forEach(function(side){
-      h+='<td><select data-hv="'+x.id+'" data-side="'+side+'" style="background:#111;color:#fff;border:1px solid #444;border-radius:8px;padding:6px;">';
-      x.o.forEach(function(op,i){h+='<option value="'+i+'"'+(v[side]===i?' selected':'')+'>'+esc(pick(op))+'</option>';});
+    ['a','b'].forEach(function(sd){
+      h+='<td><select data-vv="'+x.id+'" data-sd="'+sd+'" style="background:#111;color:#fff;border:1px solid #444;border-radius:6px;padding:5px;">';
+      x.o.forEach(function(op,i){h+='<option value="'+i+'"'+(v[sd]===i?' selected':'')+'>'+e(t({ru:op[0],en:op[1],es:op[2]||op[1],fr:op[3]||op[1],zh:op[4]||op[1]}))+'</option>';});
       h+='</select></td>';
     });
     h+='<td>';
-    if(x.lock){h+='<span style="color:#ff9f43;font-size:0.72rem;">🔒 '+esc(pick(T.locked))+'</span>';}
-    else{
-      h+='<select data-himp="'+x.id+'" style="background:#111;color:#fff;border:1px solid #22d3ee66;border-radius:8px;padding:6px;">';
-      for(var i=0;i<5;i++)h+='<option value="'+i+'"'+(impOf(x)===i?' selected':'')+'>'+esc(pick(T['w'+i]))+'</option>';
-      h+='</select>';
-    }
+    if(x.lock)h+='<span style="color:#ff9f43;font-size:0.7rem;">🔒 '+e(t(T.lock))+'</span>';
+    else{h+='<select data-im="'+x.id+'" style="background:#111;color:#fff;border:1px solid #22d3ee66;border-radius:6px;padding:5px;">';
+      for(var i=0;i<5;i++)h+='<option value="'+i+'"'+(impOf(x)===i?' selected':'')+'>'+e(t(T['w'+i]))+'</option>';h+='</select>';}
     h+='</td></tr>';
   });
-  h+='</table>';
-  h+='<div style="text-align:center;margin:12px 0;"><button class="btn" id="q74Add"'+(habCfg.custom.length>=MAXCUSTOM?' disabled':'')+'>'+esc(pick(T.add))+' ('+habCfg.custom.length+'/'+MAXCUSTOM+')</button></div>';
-  h+='<div id="q74HabOut"></div>';
-  body.innerHTML=h;
-
-  body.querySelectorAll('[data-hv]').forEach(function(s){s.onchange=function(){
-    var id=this.getAttribute('data-hv'),side=this.getAttribute('data-side');
-    if(!habCfg.vals[id])habCfg.vals[id]={a:0,b:0};
-    habCfg.vals[id][side]=Number(this.value); saveHab(); habOut();
-  };});
-  body.querySelectorAll('[data-himp]').forEach(function(s){s.onchange=function(){
-    habCfg.imp[this.getAttribute('data-himp')]=Number(this.value); saveHab(); habOut();
-  };});
-  body.querySelectorAll('[data-hname]').forEach(function(inp){inp.oninput=function(){
-    var id=this.getAttribute('data-hname'),val=this.value;
-    habCfg.custom.forEach(function(c){if(c.id===id)c.name=val;}); saveHab(); habOut();
-  };});
-  body.querySelectorAll('[data-hkind]').forEach(function(s){s.onchange=function(){
-    var id=this.getAttribute('data-hkind'),k=this.value;
-    habCfg.custom.forEach(function(c){if(c.id===id)c.k=k;});
-    habCfg.vals[id]={a:k==='S'?1:0,b:k==='S'?1:0};
-    saveHab(); drawHab();
-  };});
-  body.querySelectorAll('[data-hdel]').forEach(function(btn){btn.onclick=function(){
-    var id=this.getAttribute('data-hdel');
-    habCfg.custom=habCfg.custom.filter(function(c){return c.id!==id;});
-    delete habCfg.vals[id]; delete habCfg.imp[id];
-    saveHab(); drawHab();
-  };});
-  var add=document.getElementById('q74Add');
-  if(add)add.onclick=function(){
-    if(habCfg.custom.length>=MAXCUSTOM){alert(pick(T.max15));return;}
-    var id='C'+Date.now().toString(36)+Math.floor(Math.random()*99);
-    habCfg.custom.push({id:id,name:'',k:'S'});
-    habCfg.vals[id]={a:1,b:1}; habCfg.imp[id]=2;
-    saveHab(); drawHab();
-  };
+  h+='</table><div style="text-align:center;margin:12px 0;"><button class="btn" id="q75Add"'+(cfg.custom.length>=15?' disabled':'')+'>'+e(t(T.add))+' ('+cfg.custom.length+'/15)</button></div><div id="q75HabOut"></div>';
+  b.innerHTML=h;
+  b.querySelectorAll('[data-vv]').forEach(function(sl){sl.onchange=function(){var id=this.getAttribute('data-vv'),sd=this.getAttribute('data-sd');if(!cfg.vals[id])cfg.vals[id]={a:0,b:0};cfg.vals[id][sd]=+this.value;saveCfg();habOut();};});
+  b.querySelectorAll('[data-im]').forEach(function(sl){sl.onchange=function(){cfg.imp[this.getAttribute('data-im')]=+this.value;saveCfg();habOut();};});
+  b.querySelectorAll('[data-nm]').forEach(function(ip){ip.oninput=function(){var id=this.getAttribute('data-nm'),v=this.value;cfg.custom.forEach(function(c){if(c.id===id)c.name=v;});saveCfg();habOut();};});
+  b.querySelectorAll('[data-kd]').forEach(function(sl){sl.onchange=function(){var id=this.getAttribute('data-kd'),k=this.value;cfg.custom.forEach(function(c){if(c.id===id)c.k=k;});cfg.vals[id]={a:k==='S'?1:0,b:k==='S'?1:0};saveCfg();drawHab();};});
+  b.querySelectorAll('[data-dl]').forEach(function(bt){bt.onclick=function(){var id=this.getAttribute('data-dl');cfg.custom=cfg.custom.filter(function(c){return c.id!==id;});delete cfg.vals[id];delete cfg.imp[id];saveCfg();drawHab();};});
+  var ad=document.getElementById('q75Add');
+  if(ad)ad.onclick=function(){if(cfg.custom.length>=15){alert(t(T.max));return;}var id='C'+Date.now().toString(36)+Math.floor(Math.random()*99);cfg.custom.push({id:id,name:'',k:'S'});cfg.vals[id]={a:1,b:1};cfg.imp[id]=2;saveCfg();drawHab();};
   habOut();
 }
 function habOut(){
-  var out=document.getElementById('q74HabOut'); if(!out)return;
-  var r=computeHAB74(),cc=col(r.score);
-  var h='<div class="compat-overall"><div style="color:#aaa;">UF-8 score (0–100)</div>'+
-    '<div class="qci" style="font-size:2rem;color:'+cc+';">'+r.score.toFixed(1)+'</div>'+
-    '<div class="uf-bar" style="max-width:420px;margin:8px auto;"><div class="uf-fill" style="width:'+r.score.toFixed(1)+'%;background:'+cc+';"></div></div>'+
-    '<div style="color:'+(r.delta>=0?'#6bcb77':'#ff6b6b')+';font-weight:800;">'+sgn(r.delta)+' '+esc(pick(T.pts))+'</div>'+
-    '<table class="compat-table"><tr><th>'+esc(pick({ru:'Привычка',en:'Habit',es:'Hábito',fr:'Habitude',zh:'习惯'}))+'</th><th>'+esc(pick(T.imp))+'</th><th>'+esc(pick(T.delta))+'</th></tr>';
-  r.rows.forEach(function(x){
-    h+='<tr><td>'+esc(x.name)+'</td><td style="color:#8fb8c8;font-size:0.72rem;">'+(x.lock?'🔒 ':'')+esc(pick(T['w'+x.imp]))+'</td><td style="color:'+(x.c>=0?'#6bcb77':'#ff6b6b')+';font-weight:800;">'+(x.c>0?'+':'')+x.c.toFixed(2)+'</td></tr>';
-  });
-  h+='</table>';
-  r.warnings.forEach(function(w){h+='<div style="color:#ff6b6b;font-weight:800;margin-top:6px;">⛔ '+esc(w)+'</div>';});
-  h+='</div>';
-  out.innerHTML=h;
+  var o=document.getElementById('q75HabOut');if(!o)return;
+  var r=calcHAB(),c=col(r.score);
+  var h='<div class="compat-overall"><div style="color:#aaa;">UF-8 (0–100)</div><div class="qci" style="font-size:2rem;color:'+c+';">'+r.score.toFixed(1)+'</div>'+
+   '<div class="uf-bar" style="max-width:420px;margin:8px auto;"><div class="uf-fill" style="width:'+r.score.toFixed(1)+'%;background:'+c+';"></div></div>'+
+   '<div style="color:'+(r.delta>=0?'#6bcb77':'#ff6b6b')+';font-weight:800;">'+sg(r.delta)+' '+e(t(T.pts))+'</div>'+
+   '<table class="compat-table"><tr><th>'+e(t(T.hab))+'</th><th>'+e(t(T.imp))+'</th><th>'+e(t(T.ctr))+'</th></tr>';
+  r.rows.forEach(function(x){h+='<tr><td>'+e(x.n)+'</td><td style="font-size:0.7rem;color:#8fb8c8;">'+(x.lock?'🔒':'')+e(t(T['w'+x.i]))+'</td><td style="color:'+(x.c>=0?'#6bcb77':'#ff6b6b')+';font-weight:800;">'+(x.c>0?'+':'')+x.c.toFixed(2)+'</td></tr>';});
+  h+='</table>';r.warn.forEach(function(w){h+='<div style="color:#ff6b6b;font-weight:800;margin-top:6px;">⛔ '+e(w)+'</div>';});
+  o.innerHTML=h+'</div>';
 }
 
-/* ---------- results injection ---------- */
-function cardHTML(id,name,score,delta,ref,gray){
-  var cc=gray?'#555':col(score);
-  return '<div class="uf-card" id="'+id+'"><div class="uf-head"><span class="uf-name">'+esc(name)+'</span>'+
-    '<span class="uf-score" style="color:'+cc+';">'+(gray?'—':score.toFixed(1))+'</span></div>'+
-    '<div class="uf-bar"><div class="uf-fill" style="width:'+(gray?0:c100(score)).toFixed(1)+'%;background:'+cc+';"></div></div>'+ref+
-    (gray?'':'<div class="uf-ref" style="color:#bcd6f5;margin-top:6px;">💡 '+esc(pick(T.delta))+': <strong style="color:'+(delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(delta)+'</strong> '+esc(pick(T.pts))+'</div>')+'</div>';
+/* ---------- single rendering pass ---------- */
+function card(id,name,score,delta,ref,gray){
+  var c=gray?'#555':col(score);
+  return '<div class="uf-card" id="'+id+'"><div class="uf-head"><span class="uf-name">'+e(name)+'</span><span class="uf-score" style="color:'+c+';">'+(gray?'—':score.toFixed(1))+'</span></div>'+
+  '<div class="uf-bar"><div class="uf-fill" style="width:'+(gray?0:c100(score)).toFixed(1)+'%;background:'+c+';"></div></div>'+ref+
+  (gray?'':'<div class="uf-ref" style="color:#bcd6f5;margin-top:6px;">💡 '+e(t(T.dlt))+': <strong style="color:'+(delta>=0?'#6bcb77':'#ff6b6b')+'">'+sg(delta)+'</strong> '+e(t(T.pts))+'</div>')+'</div>';
 }
-function apply(){
-  var R=window.QFTM7_RESULT; if(!R||typeof R.final!=='number')return;
-  var flags=Jget('q7_flags',{att:false,hab:false,lop:false});
-  var cards=document.getElementById('q7UfCards');
-  var hab=flags.hab?computeHAB74():null;
-  var lop=flags.lop?computeLOP74():null;
-  var ark=computeARK74();
+var busy=false;
+function pass(){
+  if(busy)return;busy=true;
+  try{
+    inject();
+    var R=window.QFTM7_RESULT;
+    if(!R||typeof R.final!=='number')return;
+    var fl=J('q7_flags',{att:false,hab:false,lop:false});
+    var stA=J('q7_att',{A:null,B:null});
+    var att=fl.att?calcATT(stA.A,stA.B):null;
+    var hab=fl.hab?calcHAB():null;
+    var lop=fl.lop?calcLOP():null;
+    var ark=arkOn()?calcARK():null;
 
-  /* remove our previous cards + rows */
-  ['q74c8card','q74c9card','q74c10card','arklUf10Card'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove();});
-  document.querySelectorAll('.q74row,.arkl-layer-row,.arkl-hotfix-layer-row').forEach(function(e){e.remove();});
+    var fin=R.final;
+    if(fl.att&&R.att)fin-=R.att.delta;
+    if(fl.hab&&R.hab)fin-=R.hab.delta;
+    if(fl.lop&&R.lop)fin-=R.lop.delta;
+    if(att)fin+=att.delta;
+    if(hab)fin+=hab.delta;
+    if(lop)fin+=lop.delta;
+    if(ark)fin+=ark.delta;
 
-  /* replace original HAB / LOP cards (2nd and 3rd when ATT on, else shift) */
-  if(cards){
-    var kids=cards.children, idx=0, map=[];
-    if(flags.att)map.push(null);
-    if(flags.hab)map.push('hab');
-    if(flags.lop)map.push('lop');
-    for(var i=0;i<map.length&&i<kids.length;i++){
-      if(map[i]==='hab'&&hab){
-        kids[i].outerHTML=cardHTML('q74c8card',pick(T.uf8name),hab.score,hab.delta,
-          '<div class="uf-ref">'+esc(pick(T.uf8plain))+'</div><div class="uf-ref">Σ = '+hab.S.toFixed(2)+' / max '+hab.posMax.toFixed(2)+(hab.warnings.length?' · ⛔ '+hab.warnings.length:'')+'</div>',false);
-        break;
+    /* cards: full rebuild, one owner */
+    var cards=document.getElementById('q7UfCards');
+    if(cards){
+      var ch='';
+      if(fl.att)ch+=att?card('q75c7',t(T.n7),att.score,att.delta,
+        '<div class="uf-ref">'+e(t(T.p7))+'</div><div class="uf-ref">A: <strong>'+att.A.code+'</strong> ('+sg(att.pA)+') · B: <strong>'+att.B.code+'</strong> ('+sg(att.pB)+') · extra '+sg(att.ex)+'</div>',false)
+        :card('q75c7',t(T.n7),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+e(t(T.noD))+'</div>',true);
+      if(fl.hab)ch+=card('q75c8',t(T.n8),hab.score,hab.delta,
+        '<div class="uf-ref">'+e(t(T.p8))+'</div><div class="uf-ref">Σ '+hab.S.toFixed(2)+' / max '+hab.P.toFixed(2)+(hab.warn.length?' · ⛔ '+hab.warn.length:'')+'</div>',false);
+      if(fl.lop)ch+=lop?card('q75c9',t(T.n9),lop.score,lop.delta,
+        '<div class="uf-ref">'+e(t(T.p9))+'</div><div class="uf-ref">A: <strong>'+lop.codeA+'</strong> ('+e(t(lop.sA==='m'?T.srcM:T.srcT))+') · B: <strong>'+lop.codeB+'</strong> ('+e(t(lop.sB==='m'?T.srcM:T.srcT))+') · H gap '+lop.zg+'</div>',false)
+        :card('q75c9',t(T.n9),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+e(t(T.noD))+'</div>',true);
+      if(arkOn())ch+=ark?card('q75c10',t(T.n10),ark.score,ark.delta,
+        '<div class="uf-ref">'+e(t(T.p10))+'</div><div class="uf-ref">A: <strong style="color:'+aCol(ark.tA)+'">'+ark.tA+'</strong> ('+ark.sA.toFixed(1)+') → '+sg(ark.pA)+' · B: <strong style="color:'+aCol(ark.tB)+'">'+ark.tB+'</strong> ('+ark.sB.toFixed(1)+') → '+sg(ark.pB)+' · extra '+sg(ark.ex)+'</div>',false)
+        :card('q75c10',t(T.n10),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+e(t(T.noA))+'</div>',true);
+      if(cards.innerHTML!==ch)cards.innerHTML=ch;
+    }
+
+    /* layer table rows */
+    var out=document.getElementById('q7Out');
+    if(out){
+      var tbl=out.querySelector('table.compat-table');
+      if(tbl){
+        tbl.querySelectorAll('tr').forEach(function(tr){
+          var x=tr.textContent||'';
+          if(x.indexOf('UF-7')>=0)tr.innerHTML='<td>UF-7 ATT</td><td>'+(att?att.score.toFixed(1)+' → <strong style="color:'+(att.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sg(att.delta)+'</strong> · '+att.A.code+'×'+att.B.code:'<span style="color:#ffd93d;">'+e(t(T.noD))+'</span>')+'</td>';
+          if(x.indexOf('UF-8')>=0&&hab)tr.innerHTML='<td>UF-8 HAB</td><td>'+hab.score.toFixed(1)+' → <strong style="color:'+(hab.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sg(hab.delta)+'</strong></td>';
+          if(x.indexOf('UF-9')>=0)tr.innerHTML='<td>UF-9 LOP</td><td>'+(lop?lop.score.toFixed(1)+' → <strong style="color:'+(lop.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sg(lop.delta)+'</strong> · '+lop.codeA+'×'+lop.codeB:'<span style="color:#ffd93d;">'+e(t(T.noD))+'</span>')+'</td>';
+        });
+        var r10=document.getElementById('q75r10');
+        if(arkOn()){
+          if(!r10){r10=document.createElement('tr');r10.id='q75r10';tbl.appendChild(r10);}
+          r10.innerHTML='<td>UF-10 ARKL</td><td>'+(ark?ark.score.toFixed(1)+' → <strong style="color:'+(ark.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sg(ark.delta)+'</strong> · '+ark.tA+'×'+ark.tB:'<span style="color:#ffd93d;">'+e(t(T.noA))+'</span>')+'</td>';
+        }else if(r10)r10.remove();
+      }
+      /* warnings: ONE container, recreated — never appended twice */
+      var wOld=document.getElementById('q75Warn');if(wOld)wOld.remove();
+      var ws=[];
+      if(att)att.warn.forEach(function(x){ws.push(x);});
+      if(hab)hab.warn.forEach(function(x){ws.push(x);});
+      if(ark)ark.warn.forEach(function(x){ws.push(x);});
+      if(ws.length){
+        var wd=document.createElement('div');wd.id='q75Warn';
+        wd.innerHTML=ws.map(function(x){return '<div style="color:#ff9f43;font-weight:800;margin-top:6px;">⚠️ '+e(x)+'</div>';}).join('');
+        out.appendChild(wd);
       }
     }
-    kids=cards.children;
-    for(var j=0;j<map.length&&j<kids.length;j++){
-      if(map[j]==='lop'){
-        if(lop){
-          kids[j].outerHTML=cardHTML('q74c9card',pick(T.uf9name),lop.score,lop.delta,
-            '<div class="uf-ref">'+esc(pick(T.uf9plain))+'</div><div class="uf-ref">A: <strong>'+esc(lop.A.code)+'</strong> ('+esc(pick(lop.srcA==='manual'?T.srcManual:T.srcTest))+') · B: <strong>'+esc(lop.B.code)+'</strong> ('+esc(pick(lop.srcB==='manual'?T.srcManual:T.srcTest))+') · H gap '+lop.zGap+'</div>',false);
-        }else{
-          kids[j].outerHTML=cardHTML('q74c9card',pick(T.uf9name),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+esc(pick(T.noData))+'</div>',true);
-        }
-        break;
-      }
-    }
-    if(ark){
-      var ref='<div class="uf-ref">'+esc(pick(T.uf10plain))+'</div><div class="uf-ref">A: <strong style="color:'+arkCol(ark.tA)+'">'+ark.tA+'</strong> ('+ark.sA.toFixed(1)+') → '+sgn(ark.pA)+' · B: <strong style="color:'+arkCol(ark.tB)+'">'+ark.tB+'</strong> ('+ark.sB.toFixed(1)+') → '+sgn(ark.pB)+' · extra '+sgn(ark.extra)+'</div>';
-      cards.insertAdjacentHTML('beforeend',cardHTML('q74c10card',pick(T.uf10name),ark.score,ark.delta,ref,false));
-    }else if(arkFlag()){
-      cards.insertAdjacentHTML('beforeend',cardHTML('q74c10card',pick(T.uf10name),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+esc(pick(T.noData))+'</div>',true));
-    }
-  }
 
-  /* final math: swap old deltas for new ones */
-  var final=R.final;
-  if(flags.hab&&R.hab&&typeof R.hab.delta==='number'&&hab)final=final-R.hab.delta+hab.delta;
-  if(flags.lop&&R.lop&&typeof R.lop.delta==='number'&&lop)final=final-R.lop.delta+lop.delta;
-  if(ark)final+=ark.delta;
-
-  var cc=col(final);
-  var num=document.querySelector('#q7TopScore .q7ts-num');
-  if(num){num.textContent=final.toFixed(3);num.style.color=cc;num.style.textShadow='0 0 16px '+cc;}
-  var vd=document.querySelector('#q7TopScore .q7ts-verdict');
-  if(vd){vd.textContent=verdict(final);vd.style.color=cc;}
-  var chips=document.querySelector('#q7TopScore .q7ts-chips');
-  if(chips){
-    var arr=[];
-    if(R.att)arr.push('UF-7 '+sgn(R.att.delta));
-    if(hab)arr.push('UF-8 '+sgn(hab.delta));
-    if(lop)arr.push('UF-9 '+sgn(lop.delta));
-    if(ark)arr.push('UF-10 '+sgn(ark.delta));
-    chips.textContent=arr.length?arr.join(' · '):'UF-1…UF-6';
-  }
-  var ov=document.getElementById('compatOverall');
-  if(ov){
-    var base=typeof R.base==='number'?R.base:final;
-    var ranges=pick(T.base)+': '+base.toFixed(3);
-    if(typeof R.uf6==='number')ranges+=' · UF-6: '+R.uf6.toFixed(3);
-    ov.innerHTML='<div class="compat-overall"><div style="color:#22d3ee;font-size:0.8rem;font-weight:900;">⚙️ '+esc(pick(T.final))+'</div>'+
-      '<div class="qci" style="color:'+cc+';text-shadow:0 0 14px '+cc+';">'+final.toFixed(3)+'</div>'+
-      '<div class="verdict" style="color:'+cc+';">'+esc(verdict(final))+'</div>'+
-      '<div class="ranges">'+ranges+'</div></div>';
-  }
-
-  /* layer table */
-  var out=document.getElementById('q7Out');
-  if(out){
-    var tbl=out.querySelector('table.compat-table');
-    if(tbl){
-      tbl.querySelectorAll('tr').forEach(function(tr){
-        var tx=tr.textContent||'';
-        if(tx.indexOf('UF-8')>=0&&hab)tr.innerHTML='<td>UF-8 HAB</td><td>'+hab.score.toFixed(1)+' → <strong style="color:'+(hab.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(hab.delta)+'</strong></td>';
-        if(tx.indexOf('UF-9')>=0)tr.innerHTML=lop?('<td>UF-9 LOP</td><td>'+lop.score.toFixed(1)+' → <strong style="color:'+(lop.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(lop.delta)+'</strong> · '+esc(lop.A.code)+'×'+esc(lop.B.code)+'</td>'):('<td>UF-9 LOP</td><td style="color:#ffd93d;">'+esc(pick(T.noData))+'</td>');
-      });
-      if(arkFlag()){
-        var tr=document.createElement('tr'); tr.className='q74row';
-        tr.innerHTML=ark?('<td>UF-10 ARKL</td><td>'+ark.score.toFixed(1)+' → <strong style="color:'+(ark.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(ark.delta)+'</strong> · '+ark.tA+'×'+ark.tB+'</td>'):('<td>UF-10 ARKL</td><td style="color:#ffd93d;">'+esc(pick(T.noData))+'</td>');
-        tbl.appendChild(tr);
-      }
-      if(ark&&ark.notes.length){
-        ark.notes.forEach(function(n){out.insertAdjacentHTML('beforeend','<div style="color:#ff9f43;font-weight:800;margin-top:6px;">⚠️ '+esc(n)+'</div>');});
-      }
-      if(lop&&lop.warnings.length){
-        lop.warnings.forEach(function(w){out.insertAdjacentHTML('beforeend','<div style="color:#ff9f43;font-weight:800;margin-top:6px;">⚠️ '+esc(w)+'</div>');});
-      }
+    /* top + overall, always from R.final */
+    var c=col(fin);
+    var num=document.querySelector('#q7TopScore .q7ts-num');
+    if(num){num.textContent=fin.toFixed(3);num.style.color=c;num.style.textShadow='0 0 16px '+c;}
+    var vd=document.querySelector('#q7TopScore .q7ts-verdict');
+    if(vd){vd.textContent=verdict(fin);vd.style.color=c;}
+    var ch2=document.querySelector('#q7TopScore .q7ts-chips');
+    if(ch2){var a2=[];if(att)a2.push('UF-7 '+sg(att.delta));if(hab)a2.push('UF-8 '+sg(hab.delta));if(lop)a2.push('UF-9 '+sg(lop.delta));if(ark)a2.push('UF-10 '+sg(ark.delta));ch2.textContent=a2.length?a2.join(' · '):'UF-1…UF-6';}
+    var ov=document.getElementById('compatOverall');
+    if(ov){
+      var bs=typeof R.base==='number'?R.base:fin;
+      var rg=e(t(T.base))+': '+bs.toFixed(3);if(typeof R.uf6==='number')rg+=' · UF-6: '+R.uf6.toFixed(3);
+      ov.innerHTML='<div class="compat-overall"><div style="color:#22d3ee;font-size:0.8rem;font-weight:900;">⚙️ '+e(t(T.fin))+'</div>'+
+      '<div class="qci" style="color:'+c+';text-shadow:0 0 14px '+c+';">'+fin.toFixed(3)+'</div>'+
+      '<div class="verdict" style="color:'+c+';">'+e(verdict(fin))+'</div><div class="ranges">'+rg+'</div></div>';
     }
-  }
-  window.QFTM74_RESULT={base:R.base,q7:R.final,hab:hab,lop:lop,ark:ark,final:final};
+    window.QFTM75={final:fin,att:att,hab:hab,lop:lop,ark:ark};
+  }catch(err){console.warn('7.5:',err);}
+  finally{setTimeout(function(){busy=false;},0);}
 }
 
-var busy=false,tm=null;
-function run(){
-  if(busy)return; busy=true;
-  try{syncOld();renderBox();apply();}catch(e){console.warn('7.4:',e);}
-  setTimeout(function(){busy=false;},0);
+/* ---------- observers: microtask, before paint ---------- */
+function watch(){
+  var c=document.getElementById('q7UfCards'),o=document.getElementById('q7Out');
+  if(!c||!o){setTimeout(watch,300);return;}
+  var mo=new MutationObserver(function(){pass();});
+  mo.observe(c,{childList:true});
+  mo.observe(o,{childList:true});
+  pass();
 }
-function schedule(){clearTimeout(tm);tm=setTimeout(run,240);}
-
 function hook(){
-  ['btnCompatCalc','btnCompatSwap'].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener('click',function(){setTimeout(schedule,300);});});
-  ['compatAInput','compatBInput','compatNameAInput','compatNameBInput'].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener('input',function(){setTimeout(schedule,380);});});
-  ['q7ChkATT','q7ChkHAB','q7ChkLOP','edcUf6Chk'].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener('change',function(){setTimeout(schedule,300);});});
-  var tab=document.querySelector('[data-tab="compat"]'); if(tab)tab.addEventListener('click',function(){setTimeout(schedule,340);});
-  var sel=document.getElementById('languageSelect'); if(sel)sel.addEventListener('change',function(){setTimeout(function(){run();if(hov&&hov.classList.contains('open'))drawHab();},340);});
-  var ab=document.getElementById('btnArkL'); if(ab)ab.addEventListener('click',function(){setTimeout(schedule,400);});
-  setInterval(function(){syncOld();if(!document.getElementById('q74Box'))renderBox();},1600);
-  setTimeout(schedule,600);
+  ['btnCompatCalc','btnCompatSwap'].forEach(function(id){var x=document.getElementById(id);if(x)x.addEventListener('click',function(){setTimeout(pass,200);});});
+  ['q7ChkATT','q7ChkHAB','q7ChkLOP','edcUf6Chk'].forEach(function(id){var x=document.getElementById(id);if(x)x.addEventListener('change',function(){setTimeout(pass,200);});});
+  var tab=document.querySelector('[data-tab="compat"]');if(tab)tab.addEventListener('click',function(){setTimeout(pass,220);});
+  var sel=document.getElementById('languageSelect');
+  if(sel)sel.addEventListener('change',function(){setTimeout(function(){
+    ['q75HabBtn','q75ManRow','q75ArkLbl'].forEach(function(id){var x=document.getElementById(id);if(x)x.remove();});
+    pass();if(hov&&hov.classList.contains('open'))drawHab();
+  },260);});
+  var ab=document.getElementById('btnArkL');if(ab)ab.addEventListener('click',function(){setTimeout(pass,400);});
+  setInterval(function(){if(!document.getElementById('q75ArkLbl'))pass();},2000);
+  watch();
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook); else hook();
-console.log('QFTM 7.4 rebalance loaded: UF-8 custom+weights, UF-9 ×2+manual, UF-10 per-partner');
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
+console.log('QFTM 7.5 unified loaded');
 })();
 </script>
-<!-- QFTM 7.4 REBALANCE END -->
+<!-- QFTM 7.5 UNIFIED END -->
 </body>
 </html>
