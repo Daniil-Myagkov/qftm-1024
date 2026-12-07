@@ -2022,7 +2022,7 @@ animation: fadeInUp 0.3s ease;
 (function() {
   const AUTHOR = 'Daniil Vasilievich Myagkov';
   const AUTHOR_RU = 'Мягков Даниил Васильевич';
-  const VERSION = '7.3';
+  const VERSION = '7.4';
   const RIGHTS_YEAR = '2026';
 
   // ===== Storage with migration from old fftm1024_* keys =====
@@ -10401,5 +10401,518 @@ console.log('QFTM 7.3 HOTFIX loaded: ATT balanced + ARKL runaway fixed');
 })();
 </script>
 <!-- QFTM 7.3 HOTFIX END -->
+  <!-- QFTM 7.4 REBALANCE START — UF-8 custom habits + weights, UF-9 ×2 + manual codes, UF-10 per-partner -->
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   QFTM 7.4 REBALANCE
+   - kills old ARKL MutationObserver (runaway −26785 bug)
+   - rebuilds UF-8: up to 15 custom habits, per-habit importance,
+     perfect match = 100, harsher snoring
+   - UF-9: deviation ×2, manual code entry for both partners
+   - UF-10: per-partner scoring, non-appreciating always negative
+   Nothing inside modules 6.x / 7.0 / 7.3 is edited.
+============================================================ */
+
+var P='qftm1024_';
+function LSg(k){try{return localStorage.getItem(P+k);}catch(e){return null;}}
+function LSs(k,v){try{localStorage.setItem(P+k,v);}catch(e){}}
+function Jget(k,d){try{var v=LSg(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function Jset(k,v){try{localStorage.setItem(P+k,JSON.stringify(v));}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function c100(x){return clamp(x,0,100);}
+function sgn(x){return (x>=0?'+':'')+x.toFixed(2);}
+function lang(){var l=LSg('lang')||document.documentElement.lang||'en';return ['ru','en','es','fr','zh'].indexOf(l)>=0?l:'en';}
+function pick(o){return o[lang()]||o.en;}
+function validCode(s){return /^[IDAE][SMHN][TLCF][WPUJ]-[BRZV]$/.test(String(s||'').toUpperCase().trim());}
+function col(s){if(s>100)return '#ff4ddc';if(s<0)return '#7a0000';if(s>=93)return '#ff00c8';if(s>=84)return '#a855f7';if(s>=74)return '#4d7cff';if(s>=64)return '#22d3ee';if(s>=52)return '#3ddc84';if(s>=40)return '#ffd93d';if(s>=25)return '#ff9f43';return '#ff5c5c';}
+function vIdx(x){if(x>100)return 8;if(x<0)return 9;if(x>=93)return 7;if(x>=84)return 6;if(x>=74)return 5;if(x>=64)return 4;if(x>=52)return 3;if(x>=40)return 2;if(x>=25)return 1;return 0;}
+var VERD={ru:['Столкновение стихий','Зона трения','Хрупкое равновесие','Тёплая норма','Чистая гармония','Глубокий резонанс','Редкое совпадение','Абсолютный резонанс','Выше шкалы','Ниже шкалы'],en:['Elemental Clash','Friction Zone','Fragile Equilibrium','Warm Norm','Clean Harmony','Deep Resonance','Rare Alignment','Absolute Resonance','Above scale','Below scale'],es:['Choque','Fricción','Equilibrio frágil','Norma cálida','Armonía','Resonancia','Alineación rara','Resonancia absoluta','Sobre escala','Bajo escala'],fr:['Choc','Friction','Équilibre fragile','Norme chaude','Harmonie','Résonance','Alignement rare','Résonance absolue','Hors échelle','Sous échelle'],zh:['冲突','摩擦','脆弱平衡','温暖常态','和谐','深度共鸣','罕见契合','绝对共鸣','超标','负值']};
+function verdict(x){return (VERD[lang()]||VERD.en)[vIdx(x)];}
+
+var T={
+  imp:{ru:'Важность',en:'Importance',es:'Importancia',fr:'Importance',zh:'重要性'},
+  w0:{ru:'нулевая',en:'none',es:'nula',fr:'nulle',zh:'零'},
+  w1:{ru:'лёгкая',en:'light',es:'ligera',fr:'légère',zh:'轻'},
+  w2:{ru:'средняя',en:'medium',es:'media',fr:'moyenne',zh:'中'},
+  w3:{ru:'сильная',en:'strong',es:'fuerte',fr:'forte',zh:'强'},
+  w4:{ru:'очень сильная',en:'very strong',es:'muy fuerte',fr:'très forte',zh:'很强'},
+  add:{ru:'➕ Добавить свою привычку',en:'➕ Add custom habit',es:'➕ Añadir hábito',fr:'➕ Ajouter habitude',zh:'➕ 添加习惯'},
+  del:{ru:'🗑 Удалить',en:'🗑 Remove',es:'🗑 Quitar',fr:'🗑 Retirer',zh:'🗑 删除'},
+  kind:{ru:'Тип',en:'Type',es:'Tipo',fr:'Type',zh:'类型'},
+  kS:{ru:'ритм / стиль (разница = трение)',en:'rhythm / style (difference = friction)',es:'ritmo / estilo',fr:'rythme / style',zh:'节奏/风格'},
+  kD:{ru:'вредная (сама по себе минус)',en:'harmful (minus by itself)',es:'dañino',fr:'nocif',zh:'有害'},
+  locked:{ru:'фиксировано',en:'fixed',es:'fijo',fr:'fixé',zh:'固定'},
+  namePh:{ru:'название привычки',en:'habit name',es:'nombre',fr:'nom',zh:'名称'},
+  max15:{ru:'Максимум 15 своих привычек.',en:'Maximum 15 custom habits.',es:'Máximo 15.',fr:'Maximum 15.',zh:'最多15个。'},
+  uf8name:{ru:'UF-8 — Быт: настраиваемая важность привычек',en:'UF-8 — Habits: adjustable importance',es:'UF-8 — Hábitos: importancia ajustable',fr:'UF-8 — Habitudes : importance réglable',zh:'UF-8 — 习惯：可调重要性'},
+  uf8plain:{ru:'Идеальное совпадение = 100. Каждая привычка умножается на выбранную важность (нулевая → очень сильная). Храп и алкоголь имеют фиксированный вес; храп штрафуется вдвое сильнее. Совпадение двух вредных привычек даёт небольшой плюс «понимаем друг друга».',en:'Perfect match = 100. Each habit is multiplied by its chosen importance (none → very strong). Snoring and alcohol have fixed weight; snoring penalty doubled. Two matching harmful habits give a small "we understand each other" bonus.',es:'Coincidencia perfecta = 100. Cada hábito se multiplica por su importancia. Ronquido y alcohol fijos; ronquido penalizado doble.',fr:'Correspondance parfaite = 100. Chaque habitude multipliée par son importance. Ronflement et alcool fixes ; ronflement doublé.',zh:'完美匹配=100。每项习惯乘以所选重要性。打鼾与酒精固定权重；打鼾惩罚加倍。'},
+  uf9name:{ru:'UF-9 — Тепло к партнёру (градация ×2)',en:'UF-9 — Partner warmth (×2 gradation)',es:'UF-9 — Calidez (×2)',fr:'UF-9 — Chaleur (×2)',zh:'UF-9 — 伴侣温暖（×2）'},
+  uf9plain:{ru:'Отклонение от 50 усилено вдвое: совместимые тепловые профили дают заметно больший плюс, несовместимые — заметно больший минус. Можно ввести код вручную вместо теста.',en:'Deviation from 50 doubled: compatible warmth profiles give a much larger plus, incompatible ones a much larger minus. Manual code entry available instead of the test.',es:'Desviación ×2. Código manual disponible.',fr:'Écart ×2. Saisie manuelle possible.',zh:'偏差×2。可手动输入代码。'},
+  uf10name:{ru:'UF-10 — ARKL: вклад каждого партнёра',en:'UF-10 — ARKL: per-partner contribution',es:'UF-10 — ARKL: aporte por persona',fr:'UF-10 — ARKL : apport par partenaire',zh:'UF-10 — ARKL：逐人计分'},
+  uf10plain:{ru:'Считается отдельно для каждого: ARL +1.0, RKL +0.4, KLP −1.6, LFC −3.6. Два неценящих хуже одного. Дополнительно: оба LFC −1.5, оба ARL +0.8, разрыв 2+ типа −0.8. Итог ограничен −6…+2.8.',en:'Scored per person: ARL +1.0, RKL +0.4, KLP −1.6, LFC −3.6. Two non-appreciating is worse than one. Extra: both LFC −1.5, both ARL +0.8, type gap 2+ −0.8. Capped −6…+2.8.',es:'Por persona: ARL +1.0, RKL +0.4, KLP −1.6, LFC −3.6. Dos no valoradores peor que uno.',fr:'Par personne : ARL +1.0, RKL +0.4, KLP −1.6, LFC −3.6. Deux non-appréciateurs pire qu’un.',zh:'逐人：ARL +1.0、RKL +0.4、KLP −1.6、LFC −3.6。两个不珍惜比一个更差。'},
+  manual:{ru:'✍️ Ручной ввод кодов UF-9 (для проверки логики без теста)',en:'✍️ Manual UF-9 codes (to verify logic without the test)',es:'✍️ Códigos UF-9 manuales',fr:'✍️ Codes UF-9 manuels',zh:'✍️ 手动UF-9代码'},
+  manualHint:{ru:'Формат: ПРЕФИКС-ЛИНИЯ-УРОВЕНЬ, например T-SU-3, F-LA-1, L-SC-2, C-CD-4. Префикс T/L/C/F = приоритет партнёра, линия SU/LA/SC/CD, уровень 1–4. Пустое поле = брать результат теста.',en:'Format: PREFIX-LINE-LEVEL, e.g. T-SU-3, F-LA-1, L-SC-2, C-CD-4. Prefix T/L/C/F = partner priority, line SU/LA/SC/CD, level 1–4. Empty field = use test result.',es:'Formato: PREFIJO-LÍNEA-NIVEL, p.ej. T-SU-3.',fr:'Format : PRÉFIXE-LIGNE-NIVEAU, ex. T-SU-3.',zh:'格式：前缀-线-等级，例如 T-SU-3。'},
+  badCode:{ru:'Неверный код UF-9',en:'Invalid UF-9 code',es:'Código inválido',fr:'Code invalide',zh:'代码无效'},
+  srcManual:{ru:'вручную',en:'manual',es:'manual',fr:'manuel',zh:'手动'},
+  srcTest:{ru:'из теста',en:'from test',es:'del test',fr:'du test',zh:'来自测试'},
+  noData:{ru:'Нет данных для обоих партнёров.',en:'No data for both partners.',es:'Sin datos para ambos.',fr:'Pas de données.',zh:'双方无数据。'},
+  delta:{ru:'Вклад в QCI',en:'Contribution to QCI',es:'Aporte al QCI',fr:'Apport au QCI',zh:'对QCI贡献'},
+  pts:{ru:'пункта',en:'points',es:'puntos',fr:'points',zh:'分'},
+  final:{ru:'Итог QFTM 7.4',en:'QFTM 7.4 final',es:'Resultado 7.4',fr:'Résultat 7.4',zh:'7.4结果'},
+  base:{ru:'Базовый QCI',en:'Base QCI',es:'QCI base',fr:'QCI de base',zh:'基础QCI'},
+  openHab:{ru:'🏠 Настроить привычки',en:'🏠 Configure habits',es:'🏠 Configurar',fr:'🏠 Configurer',zh:'🏠 设置习惯'},
+  openArk:{ru:'🌾 Тест ARKL',en:'🌾 ARKL test',es:'🌾 Test ARKL',fr:'🌾 Test ARKL',zh:'🌾 ARKL测试'},
+  chk8:{ru:'🏠 UF-8 · Быт (свои привычки + важность)',en:'🏠 UF-8 · Habits (custom + importance)',es:'🏠 UF-8 · Hábitos',fr:'🏠 UF-8 · Habitudes',zh:'🏠 UF-8 · 习惯'},
+  chk9:{ru:'💘 UF-9 · LOP (×2 + ручной ввод)',en:'💘 UF-9 · LOP (×2 + manual)',es:'💘 UF-9 · LOP',fr:'💘 UF-9 · LOP',zh:'💘 UF-9 · LOP'},
+  chk10:{ru:'🌾 UF-10 · ARKL (по каждому)',en:'🌾 UF-10 · ARKL (per partner)',es:'🌾 UF-10 · ARKL',fr:'🌾 UF-10 · ARKL',zh:'🌾 UF-10 · ARKL'}
+};
+
+/* ---------- kill old ARKL observer ---------- */
+(function(){
+  var N=window.MutationObserver; if(!N||window.__q74mo)return; window.__q74mo=1;
+  function W(cb){
+    return new N(function(m,o){
+      try{for(var i=0;i<m.length;i++){var t=m[i].target,e=t&&t.nodeType===1?t:(t?t.parentElement:null);
+        if(e&&e.closest&&e.closest('#panel-compat'))return;}}catch(err){}
+      return cb.call(this,m,o);
+    });
+  }
+  W.prototype=N.prototype; window.MutationObserver=W;
+})();
+
+/* ================= UF-8 ================= */
+var BASE=[
+ {id:'CHR',k:'S',w:1.4,n:{ru:'Хронотип',en:'Chronotype',es:'Cronotipo',fr:'Chronotype',zh:'作息'},o:[{ru:'жаворонок',en:'morning'},{ru:'середина',en:'middle'},{ru:'сова',en:'night'}]},
+ {id:'TID',k:'S',w:1.3,n:{ru:'Порядок в доме',en:'Home order',es:'Orden',fr:'Ordre',zh:'整洁'},o:[{ru:'неряха',en:'messy'},{ru:'норма',en:'normal'},{ru:'чистюля',en:'tidy'}]},
+ {id:'TMP',k:'S',w:0.9,n:{ru:'Температура сна',en:'Sleep temperature',es:'Temperatura',fr:'Température',zh:'睡眠温度'},o:[{ru:'холодно',en:'cold'},{ru:'норма',en:'normal'},{ru:'жарко',en:'warm'}]},
+ {id:'NOI',k:'S',w:1.0,n:{ru:'Шум и тишина',en:'Noise/silence',es:'Ruido',fr:'Bruit',zh:'噪音'},o:[{ru:'тишина',en:'silence'},{ru:'норма',en:'normal'},{ru:'фон',en:'background'}]},
+ {id:'SOC',k:'S',w:1.2,n:{ru:'Дом как место',en:'Home social style',es:'Casa social',fr:'Maison sociale',zh:'家中社交'},o:[{ru:'крепость',en:'fortress'},{ru:'норма',en:'normal'},{ru:'проходной двор',en:'open house'}]},
+ {id:'MON',k:'S',w:1.3,n:{ru:'Траты',en:'Spending',es:'Gastos',fr:'Dépenses',zh:'花钱'},o:[{ru:'экономный',en:'frugal'},{ru:'норма',en:'normal'},{ru:'тратит легко',en:'spends easily'}]},
+ {id:'SNR',k:'D',w:1.5,lock:1,n:{ru:'Храп',en:'Snoring',es:'Ronquido',fr:'Ronflement',zh:'打鼾'},o:[{ru:'нет',en:'none'},{ru:'лёгкий',en:'light'},{ru:'громкий',en:'loud'}]},
+ {id:'SMK',k:'D',w:1.8,n:{ru:'Курение',en:'Smoking',es:'Tabaco',fr:'Tabac',zh:'吸烟'},o:[{ru:'нет',en:'none'},{ru:'редко',en:'rarely'},{ru:'регулярно',en:'regularly'}]},
+ {id:'ALC',k:'D',w:2.2,lock:1,n:{ru:'Алкоголь',en:'Alcohol',es:'Alcohol',fr:'Alcool',zh:'酒精'},o:[{ru:'не пьёт',en:'no drink'},{ru:'умеренно',en:'moderate'},{ru:'часто',en:'often'}]},
+ {id:'SLP',k:'D',w:1.3,n:{ru:'Ночные приходы',en:'Late arrivals',es:'Llegadas tarde',fr:'Rentrées tardives',zh:'晚归'},o:[{ru:'нет',en:'none'},{ru:'иногда',en:'sometimes'},{ru:'постоянно',en:'constant'}]},
+ {id:'PET',k:'D',w:0.7,n:{ru:'Животные в постели',en:'Pets in bed',es:'Mascotas en cama',fr:'Animaux au lit',zh:'宠物上床'},o:[{ru:'нет',en:'none'},{ru:'да',en:'yes'},{ru:'много',en:'many'}]},
+ {id:'SCR',k:'D',w:0.9,n:{ru:'Экран в постели',en:'Screen in bed',es:'Pantalla en cama',fr:'Écran au lit',zh:'床上屏幕'},o:[{ru:'нет',en:'none'},{ru:'иногда',en:'sometimes'},{ru:'всегда',en:'always'}]}
+];
+var WMUL=[0,0.5,1.0,1.7,2.6];
+var IMPDEF={CHR:2,TID:2,TMP:2,NOI:2,SOC:2,MON:2,SNR:3,SMK:3,ALC:3,SLP:2,PET:1,SCR:1};
+var MAXCUSTOM=15;
+
+var habCfg=Jget('q74_hab',{imp:{},custom:[],vals:{}});
+if(!habCfg.imp)habCfg.imp={};
+if(!Array.isArray(habCfg.custom))habCfg.custom=[];
+if(!habCfg.vals)habCfg.vals={};
+
+function allHabits(){
+  var list=BASE.slice();
+  habCfg.custom.forEach(function(c){
+    list.push({id:c.id,k:c.k||'S',w:1.0,custom:1,
+      n:{ru:c.name||'—',en:c.name||'—'},
+      o:c.k==='D'?[{ru:'нет',en:'none'},{ru:'иногда',en:'sometimes'},{ru:'постоянно',en:'constant'}]
+                 :[{ru:'вариант A',en:'option A'},{ru:'вариант B',en:'option B'},{ru:'вариант C',en:'option C'}]});
+  });
+  return list;
+}
+function impOf(h){
+  if(h.lock)return h.id==='SNR'?3:3;
+  var v=habCfg.imp[h.id];
+  if(v==null)v=IMPDEF[h.id]!=null?IMPDEF[h.id]:2;
+  return clamp(Number(v)||0,0,4);
+}
+function effW(h){return h.w*WMUL[impOf(h)];}
+function valsOf(h){
+  var v=habCfg.vals[h.id];
+  if(!v)v={a:h.k==='S'?1:0,b:h.k==='S'?1:0};
+  return {a:Number(v.a)||0,b:Number(v.b)||0};
+}
+function saveHab(){Jset('q74_hab',habCfg);}
+
+function computeHAB74(){
+  var list=allHabits(),rows=[],warn=[],posMax=0,sum=0;
+  list.forEach(function(h){
+    var v=valsOf(h),w=effW(h),c=0;
+    if(h.k==='S'){
+      var gap=Math.abs(v.a-v.b);
+      var raw=gap===0?4:gap===1?-3:-9;
+      c=w*raw;
+      posMax+=w*4;
+    }else{
+      var pen=(v.a+v.b)*w*(-2)+Math.abs(v.a-v.b)*w*(-3)+((v.a===v.b&&v.a>0)?w*1.5:0);
+      if(h.id==='SNR')pen*=2;                       /* harsher snoring */
+      if((h.id==='ALC'||h.id==='SMK')&&((v.a===0&&v.b===2)||(v.a===2&&v.b===0))){
+        pen*=2; warn.push(pick({ru:'Ценностный конфликт',en:'Value clash',es:'Choque de valores',fr:'Conflit de valeurs',zh:'价值冲突'})+': '+pick(h.n));
+      }
+      c=pen;
+      posMax+=w*1.5;                              /* best case: both share it */
+    }
+    sum+=c;
+    rows.push({name:pick(h.n),c:c,imp:impOf(h),lock:!!h.lock});
+  });
+  var score=posMax>0?c100(100*(posMax+sum)/(2*posMax)):50;
+  return {score:score,delta:(score-50)*0.16,S:sum,posMax:posMax,rows:rows,warnings:warn};
+}
+
+/* ================= UF-9 ================= */
+var SEV=[1.0,0.72,0.48,0.28];
+var LOP_M={SU:{SU:100,LA:88,SC:62,CD:48},LA:{SU:88,LA:96,SC:30,CD:58},SC:{SU:62,LA:30,SC:55,CD:40},CD:{SU:48,LA:58,SC:40,CD:25}};
+var HZ=['T','L','C','F'];
+var lopManual=Jget('q74_lop_manual',{on:false,A:'',B:''});
+
+function parseLopCode(s){
+  var m=String(s||'').toUpperCase().trim().match(/^([TLCF])-(SU|LA|SC|CD)-([1-4])$/);
+  if(!m)return null;
+  var zi=HZ.indexOf(m[1]);
+  return {p:m[1],q:m[2],n:Number(m[3]),zi:zi,H:[15,40,60,85][zi],code:m[1]+'-'+m[2]+'-'+m[3]};
+}
+function normTestLop(r){
+  if(!r||!r.q||!(r.n>=1&&r.n<=4))return null;
+  var zi=(r.zi!=null&&r.zi>=0&&r.zi<=3)?r.zi:(typeof r.H==='number'?(r.H<=30?0:r.H<=50?1:r.H<=70?2:3):1);
+  return {p:HZ[zi],q:r.q,n:r.n,zi:zi,H:typeof r.H==='number'?r.H:[15,40,60,85][zi],code:(r.p||HZ[zi])+'-'+r.q+'-'+r.n};
+}
+function lopSource(side){
+  var st=Jget('q7_lop',{A:null,B:null});
+  if(lopManual.on){
+    var m=parseLopCode(lopManual[side]);
+    if(m)return {rec:m,src:'manual'};
+  }
+  var t=normTestLop(st[side]);
+  return t?{rec:t,src:'test'}:null;
+}
+function computeLOP74(){
+  var sa=lopSource('A'),sb=lopSource('B');
+  if(!sa||!sb)return null;
+  var A=sa.rec,B=sb.rec;
+  var M=LOP_M[A.q]&&LOP_M[A.q][B.q];
+  if(M==null)return null;
+  var ps=50+(M-50)*Math.sqrt(SEV[clamp(A.n,1,4)-1]*SEV[clamp(B.n,1,4)-1]);
+  var hAlign=100-Math.abs(A.H-B.H);
+  var hLevel=(A.H+B.H)/2;
+  var zGap=Math.abs(A.zi-B.zi);
+  var hScore=0.5*hAlign+0.5*hLevel;
+  var score=c100(0.35*ps+0.65*hScore-zGap*12-((A.zi<=1&&B.zi<=1)?8:0));
+  var warn=[];
+  if(zGap>=2)warn.push(pick({ru:'Разрыв приоритета партнёра: 2+ зоны (−12 за зону).',en:'Partner priority gap: 2+ zones (−12 per zone).',es:'Brecha de prioridad 2+ zonas.',fr:'Écart de priorité 2+ zones.',zh:'伴侣优先差2+区。'}));
+  if(A.zi<=1&&B.zi<=1)warn.push(pick({ru:'Оба в T/L: никто не ставит партнёра в приоритет (−8).',en:'Both in T/L: nobody prioritizes the partner (−8).',es:'Ambos en T/L (−8).',fr:'Tous deux en T/L (−8).',zh:'双方T/L（−8）。'}));
+  return {score:score,delta:(score-50)*0.32,A:A,B:B,srcA:sa.src,srcB:sb.src,hAlign:hAlign,hLevel:hLevel,zGap:zGap,warnings:warn};
+}
+
+/* ================= UF-10 ================= */
+var ARK_PTS={ARL:1.0,RKL:0.4,KLP:-1.6,LFC:-3.6};
+var ARK_RANK={ARL:3,RKL:2,KLP:1,LFC:0};
+function arkFlag(){return LSg('q74_ark_on')==='1';}
+function arkSet(v){LSs('q74_ark_on',v?'1':'0');}
+function arkTypeOf(s){return s>=71?'ARL':s>=51?'RKL':s>=31?'KLP':'LFC';}
+function arkCol(t){return ({ARL:'#22d3ee',RKL:'#3ddc84',KLP:'#ffd93d',LFC:'#ff5c5c'})[t]||'#888';}
+function computeARK74(){
+  if(!arkFlag())return null;
+  var d=Jget('arkl_data',{A:null,B:null});
+  if(!d.A||!d.B||typeof d.A.score!=='number'||typeof d.B.score!=='number')return null;
+  var tA=d.A.type||arkTypeOf(d.A.score),tB=d.B.type||arkTypeOf(d.B.score);
+  var pA=ARK_PTS[tA]!=null?ARK_PTS[tA]:0,pB=ARK_PTS[tB]!=null?ARK_PTS[tB]:0;
+  var extra=0,notes=[];
+  if(tA==='LFC'&&tB==='LFC'){extra-=1.5;notes.push(pick({ru:'Оба LFC:没有人珍惜当下 → −1.5',en:'Both LFC: nobody appreciates the present → −1.5',es:'Ambos LFC −1.5',fr:'Deux LFC −1.5',zh:'双方LFC −1.5'}));}
+  if(tA==='ARL'&&tB==='ARL'){extra+=0.8;}
+  var gap=Math.abs((ARK_RANK[tA]||0)-(ARK_RANK[tB]||0));
+  if(gap>=2){extra-=0.8;notes.push(pick({ru:'Разрыв 2+ типа: один ценит, другой нет → −0.8',en:'Type gap 2+: one appreciates, the other does not → −0.8',es:'Brecha 2+ tipos −0.8',fr:'Écart 2+ types −0.8',zh:'类型差2+ −0.8'}));}
+  var delta=clamp(pA+pB+extra,-6.0,2.8);
+  var score=c100(50+delta*8);
+  return {score:score,delta:delta,pA:pA,pB:pB,extra:extra,tA:tA,tB:tB,sA:d.A.score,sB:d.B.score,notes:notes};
+}
+
+/* ================= UI ================= */
+function ensureBox(){
+  var cp=document.getElementById('panel-compat'); if(!cp)return null;
+  var b=document.getElementById('q74Box');
+  if(!b){
+    b=document.createElement('div'); b.id='q74Box';
+    b.style.cssText='background:#0f1a24;border:1px solid #22d3ee55;border-radius:14px;padding:12px 16px;margin:14px 0;font-size:0.82rem;color:#cfe9f5;line-height:1.55;';
+    var ov=document.getElementById('compatOverall');
+    if(ov&&ov.parentElement===cp)cp.insertBefore(b,ov); else cp.appendChild(b);
+  }
+  return b;
+}
+function renderBox(){
+  var b=ensureBox(); if(!b)return;
+  var flags=Jget('q7_flags',{att:false,hab:false,lop:false});
+  var h='<div style="font-weight:900;color:#22d3ee;margin-bottom:8px;">⚙️ QFTM 7.4 · Rebalance UF-8 / UF-9 / UF-10</div>';
+  h+='<label style="display:block;margin:5px 0;"><input type="checkbox" id="q74c8"'+(flags.hab?' checked':'')+'> '+esc(pick(T.chk8))+'</label>';
+  h+='<button type="button" class="btn btn-outline" id="q74openHab" style="margin:2px 0 8px;padding:4px 10px;font-size:0.72rem;">'+esc(pick(T.openHab))+'</button>';
+  h+='<label style="display:block;margin:5px 0;"><input type="checkbox" id="q74c9"'+(flags.lop?' checked':'')+'> '+esc(pick(T.chk9))+'</label>';
+  h+='<label style="display:block;margin:5px 0 8px;"><input type="checkbox" id="q74c9m"'+(lopManual.on?' checked':'')+'> '+esc(pick(T.manual))+'</label>';
+  h+='<div id="q74manualWrap" style="display:'+(lopManual.on?'block':'none')+';margin:0 0 10px;">';
+  h+='<div style="color:#8fb8c8;font-size:0.72rem;margin-bottom:6px;">'+esc(pick(T.manualHint))+'</div>';
+  h+='<div style="display:flex;gap:10px;flex-wrap:wrap;">';
+  h+='<label>A <input id="q74mA" class="cat-in" style="width:120px;text-transform:uppercase;" maxlength="8" value="'+esc(lopManual.A)+'" placeholder="T-SU-3"></label>';
+  h+='<label>B <input id="q74mB" class="cat-in" style="width:120px;text-transform:uppercase;" maxlength="8" value="'+esc(lopManual.B)+'" placeholder="F-LA-1"></label>';
+  h+='</div><div id="q74mErr" style="color:#ff6b6b;font-size:0.72rem;margin-top:4px;"></div></div>';
+  h+='<label style="display:block;margin:5px 0;"><input type="checkbox" id="q74c10"'+(arkFlag()?' checked':'')+'> '+esc(pick(T.chk10))+'</label>';
+  h+='<button type="button" class="btn btn-outline" id="q74openArk" style="margin:2px 0 0;padding:4px 10px;font-size:0.72rem;">'+esc(pick(T.openArk))+'</button>';
+  b.innerHTML=h;
+
+  document.getElementById('q74c8').onchange=function(){flags.hab=this.checked;Jset('q7_flags',flags);syncOld();schedule();};
+  document.getElementById('q74c9').onchange=function(){flags.lop=this.checked;Jset('q7_flags',flags);syncOld();schedule();};
+  document.getElementById('q74c9m').onchange=function(){lopManual.on=this.checked;Jset('q74_lop_manual',lopManual);renderBox();schedule();};
+  document.getElementById('q74c10').onchange=function(){arkSet(this.checked);LSs('arkl_flag','0');schedule();};
+  document.getElementById('q74openHab').onclick=openHabModal;
+  document.getElementById('q74openArk').onclick=function(){var x=document.getElementById('btnArkL');if(x)x.click();};
+  ['A','B'].forEach(function(s){
+    var el=document.getElementById('q74m'+s);
+    if(el)el.oninput=function(){
+      lopManual[s]=this.value.toUpperCase().trim();
+      Jset('q74_lop_manual',lopManual);
+      var err=document.getElementById('q74mErr'),bad=[];
+      ['A','B'].forEach(function(k){if(lopManual[k]&&!parseLopCode(lopManual[k]))bad.push(k);});
+      if(err)err.textContent=bad.length?(pick(T.badCode)+': '+bad.join(', ')):'';
+      schedule();
+    };
+  });
+}
+function syncOld(){
+  var flags=Jget('q7_flags',{att:false,hab:false,lop:false});
+  ['ATT','HAB','LOP'].forEach(function(k){
+    var el=document.getElementById('q7Chk'+k);
+    if(el)el.checked=!!flags[k.toLowerCase()];
+  });
+  var old=document.getElementById('q7ChkARKL');
+  if(old){var l=old.closest('label');if(l)l.style.display='none';old.checked=false;old.onchange=null;}
+  LSs('arkl_flag','0');
+}
+
+/* ---------- habit modal ---------- */
+var hov=null;
+function openHabModal(){
+  if(!hov){
+    hov=document.createElement('div'); hov.className='modal-overlay'; hov.id='q74HabOv';
+    hov.innerHTML='<div class="modal"><button class="modal-close" id="q74HabClose">✕</button><h2>🏠 UF-8 · '+esc(pick(T.openHab))+'</h2><div id="q74HabBody"></div></div>';
+    document.body.appendChild(hov);
+    hov.addEventListener('click',function(e){if(e.target===hov)closeHab();});
+    document.getElementById('q74HabClose').addEventListener('click',closeHab);
+  }
+  hov.classList.add('open'); document.body.style.overflow='hidden'; drawHab();
+}
+function closeHab(){if(hov)hov.classList.remove('open');document.body.style.overflow='';schedule();}
+function drawHab(){
+  var body=document.getElementById('q74HabBody'); if(!body)return;
+  var list=allHabits();
+  var h='<table class="compat-table"><tr><th>'+esc(pick({ru:'Привычка',en:'Habit',es:'Hábito',fr:'Habitude',zh:'习惯'}))+'</th><th>A</th><th>B</th><th>'+esc(pick(T.imp))+'</th></tr>';
+  list.forEach(function(x){
+    var v=valsOf(x);
+    h+='<tr><td style="color:#fff;font-weight:700;">'+esc(pick(x.n));
+    if(x.custom){
+      h+='<br><input data-hname="'+x.id+'" value="'+esc(x.n.ru)+'" placeholder="'+esc(pick(T.namePh))+'" style="margin-top:4px;background:#111;color:#fff;border:1px solid #444;border-radius:8px;padding:4px;width:140px;">';
+      h+='<br><select data-hkind="'+x.id+'" style="margin-top:4px;background:#111;color:#fff;border:1px solid #444;border-radius:8px;padding:4px;font-size:0.7rem;">';
+      h+='<option value="S"'+(x.k==='S'?' selected':'')+'>'+esc(pick(T.kS))+'</option>';
+      h+='<option value="D"'+(x.k==='D'?' selected':'')+'>'+esc(pick(T.kD))+'</option></select>';
+      h+='<br><button type="button" class="btn btn-danger" data-hdel="'+x.id+'" style="margin-top:4px;padding:3px 8px;font-size:0.68rem;">'+esc(pick(T.del))+'</button>';
+    }
+    h+='</td>';
+    ['a','b'].forEach(function(side){
+      h+='<td><select data-hv="'+x.id+'" data-side="'+side+'" style="background:#111;color:#fff;border:1px solid #444;border-radius:8px;padding:6px;">';
+      x.o.forEach(function(op,i){h+='<option value="'+i+'"'+(v[side]===i?' selected':'')+'>'+esc(pick(op))+'</option>';});
+      h+='</select></td>';
+    });
+    h+='<td>';
+    if(x.lock){h+='<span style="color:#ff9f43;font-size:0.72rem;">🔒 '+esc(pick(T.locked))+'</span>';}
+    else{
+      h+='<select data-himp="'+x.id+'" style="background:#111;color:#fff;border:1px solid #22d3ee66;border-radius:8px;padding:6px;">';
+      for(var i=0;i<5;i++)h+='<option value="'+i+'"'+(impOf(x)===i?' selected':'')+'>'+esc(pick(T['w'+i]))+'</option>';
+      h+='</select>';
+    }
+    h+='</td></tr>';
+  });
+  h+='</table>';
+  h+='<div style="text-align:center;margin:12px 0;"><button class="btn" id="q74Add"'+(habCfg.custom.length>=MAXCUSTOM?' disabled':'')+'>'+esc(pick(T.add))+' ('+habCfg.custom.length+'/'+MAXCUSTOM+')</button></div>';
+  h+='<div id="q74HabOut"></div>';
+  body.innerHTML=h;
+
+  body.querySelectorAll('[data-hv]').forEach(function(s){s.onchange=function(){
+    var id=this.getAttribute('data-hv'),side=this.getAttribute('data-side');
+    if(!habCfg.vals[id])habCfg.vals[id]={a:0,b:0};
+    habCfg.vals[id][side]=Number(this.value); saveHab(); habOut();
+  };});
+  body.querySelectorAll('[data-himp]').forEach(function(s){s.onchange=function(){
+    habCfg.imp[this.getAttribute('data-himp')]=Number(this.value); saveHab(); habOut();
+  };});
+  body.querySelectorAll('[data-hname]').forEach(function(inp){inp.oninput=function(){
+    var id=this.getAttribute('data-hname'),val=this.value;
+    habCfg.custom.forEach(function(c){if(c.id===id)c.name=val;}); saveHab(); habOut();
+  };});
+  body.querySelectorAll('[data-hkind]').forEach(function(s){s.onchange=function(){
+    var id=this.getAttribute('data-hkind'),k=this.value;
+    habCfg.custom.forEach(function(c){if(c.id===id)c.k=k;});
+    habCfg.vals[id]={a:k==='S'?1:0,b:k==='S'?1:0};
+    saveHab(); drawHab();
+  };});
+  body.querySelectorAll('[data-hdel]').forEach(function(btn){btn.onclick=function(){
+    var id=this.getAttribute('data-hdel');
+    habCfg.custom=habCfg.custom.filter(function(c){return c.id!==id;});
+    delete habCfg.vals[id]; delete habCfg.imp[id];
+    saveHab(); drawHab();
+  };});
+  var add=document.getElementById('q74Add');
+  if(add)add.onclick=function(){
+    if(habCfg.custom.length>=MAXCUSTOM){alert(pick(T.max15));return;}
+    var id='C'+Date.now().toString(36)+Math.floor(Math.random()*99);
+    habCfg.custom.push({id:id,name:'',k:'S'});
+    habCfg.vals[id]={a:1,b:1}; habCfg.imp[id]=2;
+    saveHab(); drawHab();
+  };
+  habOut();
+}
+function habOut(){
+  var out=document.getElementById('q74HabOut'); if(!out)return;
+  var r=computeHAB74(),cc=col(r.score);
+  var h='<div class="compat-overall"><div style="color:#aaa;">UF-8 score (0–100)</div>'+
+    '<div class="qci" style="font-size:2rem;color:'+cc+';">'+r.score.toFixed(1)+'</div>'+
+    '<div class="uf-bar" style="max-width:420px;margin:8px auto;"><div class="uf-fill" style="width:'+r.score.toFixed(1)+'%;background:'+cc+';"></div></div>'+
+    '<div style="color:'+(r.delta>=0?'#6bcb77':'#ff6b6b')+';font-weight:800;">'+sgn(r.delta)+' '+esc(pick(T.pts))+'</div>'+
+    '<table class="compat-table"><tr><th>'+esc(pick({ru:'Привычка',en:'Habit',es:'Hábito',fr:'Habitude',zh:'习惯'}))+'</th><th>'+esc(pick(T.imp))+'</th><th>'+esc(pick(T.delta))+'</th></tr>';
+  r.rows.forEach(function(x){
+    h+='<tr><td>'+esc(x.name)+'</td><td style="color:#8fb8c8;font-size:0.72rem;">'+(x.lock?'🔒 ':'')+esc(pick(T['w'+x.imp]))+'</td><td style="color:'+(x.c>=0?'#6bcb77':'#ff6b6b')+';font-weight:800;">'+(x.c>0?'+':'')+x.c.toFixed(2)+'</td></tr>';
+  });
+  h+='</table>';
+  r.warnings.forEach(function(w){h+='<div style="color:#ff6b6b;font-weight:800;margin-top:6px;">⛔ '+esc(w)+'</div>';});
+  h+='</div>';
+  out.innerHTML=h;
+}
+
+/* ---------- results injection ---------- */
+function cardHTML(id,name,score,delta,ref,gray){
+  var cc=gray?'#555':col(score);
+  return '<div class="uf-card" id="'+id+'"><div class="uf-head"><span class="uf-name">'+esc(name)+'</span>'+
+    '<span class="uf-score" style="color:'+cc+';">'+(gray?'—':score.toFixed(1))+'</span></div>'+
+    '<div class="uf-bar"><div class="uf-fill" style="width:'+(gray?0:c100(score)).toFixed(1)+'%;background:'+cc+';"></div></div>'+ref+
+    (gray?'':'<div class="uf-ref" style="color:#bcd6f5;margin-top:6px;">💡 '+esc(pick(T.delta))+': <strong style="color:'+(delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(delta)+'</strong> '+esc(pick(T.pts))+'</div>')+'</div>';
+}
+function apply(){
+  var R=window.QFTM7_RESULT; if(!R||typeof R.final!=='number')return;
+  var flags=Jget('q7_flags',{att:false,hab:false,lop:false});
+  var cards=document.getElementById('q7UfCards');
+  var hab=flags.hab?computeHAB74():null;
+  var lop=flags.lop?computeLOP74():null;
+  var ark=computeARK74();
+
+  /* remove our previous cards + rows */
+  ['q74c8card','q74c9card','q74c10card','arklUf10Card'].forEach(function(id){var e=document.getElementById(id);if(e)e.remove();});
+  document.querySelectorAll('.q74row,.arkl-layer-row,.arkl-hotfix-layer-row').forEach(function(e){e.remove();});
+
+  /* replace original HAB / LOP cards (2nd and 3rd when ATT on, else shift) */
+  if(cards){
+    var kids=cards.children, idx=0, map=[];
+    if(flags.att)map.push(null);
+    if(flags.hab)map.push('hab');
+    if(flags.lop)map.push('lop');
+    for(var i=0;i<map.length&&i<kids.length;i++){
+      if(map[i]==='hab'&&hab){
+        kids[i].outerHTML=cardHTML('q74c8card',pick(T.uf8name),hab.score,hab.delta,
+          '<div class="uf-ref">'+esc(pick(T.uf8plain))+'</div><div class="uf-ref">Σ = '+hab.S.toFixed(2)+' / max '+hab.posMax.toFixed(2)+(hab.warnings.length?' · ⛔ '+hab.warnings.length:'')+'</div>',false);
+        break;
+      }
+    }
+    kids=cards.children;
+    for(var j=0;j<map.length&&j<kids.length;j++){
+      if(map[j]==='lop'){
+        if(lop){
+          kids[j].outerHTML=cardHTML('q74c9card',pick(T.uf9name),lop.score,lop.delta,
+            '<div class="uf-ref">'+esc(pick(T.uf9plain))+'</div><div class="uf-ref">A: <strong>'+esc(lop.A.code)+'</strong> ('+esc(pick(lop.srcA==='manual'?T.srcManual:T.srcTest))+') · B: <strong>'+esc(lop.B.code)+'</strong> ('+esc(pick(lop.srcB==='manual'?T.srcManual:T.srcTest))+') · H gap '+lop.zGap+'</div>',false);
+        }else{
+          kids[j].outerHTML=cardHTML('q74c9card',pick(T.uf9name),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+esc(pick(T.noData))+'</div>',true);
+        }
+        break;
+      }
+    }
+    if(ark){
+      var ref='<div class="uf-ref">'+esc(pick(T.uf10plain))+'</div><div class="uf-ref">A: <strong style="color:'+arkCol(ark.tA)+'">'+ark.tA+'</strong> ('+ark.sA.toFixed(1)+') → '+sgn(ark.pA)+' · B: <strong style="color:'+arkCol(ark.tB)+'">'+ark.tB+'</strong> ('+ark.sB.toFixed(1)+') → '+sgn(ark.pB)+' · extra '+sgn(ark.extra)+'</div>';
+      cards.insertAdjacentHTML('beforeend',cardHTML('q74c10card',pick(T.uf10name),ark.score,ark.delta,ref,false));
+    }else if(arkFlag()){
+      cards.insertAdjacentHTML('beforeend',cardHTML('q74c10card',pick(T.uf10name),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+esc(pick(T.noData))+'</div>',true));
+    }
+  }
+
+  /* final math: swap old deltas for new ones */
+  var final=R.final;
+  if(flags.hab&&R.hab&&typeof R.hab.delta==='number'&&hab)final=final-R.hab.delta+hab.delta;
+  if(flags.lop&&R.lop&&typeof R.lop.delta==='number'&&lop)final=final-R.lop.delta+lop.delta;
+  if(ark)final+=ark.delta;
+
+  var cc=col(final);
+  var num=document.querySelector('#q7TopScore .q7ts-num');
+  if(num){num.textContent=final.toFixed(3);num.style.color=cc;num.style.textShadow='0 0 16px '+cc;}
+  var vd=document.querySelector('#q7TopScore .q7ts-verdict');
+  if(vd){vd.textContent=verdict(final);vd.style.color=cc;}
+  var chips=document.querySelector('#q7TopScore .q7ts-chips');
+  if(chips){
+    var arr=[];
+    if(R.att)arr.push('UF-7 '+sgn(R.att.delta));
+    if(hab)arr.push('UF-8 '+sgn(hab.delta));
+    if(lop)arr.push('UF-9 '+sgn(lop.delta));
+    if(ark)arr.push('UF-10 '+sgn(ark.delta));
+    chips.textContent=arr.length?arr.join(' · '):'UF-1…UF-6';
+  }
+  var ov=document.getElementById('compatOverall');
+  if(ov){
+    var base=typeof R.base==='number'?R.base:final;
+    var ranges=pick(T.base)+': '+base.toFixed(3);
+    if(typeof R.uf6==='number')ranges+=' · UF-6: '+R.uf6.toFixed(3);
+    ov.innerHTML='<div class="compat-overall"><div style="color:#22d3ee;font-size:0.8rem;font-weight:900;">⚙️ '+esc(pick(T.final))+'</div>'+
+      '<div class="qci" style="color:'+cc+';text-shadow:0 0 14px '+cc+';">'+final.toFixed(3)+'</div>'+
+      '<div class="verdict" style="color:'+cc+';">'+esc(verdict(final))+'</div>'+
+      '<div class="ranges">'+ranges+'</div></div>';
+  }
+
+  /* layer table */
+  var out=document.getElementById('q7Out');
+  if(out){
+    var tbl=out.querySelector('table.compat-table');
+    if(tbl){
+      tbl.querySelectorAll('tr').forEach(function(tr){
+        var tx=tr.textContent||'';
+        if(tx.indexOf('UF-8')>=0&&hab)tr.innerHTML='<td>UF-8 HAB</td><td>'+hab.score.toFixed(1)+' → <strong style="color:'+(hab.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(hab.delta)+'</strong></td>';
+        if(tx.indexOf('UF-9')>=0)tr.innerHTML=lop?('<td>UF-9 LOP</td><td>'+lop.score.toFixed(1)+' → <strong style="color:'+(lop.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(lop.delta)+'</strong> · '+esc(lop.A.code)+'×'+esc(lop.B.code)+'</td>'):('<td>UF-9 LOP</td><td style="color:#ffd93d;">'+esc(pick(T.noData))+'</td>');
+      });
+      if(arkFlag()){
+        var tr=document.createElement('tr'); tr.className='q74row';
+        tr.innerHTML=ark?('<td>UF-10 ARKL</td><td>'+ark.score.toFixed(1)+' → <strong style="color:'+(ark.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sgn(ark.delta)+'</strong> · '+ark.tA+'×'+ark.tB+'</td>'):('<td>UF-10 ARKL</td><td style="color:#ffd93d;">'+esc(pick(T.noData))+'</td>');
+        tbl.appendChild(tr);
+      }
+      if(ark&&ark.notes.length){
+        ark.notes.forEach(function(n){out.insertAdjacentHTML('beforeend','<div style="color:#ff9f43;font-weight:800;margin-top:6px;">⚠️ '+esc(n)+'</div>');});
+      }
+      if(lop&&lop.warnings.length){
+        lop.warnings.forEach(function(w){out.insertAdjacentHTML('beforeend','<div style="color:#ff9f43;font-weight:800;margin-top:6px;">⚠️ '+esc(w)+'</div>');});
+      }
+    }
+  }
+  window.QFTM74_RESULT={base:R.base,q7:R.final,hab:hab,lop:lop,ark:ark,final:final};
+}
+
+var busy=false,tm=null;
+function run(){
+  if(busy)return; busy=true;
+  try{syncOld();renderBox();apply();}catch(e){console.warn('7.4:',e);}
+  setTimeout(function(){busy=false;},0);
+}
+function schedule(){clearTimeout(tm);tm=setTimeout(run,240);}
+
+function hook(){
+  ['btnCompatCalc','btnCompatSwap'].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener('click',function(){setTimeout(schedule,300);});});
+  ['compatAInput','compatBInput','compatNameAInput','compatNameBInput'].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener('input',function(){setTimeout(schedule,380);});});
+  ['q7ChkATT','q7ChkHAB','q7ChkLOP','edcUf6Chk'].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener('change',function(){setTimeout(schedule,300);});});
+  var tab=document.querySelector('[data-tab="compat"]'); if(tab)tab.addEventListener('click',function(){setTimeout(schedule,340);});
+  var sel=document.getElementById('languageSelect'); if(sel)sel.addEventListener('change',function(){setTimeout(function(){run();if(hov&&hov.classList.contains('open'))drawHab();},340);});
+  var ab=document.getElementById('btnArkL'); if(ab)ab.addEventListener('click',function(){setTimeout(schedule,400);});
+  setInterval(function(){syncOld();if(!document.getElementById('q74Box'))renderBox();},1600);
+  setTimeout(schedule,600);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook); else hook();
+console.log('QFTM 7.4 rebalance loaded: UF-8 custom+weights, UF-9 ×2+manual, UF-10 per-partner');
+})();
+</script>
+<!-- QFTM 7.4 REBALANCE END -->
 </body>
 </html>
