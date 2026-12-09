@@ -8676,7 +8676,6 @@ out.innerHTML=h;}
 function svgToImage(svgText){return new Promise(function(res,rej){const img=new Image();const blob=new Blob([svgText],{type:'image/svg+xml;charset=utf-8'});const url=URL.createObjectURL(blob);img.onload=function(){URL.revokeObjectURL(url);res(img);};img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('svg'));};img.src=url;});}
 function dl(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);}
 async function exportCard7(){
-renderQ7();
 var R75=window.QFTM75;if(R75&&window.QFTM7_RESULT){R75.base=window.QFTM7_RESULT.base;R75.uf6=window.QFTM7_RESULT.uf6;}
 var R=R75?{base:(window.QFTM7_RESULT&&window.QFTM7_RESULT.base)||R75.final,final:R75.final,att:R75.att,hab:R75.hab,lop:R75.lop,uf6:window.QFTM7_RESULT?window.QFTM7_RESULT.uf6:null}:window.QFTM7_RESULT;
 const codes=currentCodes();
