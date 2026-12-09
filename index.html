@@ -9900,7 +9900,7 @@ function lopSide(sd){
 function calcLOP(){
   var a=lopSide('A'),b=lopSide('B');if(!a||!b)return null;
   var A=a.r,B=b.r,M=LM[A.q]&&LM[A.q][B.q];if(M==null)return null;
-  var dev=M-50,mag=Math.sqrt(SEV[cl(A.n,1,4)-1]*SEV[cl(B.n,1,4)-1]);var ps=dev>=0?50+dev*mag:50+dev*(2-mag);
+  var ps=50+(M-50)*Math.sqrt(SEV[cl(A.n,1,4)-1]*SEV[cl(B.n,1,4)-1]);
   var al=100-Math.abs(A.H-B.H),lv=(A.H+B.H)/2,zg=Math.abs(A.zi-B.zi);
   var sc=c100(0.35*ps+0.65*(0.5*al+0.5*lv)-zg*12-((A.zi<=1&&B.zi<=1)?8:0));
   return {score:sc,delta:(sc-50)*0.32,A:A,B:B,sA:a.src,sB:b.src,al:al,lv:lv,zg:zg,
