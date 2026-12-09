@@ -10907,11 +10907,11 @@ else init();
 </script>
 <!-- QFTM 7.7 THEMES END -->
 
-<!-- QFTM 7.8 SEA BATTLE START (v7 — no war on allies, non-blocking mail toggle + warning, kelp gifts, bot top below player top, elimination stat 🌊) -->
+<!-- QFTM 7.8 SEA BATTLE START (v8 — mini ally victory split, dead-bot mail fix, save/resume, Double Attack, Eternal War) -->
 <script>
 (function(){'use strict';
 /* ============================================================
-QFTM-1024 v7.8 · SEA BATTLE v7
+QFTM-1024 v7.8 · SEA BATTLE v8
 © 2026 Daniil Vasilievich Myagkov. All rights reserved.
 ============================================================ */
 var LS='qftm1024_';
@@ -10929,20 +10929,25 @@ function uid(){return Math.random().toString(36).slice(2,9);}
 var TT={
 tab:{ru:'🚢 Морской бой',en:'🚢 Sea Battle'},
 setupTitle:{ru:'🚢 Морской бой — настройка',en:'🚢 Sea Battle — setup'},
-setupDesc:{ru:'2–9 игроков. Цвет кораблей = цвет котика, рядом семейство из 16. Все выстрелы публичны; повторный клик не считается. В свой ход ВАШИ корабли скрыты. Попадание = ещё выстрел. Флот: 1×4, 2×3, 3×2, 4×1; корабли не касаются. Перетаскивайте корабли, двойной клик / «Поворот» — переворот. При 1 корабле можно сдаться (🏳️ +1%).',en:'2–9 players. Ship color = cat color + 16-family label. All shots public; repeat clicks never count. On your turn YOUR ships are hidden. A hit grants an extra shot. Fleet: 1×4, 2×3, 3×2, 4×1; ships never touch. Drag ships; double-click / "Rotate" flips. At 1 ship you may surrender (🏳️ +1%).'},
+setupDesc:{ru:'2–9 игроков. Цвет кораблей = цвет котика, рядом семейство из 16. Все выстрелы публичны; повторный клик не считается. В свой ход ВАШИ корабли скрыты. Флот: 1×4, 2×3, 3×2, 4×1; корабли не касаются. Перетаскивайте корабли, двойной клик / «Поворот» — переворот. При 1 корабле можно сдаться (🏳️ +1%). Партия сохраняется автоматически.',en:'2–9 players. Ship color = cat color + 16-family label. All shots public; repeat clicks never count. On your turn YOUR ships are hidden. Fleet: 1×4, 2×3, 3×2, 4×1; ships never touch. Drag ships; double-click / "Rotate" flips. At 1 ship you may surrender (🏳️ +1%). The game auto-saves.'},
+resume:{ru:'▶ Продолжить партию',en:'▶ Resume game'},
+stopGame:{ru:'🗑 Завершить и начать новую',en:'🗑 End & start new'},
+resumeHint:{ru:'Найдена сохранённая партия.',en:'A saved game was found.'},
 mode:{ru:'Режим',en:'Mode'},
 classic:{ru:'⚔️ Классика',en:'⚔️ Classic'},
 diplo:{ru:'🕊️ Дипломатия',en:'🕊️ Diplomacy'},
-optMini:{ru:'🤝 Мини-дипломатия (5 отношений, 1 союз, без предательств, авто-мир по КРУГАМ)',en:'🤝 Mini-diplomacy (5 relations, 1 alliance, no betrayal, auto peace by ROUNDS)'},
-optHand:{ru:'🛡 Фора защищающимся (объявил войну/предал — пропускаешь ход; против Вражды не работает)',en:'🛡 Defender handicap (declare war/betray → skip turn; not vs Enmity)'},
-optTraps:{ru:'🪤 Подводные ловушки (3 на игрока; атакующий получает урон по своей той же клетке)',en:'🪤 Sea traps (3 per player; attacker takes damage on his own same cell)'},
-optEco:{ru:'🏭 Режим экономики (ресурсы скрыты до исследования; 6 исследований/ход)',en:'🏭 Economy mode (resources hidden until explored; 6 explores/turn)'},
+optMini:{ru:'🤝 Мини-дипломатия (5 отношений, 1 союз, авто-мир по КРУГАМ, раздел победы союзников)',en:'🤝 Mini-diplomacy (5 relations, 1 alliance, auto peace by ROUNDS, ally victory split)'},
+optHand:{ru:'🛡 Фора защищающимся',en:'🛡 Defender handicap'},
+optTraps:{ru:'🪤 Подводные ловушки (3 на игрока)',en:'🪤 Sea traps (3 per player)'},
+optEco:{ru:'🏭 Режим экономики',en:'🏭 Economy mode'},
+optDouble:{ru:'⚡ Двойная атака (2 выстрела за ход; попадание даёт ещё 2; цель любая)',en:'⚡ Double Attack (2 shots per turn; a hit grants 2 more; any target)'},
+optEternal:{ru:'🔥 Вечная война (войну нельзя остановить; без мира/союза/вассалов)',en:'🔥 Eternal War (war cannot end; no peace/alliance/vassals)'},
 optMail:{ru:'📬 Всплывающая почта поверх экрана',en:'📬 Pop-up mail over the screen'},
-optMailWarn:{ru:'⚠️ Если отключить всплывающую почту, вы можете пропустить, что вашего союзника атаковали или что ваши отношения изменились. Письма будут ждать в 📬 Почте.',en:'⚠️ If you disable pop-up mail you may miss that your ally was attacked or that your relations changed. Letters will wait in 📬 Inbox.'},
-inboxPopupChk:{ru:'Открывать почту поверх экрана (иначе только значок 📬)',en:'Open mail over the screen (otherwise only the 📬 badge)'},
+optMailWarn:{ru:'⚠️ Если отключить, вы можете пропустить атаку на союзника или смену отношений. Письма ждут в 📬.',en:'⚠️ If disabled you may miss an attack on your ally or a relation change. Letters wait in 📬.'},
+inboxPopupChk:{ru:'Открывать почту поверх экрана',en:'Open mail over the screen'},
 count:{ru:'Игроков',en:'Players'},
 human:{ru:'Игрок',en:'Human'},bot:{ru:'Бот',en:'Bot'},
-name:{ru:'Имя',en:'Name'},code:{ru:'Код типа',en:'Type code'},
+name:{ru:'Имя',en:'Name'},
 start:{ru:'▶ Расставить корабли',en:'▶ Place ships'},
 place:{ru:'Расстановка флота',en:'Fleet placement'},
 left:{ru:'Осталось',en:'Left'},
@@ -10955,6 +10960,7 @@ backMenu:{ru:'← В меню',en:'← Menu'},
 pass:{ru:'📱 Передайте устройство:',en:'📱 Pass device to:'},
 turn:{ru:'Ход',en:'Turn'},
 round:{ru:'Круг',en:'Round'},
+shotsLeft:{ru:'выстрелов',en:'shots'},
 skip:{ru:'⏭ Пропустить / завершить ход',en:'⏭ Skip / end turn'},
 skipLog:{ru:'пропускает ход',en:'skips the turn'},
 again:{ru:'💥 Попадание — стреляйте ещё!',en:'💥 Hit — fire again!'},
@@ -10989,29 +10995,29 @@ act_war:{ru:'⚔️ Война',en:'⚔️ War'},act_peace:{ru:'🕊 Мир',en:
 act_vassal:{ru:'👑 Подчинить',en:'👑 Subjugate'},
 act_submit:{ru:'🙇 Подчиниться',en:'🙇 Submit'},
 act_gift:{ru:'🎁 Подарок 10🌿',en:'🎁 Gift 10🌿'},
-act_msg:{ru:'✉️',en:'✉️'},
 send:{ru:'Отправить',en:'Send'},msgPh:{ru:'Сообщение…',en:'Message…'},
 accept:{ru:'✔ Принять',en:'✔ Accept'},reject:{ru:'✖ Отклонить',en:'✖ Reject'},ok:{ru:'Ок',en:'OK'},
 yes:{ru:'Да',en:'Yes'},no:{ru:'Нет',en:'No'},
-confirmExit:{ru:'Выйти в меню? Прогресс боя будет потерян.',en:'Exit to menu? Battle progress will be lost.'},
-confirmSurrender:{ru:'Вы уверены, что хотите сдаться? Вы получите 1% победы, ходы закончатся, поле станет серым.',en:'Are you sure you want to surrender? You get 1% victory, turns end, board turns grey.'},
+confirmExit:{ru:'Выйти в меню? Партия сохранится — её можно продолжить.',en:'Exit to menu? The game is saved and can be resumed.'},
+confirmStop:{ru:'Завершить сохранённую партию безвозвратно?',en:'Permanently end the saved game?'},
+confirmSurrender:{ru:'Вы уверены, что хотите сдаться? +1% победы, ходы закончатся, поле станет серым.',en:'Surrender? +1% victory, turns end, board turns grey.'},
 surrender:{ru:'🏳️ Сдаться (1%)',en:'🏳️ Surrender (1%)'},
 surrenderLog:{ru:'сдался(ась) (🏳️ +1%)',en:'surrendered (🏳️ +1%)'},
 surrendered:{ru:'сдался',en:'surrendered'},
 prop_alliance:{ru:'предлагает союз',en:'proposes an alliance'},
 prop_peace:{ru:'предлагает мир',en:'proposes peace'},
-prop_vassal:{ru:'требует, чтобы ты стал его вассалом (он — сюзерен, ты — вассал)',en:'demands you become their vassal (they are suzerain, you are vassal)'},
-prop_submit:{ru:'просит стать твоим вассалом (ты — сюзерен, он — вассал)',en:'asks to become your vassal (you are suzerain, they are vassal)'},
+prop_vassal:{ru:'требует, чтобы ты стал его вассалом (он — сюзерен, ты — вассал)',en:'demands you become their vassal (they suzerain, you vassal)'},
+prop_submit:{ru:'просит стать твоим вассалом (ты — сюзерен, он — вассал)',en:'asks to become your vassal (you suzerain, they vassal)'},
 send_vassal:{ru:'📨 Отправлено требование подчинения игроку',en:'📨 Sent a submission demand to player'},
 send_submit:{ru:'📨 Отправлена просьба стать вассалом игрока',en:'📨 Sent a request to become vassal of player'},
 send_alliance:{ru:'📨 Отправлено предложение союза игроку',en:'📨 Sent an alliance offer to player'},
 send_peace:{ru:'📨 Отправлено предложение мира игроку',en:'📨 Sent a peace offer to player'},
 giftLog:{ru:'подарил(а) 10🌿 игроку',en:'gifted 10🌿 to player'},
 giftMail:{ru:'🎁 Вам подарили 10🌿 от',en:'🎁 You received 10🌿 from'},
-giftOnce:{ru:'Подарок можно отправить только раз в круг',en:'You can send a gift only once per round'},
-giftNeed:{ru:'Нужно 10🌿 и отношения Дружба / Союз / Вассал',en:'Need 10🌿 and Friendship / Alliance / Vassal relations'},
-botPhrase1:{ru:'Ну же... сдавайся, будешь моим вассалом, это лучше чем остаться без кораблей!',en:'Come on... surrender, become my vassal — it is better than being left with no ships!'},
-botPhrase2:{ru:'Предлагаю стать моим вассалом, в обмен даю защиту и прекращаю нападать',en:'I offer you to become my vassal; in exchange I grant protection and stop attacking'},
+giftOnce:{ru:'Подарок раз в круг',en:'Gift once per round'},
+giftNeed:{ru:'Нужно 10🌿 и Дружба/Союз/Вассал',en:'Need 10🌿 and Friendship/Alliance/Vassal'},
+botPhrase1:{ru:'Ну же... сдавайся, будешь моим вассалом, это лучше чем остаться без кораблей!',en:'Come on... surrender, become my vassal — better than losing all ships!'},
+botPhrase2:{ru:'Предлагаю стать моим вассалом, в обмен даю защиту и прекращаю нападать',en:'Become my vassal; I grant protection and stop attacking'},
 botYes:{ru:'принял предложение',en:'accepted the proposal'},
 botNo:{ru:'отклонил предложение',en:'rejected the proposal'},
 allyMade:{ru:'заключили союз',en:'formed an alliance'},
@@ -11023,18 +11029,18 @@ cascade:{ru:'вступает в войну против',en:'enters the war aga
 peaceMade:{ru:'заключили мир',en:'made peace'},
 miniPeace:{ru:'авто-мир',en:'auto peace'},
 vassalMade:{ru:'стал вассалом',en:'became a vassal of'},
-msgFrom:{ru:'Сообщение от',en:'Message from'},
 inboxEmpty:{ru:'Почта пуста.',en:'Inbox is empty.'},
 newMail:{ru:'📬 Новое письмо',en:'📬 New mail'},
 stale:{ru:'Предложение устарело',en:'Proposal no longer valid'},
 allyBlock:{ru:'Нельзя атаковать союзника.',en:'Cannot attack an ally.'},
 allyWarBlock:{ru:'Нельзя объявить войну союзнику.',en:'Cannot declare war on an ally.'},
 bondBlock:{ru:'Нельзя атаковать сюзерена/вассала.',en:'Cannot attack suzerain/vassal.'},
-needWar:{ru:'Сначала объявите войну в меню Дипломатии!',en:'Declare war in the Diplomacy menu first!'},
+needWar:{ru:'Сначала объявите войну!',en:'Declare war first!'},
+eternalBlock:{ru:'Вечная война: мир/союз/вассалитет невозможны.',en:'Eternal War: peace/alliance/vassalage impossible.'},
 alreadyShot:{ru:'Сюда уже стреляли',en:'Already shot here'},
-handicap:{ru:'Фора защищающимся: ход пропущен',en:'Defender handicap: turn skipped'},
+handicap:{ru:'Фора: ход пропущен',en:'Handicap: turn skipped'},
 shareTitle:{ru:'🏆 Распределение победы',en:'🏆 Victory distribution'},
-shareHint:{ru:'% для каждого выжившего (сумма 100). Вассал не созывает. После 7-го круга.',en:'% per survivor (sum 100). Vassal cannot convene. After round 7.'},
+shareHint:{ru:'% для каждого выжившего (сумма 100). После 7-го круга.',en:'% per survivor (sum 100). After round 7.'},
 sum:{ru:'Сумма',en:'Sum'},submit:{ru:'📨 На голосование',en:'📨 To vote'},
 voteTitle:{ru:'🗳 Голосование',en:'🗳 Vote'},
 voteHint:{ru:'Все выжившие должны согласиться. Один ✖ — отмена.',en:'All survivors must agree. One ✖ cancels.'},
@@ -11052,39 +11058,36 @@ rules:{ru:'Клик — поставить корабль. Перетаскив�
 rights:{ru:'© 2026 Daniil Vasilievich Myagkov · QFTM-1024 v7.8 · All rights reserved.',en:'© 2026 Daniil Vasilievich Myagkov · QFTM-1024 v7.8 · All rights reserved.'},
 botReply:{ru:['Принято к сведению.','Посмотрим, что скажут пушки.','Твои слова замечены.'],en:['Noted.','We shall see what the guns say.','Your words are noted.']},
 vassalOf:{ru:'вассал',en:'vassal of'},suzerain:{ru:'сюзерен',en:'suzerain'},
-publicNote:{ru:'👁 Все попадания видны всем. Свои корабли в свой ход скрыты.',en:'👁 All hits visible to everyone. Your own ships are hidden on your turn.'},
+publicNote:{ru:'👁 Все попадания видны всем. Свои корабли в свой ход скрыты.',en:'👁 All hits visible to everyone. Your own ships hidden on your turn.'},
 fleetLeft:{ru:'Флот',en:'Fleet'},
-/* economy */
 ecoTitle:{ru:'🏭 Экономика',en:'🏭 Economy'},
 res_kelp:{ru:'Ламинарии',en:'Kelp'},res_fish:{ru:'Рыба',en:'Fish'},res_crab:{ru:'Крабы',en:'Crabs'},res_iron:{ru:'Железо',en:'Iron'},res_pearl:{ru:'Жемчуг',en:'Pearl'},
 sell:{ru:'Продать',en:'Sell'},
 explore:{ru:'🔍 Исследовать',en:'🔍 Explore'},
-exploreHint:{ru:'6 исследований за ход; после первого атака недоступна. Ресурсы скрыты до исследования.',en:'6 explores per turn; after the first, attacks are locked. Resources hidden until explored.'},
+exploreHint:{ru:'6 исследований за ход; после первого атака недоступна. Ресурсы скрыты до исследования.',en:'6 explores per turn; after the first, attacks locked. Resources hidden until explored.'},
 ecoCellHint:{ru:'Нажми на СВОЮ исследованную клетку, чтобы добывать или улучшать (+1/+3/+6/+10).',en:'Click your OWN explored cell to extract or upgrade (+1/+3/+6/+10).'},
-extract:{ru:'⛏ Добывать (+1/ход)',en:'⛏ Extract (+1/turn)'},
+extract:{ru:'⛏ Добывать',en:'⛏ Extract'},
 upgrade:{ru:'★ Улучшить',en:'★ Upgrade'},
-upgHint:{ru:'Улучшения: +1/+3/+6/+10 (4 макс). Цена:',en:'Upgrades: +1/+3/+6/+10 (max 4). Cost:'},
-shield:{ru:'🛡 Щит (5 железа, навсегда)',en:'🛡 Shield (5 iron, forever)'},
-protect:{ru:'🔰 Защита (12 железа, 3 хода; 2 за игру)',en:'🔰 Protection (12 iron, 3 turns; 2 per game)'},
-strong:{ru:'💥 Сильная атака (15 железа, 3 выстрела; 5 за игру)',en:'💥 Strong attack (15 iron, 3 shots; 5 per game)'},
-sub:{ru:'🚀 Подлодка (20 железа)',en:'🚀 Submarine (20 iron)'},
-subHint:{ru:'Подлодка бьёт ВЕСЬ горизонтальный ряд А–К. Выбери номер ряда 1–10.',en:'Submarine hits the WHOLE horizontal row A–K. Pick row number 1–10.'},
-power:{ru:'☄️ Мощная атака (50 ламинарий, 6×6)',en:'☄️ Powerful attack (50 kelp, 6×6)'},
-powerHint:{ru:'Выбери цель, ряд и колонку левого верхнего угла области 6×6. Все объявят тебе войну.',en:'Pick target, row and column of the 6×6 area top-left corner. Everyone declares war on you.'},
+upgHint:{ru:'Улучшения +1/+3/+6/+10. Цена:',en:'Upgrades +1/+3/+6/+10. Cost:'},
+shield:{ru:'🛡 Щит (5⛓)',en:'🛡 Shield (5⛓)'},
+protect:{ru:'🔰 Защита (12⛓, 3 хода)',en:'🔰 Protection (12⛓, 3 turns)'},
+strong:{ru:'💥 Сильная (15⛓, 3 выстрела)',en:'💥 Strong (15⛓, 3 shots)'},
+sub:{ru:'🚀 Подлодка (20⛓)',en:'🚀 Submarine (20⛓)'},
+subHint:{ru:'Подлодка бьёт ВЕСЬ ряд А–К. Выбери ряд 1–10.',en:'Submarine hits the WHOLE row A–K. Pick row 1–10.'},
+power:{ru:'☄️ Мощная (50🌿, 6×6)',en:'☄️ Powerful (50🌿, 6×6)'},
+powerHint:{ru:'Цель + ряд + колонка угла 6×6. Все объявят тебе войну.',en:'Target + row + column of 6×6 corner. Everyone declares war on you.'},
 trap:{ru:'🪤 Ловушка',en:'🪤 Trap'},
-trapHint:{ru:'3 ловушки. Атакующий вашу ловушку получает урон по своей той же клетке.',en:'3 traps. An attacker hitting your trap takes damage on his own same cell.'},
-trapFire:{ru:'попался на ловушку! Урон по своей клетке',en:'hit a trap! Damage on his own cell'},
+trapHint:{ru:'3 ловушки; атакующий получает урон по своей той же клетке.',en:'3 traps; attacker takes damage on his own same cell.'},
+trapFire:{ru:'попался на ловушку!',en:'hit a trap!'},
 row:{ru:'Ряд',en:'Row'},col:{ru:'Колонка',en:'Column'},target:{ru:'Цель',en:'Target'},
 noRes:{ru:'Нет ресурса',en:'No resource'},
-explored:{ru:'исследовано',en:'explored'},
-extracting:{ru:'добывается',en:'extracting'},
-shielded:{ru:'щит',en:'shield'},
-protected:{ru:'защита',en:'protection'},
+explored:{ru:'исследовано',en:'explored'},extracting:{ru:'добывается',en:'extracting'},
+shielded:{ru:'щит',en:'shield'},protected:{ru:'защита',en:'protection'},
 blocked:{ru:'ЗАЩИТА! урон не прошёл',en:'PROTECTED! no damage'},
 resDestroyed:{ru:'ресурс уничтожен',en:'resource destroyed'},
 subLog:{ru:'подлодка уничтожила ряд',en:'submarine destroyed row'},
-powerLog:{ru:'мощная атака 6×6! Все объявляют войну',en:'powerful 6×6 attack! Everyone declares war on'},
-strongOn:{ru:'сильная атака активна (3 выстрела)',en:'strong attack active (3 shots)'},
+powerLog:{ru:'мощная атака 6×6! Все объявляют войну',en:'powerful 6×6! Everyone declares war on'},
+strongOn:{ru:'сильная атака активна',en:'strong attack active'},
 ecoIncome:{ru:'доход',en:'income'},
 cellTitle:{ru:'Клетка',en:'Cell'},
 modeOn:{ru:'режим',en:'mode'},
@@ -11149,11 +11152,10 @@ f.total=Math.round((f.total+pct)*10)/10;f.games++;f.elims+=(+elims||0);f.last=ne
 }
 
 /* ---------------- state ---------------- */
-var SB={phase:'setup',mode:'classic',opt:{mini:false,handicap:false,traps:false,economy:false,mailPopup:true},count:4,cfg:[],players:[],placeIdx:0,cur:0,round:1,turnCount:0,
+var SB={phase:'setup',mode:'classic',opt:{mini:false,handicap:false,traps:false,economy:false,mailPopup:true,double:false,eternal:false},count:4,cfg:[],players:[],placeIdx:0,cur:0,round:1,turnCount:0,shotsLeft:1,
 orient:'h',sel:4,selShip:null,drag:null,log:[],chain:false,lock:false,victory:null,rel:{},inbox:{},share:null,shareDraft:null,
 token:0,turnSerial:0,autoShown:{},vcd:{},mode2:null,allianceRejected:{}};
-SB.opt=J('sb_opt',SB.opt)||SB.opt;
-if(typeof SB.opt.mailPopup!=='boolean')SB.opt.mailPopup=true;
+var so=J('sb_opt',null);if(so){for(var ok in SB.opt)if(typeof so[ok]==='boolean')SB.opt[ok]=so[ok];}
 SB.cfg=J('sb_cfg',null)||defaultCfg();
 SB.mode=g('sb_mode')||'classic';
 SB.count=cl(parseInt(g('sb_count')||'4',10)||4,2,9);
@@ -11170,6 +11172,27 @@ function laterPlace(fn,ms){var tk=SB.token;setTimeout(function(){if(tk===SB.toke
 function diploOn(){return SB.mode==='diplo';}
 function miniOn(){return SB.mode==='classic'&&SB.opt.mini;}
 function anyDiplo(){return diploOn()||miniOn();}
+function eternalWar(a,b){return diploOn()&&SB.opt.eternal&&R(a,b).st==='war';}
+
+/* ---------------- save / resume ---------------- */
+function saveGame(){
+if(SB.phase!=='battle'&&SB.phase!=='place')return;
+W('sb_save',{phase:SB.phase,mode:SB.mode,opt:SB.opt,count:SB.count,cfg:SB.cfg,players:SB.players,rel:SB.rel,inbox:SB.inbox,round:SB.round,cur:SB.cur,turnCount:SB.turnCount,shotsLeft:SB.shotsLeft,log:SB.log,placeIdx:SB.placeIdx,orient:SB.orient,sel:SB.sel,vcd:SB.vcd,allianceRejected:SB.allianceRejected,autoShown:SB.autoShown});
+}
+function clearSave(){try{localStorage.removeItem(LS+'sb_save');}catch(e){}}
+function hasSave(){var x=J('sb_save',null);return !!(x&&(x.phase==='battle'||x.phase==='place')&&x.players&&x.players.length);}
+function resumeGame(){
+var x=J('sb_save',null);if(!x||!x.players)return;
+SB.token++;
+SB.phase=x.phase;SB.mode=x.mode;SB.count=x.count;SB.cfg=x.cfg;SB.players=x.players;SB.rel=x.rel||{};SB.inbox=x.inbox||{};
+SB.round=x.round||1;SB.cur=x.cur||0;SB.turnCount=x.turnCount||0;SB.shotsLeft=x.shotsLeft||1;SB.log=x.log||[];
+SB.placeIdx=x.placeIdx||0;SB.orient=x.orient||'h';SB.sel=x.sel||4;SB.vcd=x.vcd||{};SB.allianceRejected=x.allianceRejected||{};SB.autoShown=x.autoShown||{};
+var o2=x.opt||{};for(var k in SB.opt)if(typeof o2[k]==='boolean')SB.opt[k]=o2[k];
+SB.lock=false;SB.chain=false;SB.share=null;SB.mode2=null;SB.selShip=null;SB.drag=null;SB.victory=null;
+enterSB();renderAll();
+if(SB.phase==='battle'&&plr(SB.cur)&&plr(SB.cur).mode==='bot')later(botAct,900);
+if(SB.phase==='place'&&plr(SB.placeIdx)&&plr(SB.placeIdx).mode==='bot')stepPlace();
+}
 
 /* ---------------- geometry / placement ---------------- */
 function ix(x,y){return y*N+x;}
@@ -11239,6 +11262,7 @@ function rk(a,b){return a<b?a+'|'+b:b+'|'+a;}
 function R(a,b){var k=rk(a,b);if(!SB.rel[k])SB.rel[k]={st:'neutral',sunk:{},betrayed:false,attacked:false,hadWar:false,lastAttack:null,peaceAt:null};return SB.rel[k];}
 function isBond(a,b){var A=plr(a),B=plr(b);return A.vassalOf===b||B.vassalOf===a;}
 function hasAnyAlliance(a){var r=false;SB.players.forEach(function(q){if(q.i!==a&&R(a,q.i).st==='alliance')r=true;});return r;}
+function allyOf(a){var f=null;SB.players.forEach(function(q){if(q.i!==a&&R(a,q.i).st==='alliance')f=q;});return f;}
 function relInfo(a,b){
 var r=R(a,b),A=plr(a),B=plr(b);
 if(r.st==='war')return{k:'war',c:'#ff3b3b'};
@@ -11271,6 +11295,7 @@ return A.vassalOf==null&&B.vassalOf==null;
 }
 function canVassal(suz,vas){
 var S=plr(suz),V=plr(vas),r=R(suz,vas);
+if(eternalWar(suz,vas))return false;
 return S.vassal==null&&V.vassalOf==null&&V.vassal==null&&!isBond(suz,vas)&&r.st!=='alliance';
 }
 function canGift(a,b){
@@ -11315,7 +11340,7 @@ if(rr.st!=='war'&&rr.st!=='alliance'&&!isBond(a,q.i)){rr.st='war';rr.hadWar=true
 function declareWar(a,b){
 var r=R(a,b);
 if(r.st==='war'||isBond(a,b))return false;
-if(r.st==='alliance'){toast(t(TT.allyWarBlock));return false;} /* FIX: never war on ally */
+if(r.st==='alliance'){toast(t(TT.allyWarBlock));return false;}
 var wasEnmity=r.st==='enmity';
 r.st='war';r.sunk={};r.attacked=true;r.hadWar=true;r.lastAttack=SB.round;
 logAdd('⚔️ '+plr(a).name+' '+t(TT.warLog)+' '+plr(b).name);
@@ -11328,14 +11353,6 @@ return true;
 }
 return false;
 }
-function cascadeWar(a,d){
-var def={};def[d]=1;var D=plr(d);
-if(D.vassalOf!=null)def[D.vassalOf]=1;
-if(D.vassal!=null)def[D.vassal]=1;
-SB.players.forEach(function(q){if(q.alive&&q.i!==d&&R(d,q.i).st==='alliance'){def[q.i]=1;if(q.vassal!=null)def[q.vassal]=1;}});
-delete def[a];
-Object.keys(def).forEach(function(k){var x=+k;if(x===d)return;var rr=R(a,x);if(rr.st!=='war'&&rr.st!=='alliance'&&!isBond(a,x)){rr.st='war';rr.sunk={};rr.attacked=true;rr.hadWar=true;rr.lastAttack=SB.round;logAdd('🛡 '+plr(x).name+' '+t(TT.cascade)+' '+plr(a).name);mail(x,'⚔️ '+plr(a).name+' '+t(TT.warMail)+' '+plr(d).name+' — '+t(TT.cascade)+' '+plr(a).name);}});
-}
 function betray(a,b){
 var r=R(a,b);r.betrayed=true;r.attacked=true;r.st='war';r.sunk={};r.hadWar=true;r.lastAttack=SB.round;
 logAdd('🗡 '+plr(a).name+' '+t(TT.betrayLog)+' '+plr(b).name+'!');
@@ -11343,11 +11360,13 @@ mail(b,'🗡 '+plr(a).name+' '+t(TT.betrayLog)+' '+plr(b).name);
 if(SB.opt.handicap){logAdd('🛡 '+plr(a).name+': '+t(TT.handicap));if(SB.cur===a&&SB.phase==='battle'){SB.lock=true;renderAll();later(nextPlayer,500);}}
 }
 function makePeace(a,b){
+if(eternalWar(a,b)){toast(t(TT.eternalBlock));return;}
 var r=R(a,b);var m=Math.max(r.sunk[a+'>'+b]||0,r.sunk[b+'>'+a]||0);
 r.st=r.betrayed?'enmity':(m>=2?'dislike':'distrust');r.sunk={};
 logAdd('🕊 '+plr(a).name+' & '+plr(b).name+' '+t(TT.peaceMade)+' → '+t(TT['rel_'+r.st]));
 }
 function makeVassal(suz,vas){
+if(eternalWar(suz,vas)){toast(t(TT.eternalBlock));return;}
 var S=plr(suz),V=plr(vas);S.vassal=vas;V.vassalOf=suz;
 var r=R(suz,vas);r.st='neutral';r.sunk={};r.attacked=true;
 SB.players.forEach(function(q){if(q.i!==vas&&R(vas,q.i).st==='alliance'){R(vas,q.i).st='neutral';R(vas,q.i).attacked=true;}});
@@ -11370,8 +11389,8 @@ function findItem(a,id){var f=null;(SB.inbox[a]||[]).forEach(function(x){if(x.id
 function botDecide(from,to,type){
 var B=plr(to),r=R(from,to),yes=false;
 if(type==='alliance')yes=canAlliance(from,to)&&!r.betrayed&&Math.random()<0.75;
-else if(type==='peace')yes=r.st==='war'&&(shipsLeft(B)<=shipsLeft(plr(from))||shipsLeft(B)<=2||Math.random()<0.4);
-else if(type==='vassal')yes=r.st==='war'&&shipsLeft(B)===1&&canVassal(from,to);
+else if(type==='peace')yes=!eternalWar(from,to)&&r.st==='war'&&(shipsLeft(B)<=shipsLeft(plr(from))||shipsLeft(B)<=2||Math.random()<0.4);
+else if(type==='vassal')yes=!eternalWar(from,to)&&r.st==='war'&&shipsLeft(B)===1&&canVassal(from,to);
 else if(type==='submit')yes=canVassal(to,from);
 if(yes){
 if(type==='alliance'){r.st='alliance';if(miniOn()){plr(from).allianceUsed=true;B.allianceUsed=true;}logAdd('🤝 '+plr(from).name+' & '+B.name+' '+t(TT.allyMade));}
@@ -11385,6 +11404,7 @@ if(plr(from).mode==='human')pushInbox(from,{type:'info',from:to,text:txt});
 return yes;
 }
 function sendProposal(from,to,type){
+if((type==='peace'||type==='vassal'||type==='submit')&&eternalWar(from,to)){toast(t(TT.eternalBlock));return;}
 if(plr(to).mode==='bot')botDecide(from,to,type);
 else{
 var item={type:type,from:from};
@@ -11400,7 +11420,7 @@ renderAll();
 function acceptProposal(to,item){
 var from=item.from,r=R(from,to),ok=false;
 if(item.type==='alliance'&&canAlliance(from,to)&&r.st!=='war'){r.st='alliance';if(miniOn()){plr(from).allianceUsed=true;plr(to).allianceUsed=true;}ok=true;logAdd('🤝 '+plr(from).name+' & '+plr(to).name+' '+t(TT.allyMade));}
-else if(item.type==='peace'&&r.st==='war'){makePeace(from,to);ok=true;}
+else if(item.type==='peace'&&r.st==='war'&&!eternalWar(from,to)){makePeace(from,to);ok=true;}
 else if(item.type==='vassal'&&canVassal(from,to)){makeVassal(from,to);ok=true;}
 else if(item.type==='submit'&&canVassal(to,from)){makeVassal(to,from);ok=true;}
 if(!ok)toast('⚠️ '+t(TT.stale));
@@ -11481,6 +11501,16 @@ return 'hit';
 function checkEnd(){
 if(SB.phase!=='battle')return false;
 var al=SB.players.filter(function(p){return p.alive;});
+if(miniOn()){
+if(al.length===2&&R(al[0].i,al[1].i).st==='alliance'){doVictory([{i:al[0].i,pct:50},{i:al[1].i,pct:50}]);return true;}
+if(al.length===1){
+var w=al[0],ally=allyOf(w.i);
+if(ally&&!ally.alive&&!ally.surrendered){doVictory([{i:w.i,pct:67},{i:ally.i,pct:33}]);return true;}
+doVictory([{i:w.i,pct:100}]);return true;
+}
+if(al.length===0){doVictory([]);return true;}
+return false;
+}
 if(al.length===1){doVictory([{i:al[0].i,pct:100}]);return true;}
 if(al.length===0){doVictory([]);return true;}
 return false;
@@ -11496,6 +11526,7 @@ startTurn();
 function startTurn(){
 if(SB.phase!=='battle')return;
 SB.lock=false;SB.chain=false;SB.mode2=null;SB.turnSerial++;SB.turnCount++;
+SB.shotsLeft=SB.opt.double?2:1;
 var p=plr(SB.cur);
 p.exploredThisTurn=0;
 miniPeaceTick();
@@ -11525,10 +11556,13 @@ if(diploOn()&&R(a,d).st!=='war'){toast(t(TT.needWar));return;}
 if(plr(d).incoming[i]!==0){toast(t(TT.alreadyShot));return;}
 if(miniOn()){var r=R(a,d);if(r.st!=='war'){r.st='war';r.hadWar=true;r.attacked=true;r.lastAttack=SB.round;logAdd('⚔️ '+A.name+' '+t(TT.warLog)+' '+plr(d).name);notifyWar(a,d);miniCascade(a,d);}else r.lastAttack=SB.round;}
 var res=fire(a,d,i);
+SB.shotsLeft--;
+if(res!=='miss')SB.shotsLeft+=(SB.opt.double?2:1);
+if(res==='miss'&&A.strongCharges>0)SB.shotsLeft=Math.max(SB.shotsLeft,1);
 SB.chain=res!=='miss';
 renderAll();
 if(checkEnd())return;
-if(res==='miss'&&A.strongCharges<=0){SB.lock=true;later(nextPlayer,600);}
+if(SB.shotsLeft<=0){SB.lock=true;later(nextPlayer,600);}
 }
 function humanSkip(){
 if(SB.phase!=='battle'||SB.lock||SB.share)return;
@@ -11668,15 +11702,15 @@ return pool[Math.floor(Math.random()*pool.length)];
 }
 function botDiplo(a){
 var A=plr(a);
-SB.players.forEach(function(q){if(q.alive&&q.i!==a&&R(a,q.i).st==='war'&&shipsLeft(A)<shipsLeft(q)&&shipsLeft(A)<=2&&Math.random()<0.5)sendProposal(a,q.i,'peace');});
-SB.players.forEach(function(q){if(q.alive&&q.i!==a&&R(a,q.i).st==='war'&&shipsLeft(q)===1&&canVassal(a,q.i)){var k=a+'>'+q.i;if(SB.vcd[k]!==SB.round){SB.vcd[k]=SB.round;sendProposal(a,q.i,'vassal');}}});
-if(shipsLeft(A)===1){SB.players.forEach(function(q){if(q.alive&&q.i!==a&&R(a,q.i).st==='war'&&shipsLeft(q)>shipsLeft(A)&&canVassal(q.i,a)){var k='s'+a+'>'+q.i;if(SB.vcd[k]!==SB.round){SB.vcd[k]=SB.round;if(Math.random()<0.4)sendProposal(a,q.i,'submit');}}});}
+if(!A.alive||A.surrendered)return false; /* dead bots send nothing */
+SB.players.forEach(function(q){if(q.alive&&q.i!==a&&R(a,q.i).st==='war'&&!eternalWar(a,q.i)&&shipsLeft(A)>=1&&shipsLeft(A)<shipsLeft(q)&&shipsLeft(A)<=2&&Math.random()<0.5)sendProposal(a,q.i,'peace');});
+SB.players.forEach(function(q){if(q.alive&&q.i!==a&&R(a,q.i).st==='war'&&!eternalWar(a,q.i)&&shipsLeft(q)===1&&canVassal(a,q.i)){var k=a+'>'+q.i;if(SB.vcd[k]!==SB.round){SB.vcd[k]=SB.round;sendProposal(a,q.i,'vassal');}}});
+if(shipsLeft(A)===1){SB.players.forEach(function(q){if(q.alive&&q.i!==a&&R(a,q.i).st==='war'&&!eternalWar(a,q.i)&&shipsLeft(q)>shipsLeft(A)&&canVassal(q.i,a)){var k='s'+a+'>'+q.i;if(SB.vcd[k]!==SB.round){SB.vcd[k]=SB.round;if(Math.random()<0.4)sendProposal(a,q.i,'submit');}}});}
 if(A.vassalOf==null&&SB.round>=2&&Math.random()<0.10){
 var rej=SB.allianceRejected[a]||{};
 var cand=SB.players.filter(function(q){return q.alive&&q.i!==a&&!rej[q.i]&&!hasAnyAlliance(q.i)&&canAlliance(a,q.i)&&!R(a,q.i).betrayed;});
 if(cand.length)sendProposal(a,cand[Math.floor(Math.random()*cand.length)].i,'alliance');
 }
-/* bots gift friends/allies once per round */
 if(diploOn()&&SB.opt.economy&&A.lastGiftRound!==SB.round&&A.res.kelp>=10&&Math.random()<0.25){
 var gc=SB.players.filter(function(q){return q.alive&&q.i!==a&&canGift(a,q.i);});
 if(gc.length)sendGift(a,gc[Math.floor(Math.random()*gc.length)].i);
@@ -11690,7 +11724,7 @@ if(A.mode!=='bot'||!A.alive){nextPlayer();return;}
 if(SB.lock)return;
 if(diploOn()&&SB.opt.economy&&Math.random()<0.3){
 var un=[];A.cells.forEach(function(c,i){if(c&&!c.explored)un.push(i);});
-if(un.length){var i=un[Math.floor(Math.random()*un.length)];A.cells[i].explored=true;A.cells[i].extracting=true;logAdd('🔍 '+A.name+' '+coords(i));renderAll();later(nextPlayer,600);return;}
+if(un.length){var i=un[Math.floor(Math.random()*un.length)];A.cells[i].explored=true;A.cells[i].extracting=true;logAdd('🔍⛏ '+A.name+' '+coords(i));renderAll();later(nextPlayer,600);return;}
 }
 if(anyDiplo())botDiplo(a);
 if(SB.lock)return;
@@ -11701,9 +11735,12 @@ else if(miniOn()){var r=R(a,d);if(r.st!=='war'){r.st='war';r.hadWar=true;r.attac
 var i=aiCell(a,d);
 if(i<0){logAdd('⏭ '+A.name+' '+t(TT.skipLog));renderAll();later(nextPlayer,600);return;}
 var res=fire(a,d,i);
+SB.shotsLeft--;
+if(res!=='miss')SB.shotsLeft+=(SB.opt.double?2:1);
+if(res==='miss'&&A.strongCharges>0)SB.shotsLeft=Math.max(SB.shotsLeft,1);
 renderAll();
 if(checkEnd())return;
-if(res==='miss'&&A.strongCharges<=0)later(nextPlayer,650);else later(botAct,650);
+if(SB.shotsLeft<=0)later(nextPlayer,650);else later(botAct,650);
 }
 
 /* ---------------- victory share ---------------- */
@@ -11765,7 +11802,7 @@ if(all){logAdd('🏆 '+t(TT.shareOk));doVictory(alloc);}
 else{logAdd('❌ '+t(TT.shareFail));toast('❌ '+t(TT.shareFail));renderAll();}
 }
 function doVictory(alloc){
-SB.token++;SB.phase='over';SB.share=null;
+SB.token++;SB.phase='over';SB.share=null;clearSave();
 var display=alloc.slice();
 SB.players.forEach(function(p){if(p.surrendered)display.push({i:p.i,pct:1,surr:true});});
 SB.victory=display;
@@ -11803,7 +11840,7 @@ openOv('sbConfirmOv');
 document.getElementById('sbConfYes').onclick=function(){closeOv('sbConfirmOv');var cb=confirmCb;confirmCb=null;if(cb)cb();};
 document.getElementById('sbConfNo').onclick=function(){closeOv('sbConfirmOv');confirmCb=null;};
 }
-function confirmExit(){showConfirm(t(TT.confirmExit),function(){SB.token++;leaveSB();SB.phase='setup';renderAll();});}
+function confirmExit(){showConfirm(t(TT.confirmExit),function(){saveGame();SB.token++;leaveSB();SB.phase='setup';renderAll();});}
 var toastBox=null;
 function toast(msg){
 if(!toastBox){toastBox=document.createElement('div');toastBox.id='sbToast';document.body.appendChild(toastBox);}
@@ -11823,23 +11860,23 @@ var a=SB.cur,A=plr(a),canAct=A.mode==='human'&&!SB.lock&&!SB.share;
 var h='<h2>'+e(t(miniOn()?TT.miniBtn:TT.dipBtn))+' · '+e(A.name)+'</h2>';
 SB.players.forEach(function(q){
 if(q.i===a)return;
-var ri=relInfo(a,q.i),acts=[],r=R(a,q.i),bond=isBond(a,q.i);
+var ri=relInfo(a,q.i),acts=[],r=R(a,q.i),bond=isBond(a,q.i),ew=eternalWar(a,q.i);
 if(q.alive){
 if(miniOn()){
-if(r.st==='alliance'){/* FIX: no war on ally in mini */}
+if(r.st==='alliance'){}
 else if(r.st==='war'){}
 else{acts.push('war');if(canAlliance(a,q.i))acts.push('alliance');}
 }else{
 if(r.st==='alliance'){if(isLogic(A))acts.push('betray');}
 else if(!bond){
-if(r.st==='war'){acts.push('peace');if(canVassal(a,q.i))acts.push('vassal');if(canVassal(q.i,a))acts.push('submit');}
+if(r.st==='war'){if(!ew){acts.push('peace');if(canVassal(a,q.i))acts.push('vassal');if(canVassal(q.i,a))acts.push('submit');}}
 else{acts.push('war');if(canAlliance(a,q.i))acts.push('alliance');if(canVassal(a,q.i))acts.push('vassal');if(canVassal(q.i,a)&&A.mode==='human'&&q.mode==='human')acts.push('submit');}
 }
 if(canGift(a,q.i))acts.push('gift');
 }
 }
 h+='<div class="sbdrow'+(q.alive?'':' sbdead')+'" style="border-color:'+q.color.hsl+';">'
-+'<div class="sbrow" style="margin:0;"><span class="sbrel" style="background:'+ri.c+';"></span><span style="width:30px;">'+catHTML(q.type,30,'')+'</span><div style="flex:1;min-width:0;"><strong style="color:'+q.color.bright+';">'+e(q.name)+'</strong> <span style="color:#8fa8c0;font-size:.68rem;">'+q.type+' · '+famLabel(q.type)+'</span><div style="font-size:.68rem;color:#bcd6f5;">'+e(t(TT['rel_'+ri.k]))+' · 🚢'+shipsLeft(q)+' · '+fleetStr(q)+(diploOn()&&SB.opt.economy?' · 🌿'+q.res.kelp:'')+(q.vassalOf!=null?' · '+t(TT.vassalOf)+' '+e(plr(q.vassalOf).name):'')+(q.vassal!=null?' · '+t(TT.suzerain)+': '+e(plr(q.vassal).name):'')+'</div></div></div>';
++'<div class="sbrow" style="margin:0;"><span class="sbrel" style="background:'+ri.c+';"></span><span style="width:30px;">'+catHTML(q.type,30,'')+'</span><div style="flex:1;min-width:0;"><strong style="color:'+q.color.bright+';">'+e(q.name)+'</strong> <span style="color:#8fa8c0;font-size:.68rem;">'+q.type+' · '+famLabel(q.type)+'</span><div style="font-size:.68rem;color:#bcd6f5;">'+e(t(TT['rel_'+ri.k]))+(ew?' 🔥':'')+' · 🚢'+shipsLeft(q)+' · '+fleetStr(q)+(diploOn()&&SB.opt.economy?' · 🌿'+q.res.kelp:'')+(q.vassalOf!=null?' · '+t(TT.vassalOf)+' '+e(plr(q.vassalOf).name):'')+(q.vassal!=null?' · '+t(TT.suzerain)+': '+e(plr(q.vassal).name):'')+'</div></div></div>';
 if(acts.length&&canAct){h+='<div class="sbrow" style="margin:6px 0 0;">';acts.forEach(function(k){h+='<button class="sbchip" data-act="'+k+'" data-to="'+q.i+'">'+e(t(TT['act_'+k]))+'</button>';});h+='</div>';}
 h+='</div>';
 });
@@ -11938,12 +11975,18 @@ else if(SB.phase==='place')renderPlace(el);
 else if(SB.phase==='battle')renderBattle(el);
 else renderOver(el);
 renderDrawer();renderInbox();renderEco();
+saveGame();
 var sbBtn=document.querySelector('[data-game="sb"]');if(sbBtn)sbBtn.textContent=t(TT.tab);
 }
 function rightsHTML(){return '<div style="text-align:center;color:#5a6a7a;font-size:.66rem;margin-top:12px;">'+e(t(TT.rights))+'</div>';}
 function renderSetup(el){
-var h='<div class="sbx"><div class="sbbanner" style="color:#8fd0f5;">'+e(t(TT.setupTitle))+'</div>'
-+'<div style="font-size:.78rem;color:#bcd6f5;line-height:1.6;margin-bottom:10px;">'+e(t(TT.setupDesc))+'</div>'
+var h='<div class="sbx"><div class="sbbanner" style="color:#8fd0f5;">'+e(t(TT.setupTitle))+'</div>';
+if(hasSave()){
+h+='<div style="background:#12213a;border:1px solid #4a90d9;border-radius:12px;padding:10px 14px;margin-bottom:10px;">'
++'<div style="color:#8fd0f5;font-weight:800;font-size:.82rem;margin-bottom:6px;">💾 '+e(t(TT.resumeHint))+'</div>'
++'<div class="sbrow" style="margin:0;"><button class="btn" id="sbResume">'+e(t(TT.resume))+'</button><button class="btn btn-outline" id="sbStop" style="border-color:#ff6b6b55;color:#ff6b6b;">'+e(t(TT.stopGame))+'</button></div></div>';
+}
+h+='<div style="font-size:.78rem;color:#bcd6f5;line-height:1.6;margin-bottom:10px;">'+e(t(TT.setupDesc))+'</div>'
 +'<div class="sbrow"><strong style="color:#fff;">'+e(t(TT.mode))+':</strong>'
 +'<button class="sbchip'+(SB.mode==='classic'?' sbsel':'')+'" data-mode="classic">'+e(t(TT.classic))+'</button>'
 +'<button class="sbchip'+(SB.mode==='diplo'?' sbsel':'')+'" data-mode="diplo">'+e(t(TT.diplo))+'</button></div>';
@@ -11952,8 +11995,10 @@ h+='<div class="sbrow"><label style="color:#cfe2ff;font-size:.76rem;"><input typ
 }else{
 h+='<div class="sbrow"><label style="color:#cfe2ff;font-size:.76rem;"><input type="checkbox" data-opt="handicap"'+(SB.opt.handicap?' checked':'')+'> '+e(t(TT.optHand))+'</label></div>'
 +'<div class="sbrow"><label style="color:#cfe2ff;font-size:.76rem;"><input type="checkbox" data-opt="traps"'+(SB.opt.traps?' checked':'')+'> '+e(t(TT.optTraps))+'</label></div>'
-+'<div class="sbrow"><label style="color:#cfe2ff;font-size:.76rem;"><input type="checkbox" data-opt="economy"'+(SB.opt.economy?' checked':'')+'> '+e(t(TT.optEco))+'</label></div>';
++'<div class="sbrow"><label style="color:#cfe2ff;font-size:.76rem;"><input type="checkbox" data-opt="economy"'+(SB.opt.economy?' checked':'')+'> '+e(t(TT.optEco))+'</label></div>'
++'<div class="sbrow"><label style="color:#ffd98a;font-size:.76rem;"><input type="checkbox" data-opt="eternal"'+(SB.opt.eternal?' checked':'')+'> '+e(t(TT.optEternal))+'</label></div>';
 }
+h+='<div class="sbrow"><label style="color:#cfe2ff;font-size:.76rem;"><input type="checkbox" data-opt="double"'+(SB.opt.double?' checked':'')+'> '+e(t(TT.optDouble))+'</label></div>';
 h+='<div class="sbrow"><label style="color:#cfe2ff;font-size:.76rem;"><input type="checkbox" data-opt="mailPopup"'+(SB.opt.mailPopup?' checked':'')+'> '+e(t(TT.optMail))+'</label></div>';
 if(!SB.opt.mailPopup)h+='<div style="color:#ffd93d;font-size:.72rem;margin:0 0 8px;">'+e(t(TT.optMailWarn))+'</div>';
 h+='<div class="sbrow"><strong style="color:#fff;">'+e(t(TT.count))+':</strong><select id="sbCount">';
@@ -11973,6 +12018,8 @@ h+='<div class="sbrow"><strong style="color:#fff;min-width:20px;">'+(i+1)+'.</st
 h+='<div style="text-align:center;margin-top:10px;"><button class="btn" id="sbStart">'+e(t(TT.start))+'</button></div></div>';
 h+=top30HTML(true)+botTopHTML(true)+rightsHTML();
 el.innerHTML=h;
+var rs=document.getElementById('sbResume');if(rs)rs.onclick=resumeGame;
+var st=document.getElementById('sbStop');if(st)st.onclick=function(){showConfirm(t(TT.confirmStop),function(){clearSave();renderAll();});};
 el.querySelectorAll('[data-mode]').forEach(function(b){b.onclick=function(){SB.mode=b.getAttribute('data-mode');saveCfg();renderAll();};});
 el.querySelectorAll('[data-opt]').forEach(function(c){c.onchange=function(){SB.opt[c.getAttribute('data-opt')]=c.checked;saveCfg();renderAll();};});
 document.getElementById('sbCount').onchange=function(){SB.count=cl(parseInt(this.value,10)||4,2,9);saveCfg();renderAll();};
@@ -12125,6 +12172,7 @@ var h='<div class="sbtop">'
 +'<span style="width:34px;">'+catHTML(cur.type,34,'')+'</span>'
 +'<div style="min-width:0;"><strong style="color:'+cur.color.bright+';">'+e(t(TT.turn))+': '+e(cur.name)+'</strong><div style="font-size:.66rem;color:#8fa8c0;">'+cur.type+' · '+famLabel(cur.type)+(diploOn()&&SB.opt.economy?' · 🌿'+cur.res.kelp:'')+'</div></div>'
 +'<span class="sbround">'+e(t(TT.round))+' '+SB.round+'</span>'
++'<span class="sbround" style="border-color:#ff9f43;color:#ffd98a;">🎯 '+SB.shotsLeft+' '+e(t(TT.shotsLeft))+'</span>'
 +(cur.mode==='bot'?'<span style="color:#ffd93d;font-size:.74rem;font-weight:800;">'+e(t(TT.wait))+'</span>':'')
 +(SB.chain&&humanTurn?'<span style="color:#ff9f43;font-size:.72rem;font-weight:800;">'+e(t(TT.again))+'</span>':'')
 +(cur.strongCharges>0?'<span style="color:#ff6b6b;font-size:.72rem;font-weight:800;">💥'+cur.strongCharges+'</span>':'')
@@ -12324,7 +12372,7 @@ var sel=document.getElementById('languageSelect');
 if(sel)sel.addEventListener('change',function(){if(sbBtn)sbBtn.textContent=t(TT.tab);if(inSB)renderAll();});
 }
 init();
-console.log('QFTM 7.8 Sea Battle v7 loaded (no war on allies, non-blocking mail, gifts, bot top below, 🌊 eliminations)');
+console.log('QFTM 7.8 Sea Battle v8 loaded (mini ally split, dead-bot fix, save/resume, Double Attack, Eternal War)');
 })();
 </script>
 <!-- QFTM 7.8 SEA BATTLE END -->
