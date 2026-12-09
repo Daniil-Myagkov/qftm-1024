@@ -2036,7 +2036,7 @@ animation: fadeInUp 0.3s ease;
 (function() {
   const AUTHOR = 'Daniil Vasilievich Myagkov';
   const AUTHOR_RU = 'Мягков Даниил Васильевич';
-  const VERSION = '7.5';
+  const VERSION = '7.6';
   const RIGHTS_YEAR = '2026';
 
   // ===== Storage with migration from old fftm1024_* keys =====
@@ -8677,7 +8677,7 @@ function svgToImage(svgText){return new Promise(function(res,rej){const img=new 
 function dl(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);}
 async function exportCard7(){
 renderQ7();
-var R75=window.QFTM75;
+var R75=window.QFTM75;if(R75&&window.QFTM7_RESULT){R75.base=window.QFTM7_RESULT.base;R75.uf6=window.QFTM7_RESULT.uf6;}
 var R=R75?{base:(window.QFTM7_RESULT&&window.QFTM7_RESULT.base)||R75.final,final:R75.final,att:R75.att,hab:R75.hab,lop:R75.lop,uf6:window.QFTM7_RESULT?window.QFTM7_RESULT.uf6:null}:window.QFTM7_RESULT;
 const codes=currentCodes();
 if(!R||R.final==null||!validCode(codes.A)||!validCode(codes.B)){alert(pick(TXT.needBase));return;}
@@ -8700,7 +8700,7 @@ const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
 const ctx=canvas.getContext('2d');
 ctx.fillStyle='#0a0a0a';ctx.fillRect(0,0,W,H);
 ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='700 34px "Segoe UI",Inter,system-ui,sans-serif';
-ctx.fillText('QFTM-1024 • v7.5 · '+pick(TXT.compatCardTitle),W/2,56);
+ctx.fillText('QFTM-1024 • v7.6 · '+pick(TXT.compatCardTitle),W/2,56);
 ctx.drawImage(imgA,40,90,440,440);ctx.drawImage(imgB,520,90,440,440);
 ctx.font='700 26px "Segoe UI",Inter,system-ui,sans-serif';
 ctx.fillStyle='#8fd0f5';ctx.fillText((nameA?nameA+' • ':'')+codes.A,260,570);
@@ -8719,13 +8719,15 @@ ctx.fillStyle=color(r.v);ctx.fillRect(140,y-15,690*(c100(r.v)/100),15);
 ctx.textAlign='right';ctx.fillStyle='#fff';ctx.fillText(r.v.toFixed(1),940,y);
 y+=36;});
 ctx.textAlign='center';ctx.fillStyle='#9bb8d8';ctx.font='600 16px "Segoe UI",Inter,system-ui,sans-serif';
-const dl7=[];if(R.att)dl7.push('UF-7 '+sgn(R.att.delta));if(R.hab)dl7.push('UF-8 '+sgn(R.hab.delta));if(R.lop)dl7.push('UF-9 '+sgn(R.lop.delta));
+const dl7=[];if(R.att)dl7.push('UF-7 '+sgn(R.att.delta));if(R.hab)dl7.push('UF-8 '+sgn(R.hab.delta));if(R.lop)dl7.push('UF-9 '+sgn(R.lop.delta));if(R75&&R75.ark)dl7.push('UF-10 '+sgn(R75.ark.delta));
 let sub='';
-if(state.att.A&&state.att.B&&attValid(state.att.A))sub+=state.att.A.code+'×'+state.att.B.code+'  ';
-if(state.lop.A&&state.lop.B&&lopValid(state.lop.A))sub+=state.lop.A.code+'×'+state.lop.B.code;
+if(R.att&&R.att.A&&R.att.B)sub+=R.att.A.code+'×'+R.att.B.code+'  ';
+if(R.lop&&R.lop.codeA)sub+=R.lop.codeA+'×'+R.lop.codeB;
+else if(state.lop.A&&state.lop.B&&lopValid(state.lop.A))sub+=state.lop.A.code+'×'+state.lop.B.code;
+if(R75&&R75.ark)sub+='  '+R75.ark.tA+'×'+R75.ark.tB;
 ctx.fillText(pick(TXT.base)+' '+R.base.toFixed(3)+(dl7.length?'  ·  '+dl7.join('  '):'')+(sub?'  ·  '+sub:''),W/2,y+10);
 ctx.fillStyle='#666';ctx.font='600 16px "Segoe UI",Inter,system-ui,sans-serif';
-ctx.fillText('© Daniil Vasilievich Myagkov • QFTM-1024 v7.5',W/2,H-24);
+ctx.fillText('© Daniil Vasilievich Myagkov • QFTM-1024 v7.6',W/2,H-24);
 canvas.toBlob(function(b){if(b)dl(b,'QFTM-7.0-couple-'+codes.A+'-'+codes.B+'.png');},'image/png');
 }catch(e){alert('PNG error: '+e.message);}
 }
@@ -10153,5 +10155,286 @@ console.log('QFTM 7.5 unified loaded');
 })();
 </script>
 <!-- QFTM 7.5 UNIFIED END -->
+  <!-- QFTM 7.6 MANUAL START -->
+<script>
+(function(){'use strict';
+/* ============================================================
+   QFTM 7.6 MANUAL — ручной ввод UF-7 (ATT) и UF-10 (ARKL)
+   Формат ATT:  SE-4 / PR-2 / DS-1 / FE-3
+   Формат ARKL: ARL / RKL / KLP / LFC  (или число 0–100)
+   Пустое поле = брать результат теста.
+   Ничего в старых блоках не меняется.
+============================================================ */
+var P='qftm1024_';
+function g(k){try{return localStorage.getItem(P+k);}catch(e){return null;}}
+function s(k,v){try{localStorage.setItem(P+k,v);}catch(e){}}
+function J(k,d){try{var v=g(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function W(k,v){try{localStorage.setItem(P+k,JSON.stringify(v));}catch(e){}}
+function L(){var l=g('lang');return ['ru','en','es','fr','zh'].indexOf(l)>=0?l:'en';}
+function t(o){return o[L()]||o.en;}
+function e(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function cl(x,a,b){return Math.max(a,Math.min(b,x));}
+function c100(x){return cl(x,0,100);}
+function sg(x){return (x>=0?'+':'')+x.toFixed(2);}
+
+var T={
+tgl:{ru:'✍️ ручной ввод UF-7 / UF-10',en:'✍️ manual UF-7 / UF-10',es:'✍️ entrada manual UF-7 / UF-10',fr:'✍️ saisie manuelle UF-7 / UF-10',zh:'✍️ 手动输入 UF-7 / UF-10'},
+hint7:{ru:'UF-7: СТИЛЬ-УРОВЕНЬ → SE-4, PR-2, DS-1, FE-3. Пусто = из теста.',en:'UF-7: STYLE-LEVEL → SE-4, PR-2, DS-1, FE-3. Empty = from test.',es:'UF-7: ESTILO-NIVEL → SE-4, PR-2. Vacío = del test.',fr:'UF-7 : STYLE-NIVEAU → SE-4, PR-2. Vide = du test.',zh:'UF-7：风格-等级 → SE-4、PR-2。留空=取测试。'},
+hint10:{ru:'UF-10: ARL / RKL / KLP / LFC или число 0–100. Пусто = из теста.',en:'UF-10: ARL / RKL / KLP / LFC or a number 0–100. Empty = from test.',es:'UF-10: ARL / RKL / KLP / LFC o número 0–100.',fr:'UF-10 : ARL / RKL / KLP / LFC ou nombre 0–100.',zh:'UF-10：ARL / RKL / KLP / LFC 或 0–100 数字。'},
+bad:{ru:'Неверный код',en:'Invalid code',es:'Código inválido',fr:'Code invalide',zh:'代码无效'},
+srcM:{ru:'вручную',en:'manual',es:'manual',fr:'manuel',zh:'手动'},
+srcT:{ru:'тест',en:'test',es:'test',fr:'test',zh:'测试'}
+};
+
+var man=J('q76_man',{on:false,a7:'',b7:'',a10:'',b10:''});
+function save(){W('q76_man',man);}
+
+/* ---------- парсеры ---------- */
+function parseAtt(x){
+  var m=String(x||'').toUpperCase().trim().match(/^(SE|PR|DS|FE)-([1-4])$/);
+  if(!m)return null;
+  var q=m[1],n=+m[2];
+  /* синтетические ANX/AVO, чтобы старая валидация пропустила запись */
+  var anx,avo;
+  if(q==='SE'){anx=[5,12,20,30][n-1];avo=[5,10,12,14][n-1];}
+  else if(q==='PR'){anx=[85,75,65,55][n-1];avo=10;}
+  else if(q==='DS'){avo=[85,75,65,55][n-1];anx=10;}
+  else{anx=[85,75,65,55][n-1];avo=[85,75,65,55][n-1];}
+  return {anx:anx,avo:avo,q:q,n:n,code:q+'-'+n};
+}
+function parseArk(x){
+  var v=String(x||'').toUpperCase().trim();
+  if(!v)return null;
+  if(['ARL','RKL','KLP','LFC'].indexOf(v)>=0){
+    return {score:({ARL:85,RKL:60,KLP:40,LFC:15})[v],type:v};
+  }
+  var num=parseFloat(v.replace(',','.'));
+  if(isFinite(num)&&num>=0&&num<=100){
+    return {score:num,type:num>=71?'ARL':num>=51?'RKL':num>=31?'KLP':'LFC'};
+  }
+  return null;
+}
+
+/* ---------- подмена данных перед расчётом ---------- */
+var realAtt=null,realArk=null;
+function swapIn(){
+  if(!man.on)return;
+  realAtt=J('q7_att',null);
+  realArk=J('arkl_data',null);
+  var a=parseAtt(man.a7),b=parseAtt(man.b7);
+  if(a||b){
+    var cur=realAtt||{A:null,B:null};
+    W('q7_att',{A:a||cur.A,B:b||cur.B});
+  }
+  var x=parseArk(man.a10),y=parseArk(man.b10);
+  if(x||y){
+    var cur2=realArk||{A:null,B:null};
+    W('arkl_data',{A:x||cur2.A,B:y||cur2.B});
+  }
+}
+function swapOut(){
+  if(realAtt!==null){W('q7_att',realAtt);realAtt=null;}
+  if(realArk!==null){W('arkl_data',realArk);realArk=null;}
+}
+
+/* ---------- пересчёт UF-7 и UF-10 по подменённым данным ---------- */
+function attPts(r){
+  if(r.q==='SE')return ({1:2.5,2:1.8,3:1.1,4:0.4})[r.n];
+  var M={PR:{1:-11.6,2:-8.4,3:-5.4,4:-2.2},DS:{1:-12.8,2:-9.6,3:-6.4,4:-3.0},FE:{1:-15.0,2:-11.6,3:-8.2,4:-4.4}};
+  return M[r.q][r.n];
+}
+function recalcAtt(A,B){
+  if(!A||!B||!A.q||!B.q)return null;
+  var pA=attPts(A),pB=attPts(B),raw=pA+pB,ex=0,w=[];
+  var pair=[A.q,B.q].sort().join('-');
+  if(pair==='DS-PR')ex-=2.0;
+  if(A.q!=='SE'&&B.q!=='SE')ex-=1.2;
+  if(A.q==='FE'||B.q==='FE')ex-=1.0;
+  if(A.q==='FE'&&B.q==='FE')ex-=2.4;
+  raw+=ex;
+  if(A.q!=='SE'||B.q!=='SE')raw=Math.min(raw,-0.8);
+  var d=cl(raw*0.5,-8,2.5);
+  return {score:c100(50+d*6.25),delta:d,pA:pA,pB:pB,ex:ex,A:A,B:B,warn:w};
+}
+var AP={ARL:1.0,RKL:0.4,KLP:-1.6,LFC:-3.6},AR={ARL:3,RKL:2,KLP:1,LFC:0};
+function recalcArk(dA,dB){
+  if(!dA||!dB||typeof dA.score!=='number'||typeof dB.score!=='number')return null;
+  var tA=dA.type,tB=dB.type;
+  var pA=AP[tA],pB=AP[tB],ex=0,w=[];
+  if(tA==='LFC'&&tB==='LFC')ex-=1.5;
+  if(tA==='ARL'&&tB==='ARL')ex+=0.8;
+  if(Math.abs(AR[tA]-AR[tB])>=2)ex-=0.8;
+  var d=cl(pA+pB+ex,-6,2.8);
+  return {score:c100(50+d*8),delta:d,tA:tA,tB:tB,sA:dA.score,sB:dB.score,pA:pA,pB:pB,ex:ex,warn:w};
+}
+
+/* ---------- применяем к результату 7.5 ---------- */
+function apply(){
+  var R=window.QFTM75,Q=window.QFTM7_RESULT;
+  if(!R||!Q||typeof Q.final!=='number')return;
+  if(!man.on)return;
+
+  var fl=J('q7_flags',{att:false,hab:false,lop:false});
+  var stA=J('q7_att',{A:null,B:null});
+  var stK=J('arkl_data',{A:null,B:null});
+
+  var newAtt=fl.att?recalcAtt(stA.A,stA.B):null;
+  var arkOn=g('q75_ark')==='1';
+  var newArk=arkOn?recalcArk(stK.A,stK.B):null;
+
+  var fin=Q.final;
+  if(fl.att&&Q.att)fin-=Q.att.delta;
+  if(fl.hab&&Q.hab)fin-=Q.hab.delta;
+  if(fl.lop&&Q.lop)fin-=Q.lop.delta;
+  if(R.att)fin+=R.att.delta;
+  if(R.hab)fin+=R.hab.delta;
+  if(R.lop)fin+=R.lop.delta;
+  if(newAtt)fin+=newAtt.delta; else if(R.att)fin+=R.att.delta;
+  if(newArk)fin+=newArk.delta; else if(R.ark)fin+=R.ark.delta;
+
+  window.QFTM75={
+    final:fin,
+    att:newAtt||R.att,
+    hab:R.hab,
+    lop:R.lop,
+    ark:newArk||R.ark,
+    base:Q.base,
+    uf6:Q.uf6
+  };
+  paint(fin);
+}
+
+function col(x){if(x>100)return'#ff4ddc';if(x<0)return'#7a0000';if(x>=93)return'#ff00c8';if(x>=84)return'#a855f7';if(x>=74)return'#4d7cff';if(x>=64)return'#22d3ee';if(x>=52)return'#3ddc84';if(x>=40)return'#ffd93d';if(x>=25)return'#ff9f43';return'#ff5c5c';}
+function vI(x){if(x>100)return 8;if(x<0)return 9;if(x>=93)return 7;if(x>=84)return 6;if(x>=74)return 5;if(x>=64)return 4;if(x>=52)return 3;if(x>=40)return 2;if(x>=25)return 1;return 0;}
+var VER={ru:['Столкновение стихий','Зона трения','Хрупкое равновесие','Тёплая норма','Чистая гармония','Глубокий резонанс','Редкое совпадение','Абсолютный резонанс','Выше шкалы','Ниже шкалы'],en:['Elemental Clash','Friction Zone','Fragile Equilibrium','Warm Norm','Clean Harmony','Deep Resonance','Rare Alignment','Absolute Resonance','Above scale','Below scale'],es:['Choque','Fricción','Equilibrio frágil','Norma cálida','Armonía','Resonancia','Alineación rara','Resonancia absoluta','Sobre escala','Bajo escala'],fr:['Choc','Friction','Équilibre fragile','Norme chaude','Harmonie','Résonance','Alignement rare','Résonance absolue','Hors échelle','Sous échelle'],zh:['冲突','摩擦','脆弱平衡','温暖常态','和谐','深度共鸣','罕见契合','绝对共鸣','超标','负值']};
+function verdict(x){return (VER[L()]||VER.en)[vI(x)];}
+
+function paint(fin){
+  var R=window.QFTM75,c=col(fin);
+  var num=document.querySelector('#q7TopScore .q7ts-num');
+  if(num){num.textContent=fin.toFixed(3);num.style.color=c;num.style.textShadow='0 0 16px '+c;}
+  var vd=document.querySelector('#q7TopScore .q7ts-verdict');
+  if(vd){vd.textContent=verdict(fin);vd.style.color=c;}
+  var ch=document.querySelector('#q7TopScore .q7ts-chips');
+  if(ch){var a=[];if(R.att)a.push('UF-7 '+sg(R.att.delta));if(R.hab)a.push('UF-8 '+sg(R.hab.delta));if(R.lop)a.push('UF-9 '+sg(R.lop.delta));if(R.ark)a.push('UF-10 '+sg(R.ark.delta));ch.textContent=a.length?a.join(' · '):'UF-1…UF-6';}
+  var ov=document.getElementById('compatOverall');
+  if(ov){
+    var bs=typeof R.base==='number'?R.base:fin;
+    var rg=t({ru:'Базовый QCI',en:'Base QCI',es:'QCI base',fr:'QCI de base',zh:'基础QCI'})+': '+bs.toFixed(3);
+    if(typeof R.uf6==='number')rg+=' · UF-6: '+R.uf6.toFixed(3);
+    ov.innerHTML='<div class="compat-overall"><div style="color:#22d3ee;font-size:0.8rem;font-weight:900;">⚙️ QFTM 7.6</div>'+
+      '<div class="qci" style="color:'+c+';text-shadow:0 0 14px '+c+';">'+fin.toFixed(3)+'</div>'+
+      '<div class="verdict" style="color:'+c+';">'+e(verdict(fin))+'</div><div class="ranges">'+rg+'</div></div>';
+  }
+  /* строки таблицы */
+  var out=document.getElementById('q7Out');
+  if(out){
+    var tbl=out.querySelector('table.compat-table');
+    if(tbl){
+      tbl.querySelectorAll('tr').forEach(function(tr){
+        var x=tr.textContent||'';
+        if(x.indexOf('UF-7')>=0&&R.att&&R.att.A)tr.innerHTML='<td>UF-7 ATT</td><td>'+R.att.score.toFixed(1)+' → <strong style="color:'+(R.att.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sg(R.att.delta)+'</strong> · '+R.att.A.code+'×'+R.att.B.code+' <span style="color:#8fd0f5;font-size:0.7rem;">('+e(t(T.srcM))+')</span></td>';
+        if(x.indexOf('UF-10')>=0&&R.ark)tr.innerHTML='<td>UF-10 ARKL</td><td>'+R.ark.score.toFixed(1)+' → <strong style="color:'+(R.ark.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sg(R.ark.delta)+'</strong> · '+R.ark.tA+'×'+R.ark.tB+' <span style="color:#8fd0f5;font-size:0.7rem;">('+e(t(T.srcM))+')</span></td>';
+      });
+    }
+  }
+  /* карточки: обновляем числа UF-7 и UF-10 */
+  updCard('q75c7',R.att?R.att.score:null,R.att?R.att.delta:null,R.att&&R.att.A?('A: <strong>'+R.att.A.code+'</strong> ('+sg(R.att.pA)+') · B: <strong>'+R.att.B.code+'</strong> ('+sg(R.att.pB)+') · '+e(t(T.srcM))):null);
+  updCard('q75c10',R.ark?R.ark.score:null,R.ark?R.ark.delta:null,R.ark?('A: <strong>'+R.ark.tA+'</strong> ('+R.ark.sA.toFixed(1)+') · B: <strong>'+R.ark.tB+'</strong> ('+R.ark.sB.toFixed(1)+') · '+e(t(T.srcM))):null);
+}
+function updCard(id,score,delta,ref){
+  var el=document.getElementById(id);
+  if(!el||score==null)return;
+  var c=col(score);
+  var sc=el.querySelector('.uf-score');if(sc){sc.textContent=score.toFixed(1);sc.style.color=c;}
+  var fill=el.querySelector('.uf-fill');if(fill){fill.style.width=c100(score).toFixed(1)+'%';fill.style.background=c;}
+  var refs=el.querySelectorAll('.uf-ref');
+  if(refs.length>=2)refs[1].innerHTML=ref;
+  if(refs.length>=3)refs[refs.length-1].innerHTML='💡 '+t({ru:'Вклад в QCI',en:'Contribution to QCI',es:'Aporte al QCI',fr:'Apport au QCI',zh:'对QCI贡献'})+': <strong style="color:'+(delta>=0?'#6bcb77':'#ff6b6b')+'">'+sg(delta)+'</strong>';
+}
+
+/* ---------- UI ---------- */
+function inject(){
+  var box=document.getElementById('q7CompatBox');if(!box)return;
+  if(document.getElementById('q76Row'))return;
+  var anchor=document.getElementById('q75ArkLbl')||document.getElementById('q75ManRow');
+  var row=document.createElement('div');row.id='q76Row';
+  row.style.cssText='margin:6px 0 6px 22px;font-size:0.72rem;color:#9bb8d8;';
+  row.innerHTML='<label style="cursor:pointer;"><input type="checkbox" id="q76Tgl"'+(man.on?' checked':'')+'> '+e(t(T.tgl))+'</label>'+
+    '<div id="q76In" style="display:'+(man.on?'block':'none')+';margin-top:6px;">'+
+    '<div style="margin-bottom:4px;">UF-7 &nbsp; A <input id="q76a7" maxlength="5" value="'+e(man.a7)+'" placeholder="SE-4" style="width:66px;background:#111;color:#fff;border:1px solid #444;border-radius:6px;padding:3px 5px;text-transform:uppercase;"> '+
+    'B <input id="q76b7" maxlength="5" value="'+e(man.b7)+'" placeholder="FE-2" style="width:66px;background:#111;color:#fff;border:1px solid #444;border-radius:6px;padding:3px 5px;text-transform:uppercase;"></div>'+
+    '<div style="color:#6f88a8;margin-bottom:6px;">'+e(t(T.hint7))+'</div>'+
+    '<div style="margin-bottom:4px;">UF-10 &nbsp; A <input id="q76a10" maxlength="5" value="'+e(man.a10)+'" placeholder="ARL" style="width:66px;background:#111;color:#fff;border:1px solid #444;border-radius:6px;padding:3px 5px;text-transform:uppercase;"> '+
+    'B <input id="q76b10" maxlength="5" value="'+e(man.b10)+'" placeholder="KLP" style="width:66px;background:#111;color:#fff;border:1px solid #444;border-radius:6px;padding:3px 5px;text-transform:uppercase;"></div>'+
+    '<div style="color:#6f88a8;">'+e(t(T.hint10))+'</div>'+
+    '<div id="q76Err" style="color:#ff6b6b;margin-top:4px;"></div></div>';
+  if(anchor&&anchor.parentElement)anchor.insertAdjacentElement('afterend',row);
+  else box.appendChild(row);
+
+  document.getElementById('q76Tgl').onchange=function(){
+    man.on=this.checked;save();
+    document.getElementById('q76In').style.display=man.on?'block':'none';
+    run();
+  };
+  [['a7',parseAtt],['b7',parseAtt],['a10',parseArk],['b10',parseArk]].forEach(function(pair){
+    var id=pair[0],fn=pair[1];
+    document.getElementById('q76'+id).oninput=function(){
+      man[id]=this.value.toUpperCase().trim();save();
+      var bad=[];
+      ['a7','b7'].forEach(function(k){if(man[k]&&!parseAtt(man[k]))bad.push('UF-7 '+k[0].toUpperCase());});
+      ['a10','b10'].forEach(function(k){if(man[k]&&!parseArk(man[k]))bad.push('UF-10 '+k[0].toUpperCase());});
+      document.getElementById('q76Err').textContent=bad.length?t(T.bad)+': '+bad.join(', '):'';
+      run();
+    };
+  });
+}
+
+/* ---------- главный цикл ---------- */
+var busy=false;
+function run(){
+  if(busy)return;busy=true;
+  try{
+    inject();
+    swapIn();
+    /* просим 7.5 пересчитать с подменёнными данными */
+    var btn=document.getElementById('btnCompatCalc');
+    /* не кликаем (это перезапустило бы всё) — вызываем pass через событие чекбокса нельзя,
+       поэтому просто пересчитываем сами поверх текущего результата */
+    apply();
+  }catch(err){console.warn('7.6:',err);}
+  finally{swapOut();setTimeout(function(){busy=false;},0);}
+}
+
+function hook(){
+  ['btnCompatCalc','btnCompatSwap'].forEach(function(id){
+    var x=document.getElementById(id);
+    if(x)x.addEventListener('click',function(){setTimeout(run,320);});
+  });
+  ['q7ChkATT','q7ChkLOP','q7ChkHAB','edcUf6Chk'].forEach(function(id){
+    var x=document.getElementById(id);
+    if(x)x.addEventListener('change',function(){setTimeout(run,320);});
+  });
+  var tab=document.querySelector('[data-tab="compat"]');
+  if(tab)tab.addEventListener('click',function(){setTimeout(run,340);});
+  var sel=document.getElementById('languageSelect');
+  if(sel)sel.addEventListener('change',function(){setTimeout(function(){
+    var r=document.getElementById('q76Row');if(r)r.remove();run();
+  },380);});
+  /* следим за перерисовкой карточек блоком 7.5 */
+  function watch(){
+    var c=document.getElementById('q7UfCards');
+    if(!c){setTimeout(watch,300);return;}
+    new MutationObserver(function(){setTimeout(run,0);}).observe(c,{childList:true});
+    run();
+  }
+  watch();
+  setInterval(function(){if(!document.getElementById('q76Row'))run();},2500);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
+console.log('QFTM 7.6 manual loaded');
+})();
+</script>
+<!-- QFTM 7.6 MANUAL END -->
 </body>
 </html>
