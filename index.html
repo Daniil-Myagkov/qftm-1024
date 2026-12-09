@@ -10446,20 +10446,99 @@ console.log('QFTM 7.6 manual loaded');
 var P = 'qftm1024_';
 function g(k){try{return localStorage.getItem(P+k);}catch(e){return null;}}
 function s(k,v){try{localStorage.setItem(P+k,v);}catch(e){}}
-function J(k,d){try{var v=g(k);return v?JSON.parse(v):d;}catch(e){return d;}}
 
-// --- 1. ОПРЕДЕЛЕНИЕ ДОСТУПНЫХ ТЕМ ---
+// --- 0. МАСШТАБИРОВАНИЕ ТЕКСТА (ACCESSIBILITY) ---
+var fontScale = parseFloat(g('font_scale') || '1');
+document.documentElement.style.fontSize = (16 * fontScale) + 'px';
+
+function injectScaleControls() {
+    if (document.getElementById('scale-controls')) return;
+    var anchor = document.getElementById('btnTheme') || document.getElementById('btnBookmark') || document.querySelector('.hdr-btn');
+    if (!anchor) { setTimeout(injectScaleControls, 500); return; }
+    
+    var wrap = document.createElement('span');
+    wrap.id = 'scale-controls';
+    wrap.style.cssText = 'display:inline-flex; gap:4px; margin-left:8px; vertical-align:middle;';
+    wrap.innerHTML = 
+        '<button class="hdr-btn" id="btnFontDown" style="padding:4px 10px;margin:0;font-weight:bold;" title="Уменьшить текст">A-</button>' +
+        '<button class="hdr-btn" id="btnFontUp" style="padding:4px 10px;margin:0;font-weight:bold;" title="Увеличить текст">A+</button>';
+    
+    anchor.insertAdjacentElement('afterend', wrap);
+    
+    document.getElementById('btnFontDown').onclick = function() {
+        fontScale = Math.max(0.8, fontScale - 0.1);
+        s('font_scale', fontScale);
+        document.documentElement.style.fontSize = (16 * fontScale) + 'px';
+    };
+    document.getElementById('btnFontUp').onclick = function() {
+        fontScale = Math.min(1.5, fontScale + 0.1);
+        s('font_scale', fontScale);
+        document.documentElement.style.fontSize = (16 * fontScale) + 'px';
+    };
+}
+
+// --- 1. CSS PATCH ДЛЯ ЧИТАЕМОСТИ НА ЛЮБЫХ ФОНАХ ---
+var stylePatch = document.createElement('style');
+stylePatch.textContent = `
+    /* Когда включена тема с фоном, делаем панели "стеклянными" для читаемости */
+    body.theme-active .container,
+    body.theme-active .modal,
+    body.theme-active .panel,
+    body.theme-active .uf-card,
+    body.theme-active .compat-overall,
+    body.theme-active .t120-row,
+    body.theme-active .domain-block,
+    body.theme-active .family-card,
+    body.theme-active .schulte-controls,
+    body.theme-active .game-controls,
+    body.theme-active .lang-bar,
+    body.theme-active .tabs,
+    body.theme-active .quick-row,
+    body.theme-active .edit-panel,
+    body.theme-active .theory-topnote,
+    body.theme-active .t120-intro,
+    body.theme-active .player-name-row,
+    body.theme-active .games-subtabs,
+    body.theme-active .compat-controls,
+    body.theme-active .schulte-table-wrap,
+    body.theme-active .cs-target-wrap,
+    body.theme-active .cm-board {
+        background-color: rgba(18, 18, 24, 0.88) !important;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-color: rgba(255,255,255,0.15) !important;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+    /* Текст поверх ярких фонов */
+    body.theme-active h1, body.theme-active h2, body.theme-active h3, 
+    body.theme-active .header .subtitle, body.theme-active .tab-btn,
+    body.theme-active .hdr-btn, body.theme-active .quick-label,
+    body.theme-active .t120-q, body.theme-active .uf-name, body.theme-active .uf-ref {
+        text-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 0 2px rgba(0,0,0,1);
+    }
+    /* Кнопки */
+    body.theme-active .btn {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    }
+    body.theme-active .btn-outline {
+        background: rgba(0,0,0,0.4);
+        backdrop-filter: blur(4px);
+    }
+`;
+document.head.appendChild(stylePatch);
+
+// --- 2. ОПРЕДЕЛЕНИЕ ДОСТУПНЫХ ТЕМ ---
 var d = new Date();
-var m = d.getMonth() + 1; // 1-12
+var m = d.getMonth() + 1; 
 var day = d.getDate();
 var isXmasTime = (m === 12 && day >= 1) || (m === 1 && day <= 10);
 
-// Проверка рекорда Шульте (< 9 секунд)
+// Проверка рекорда Шульте (< 10 секунд)
 var hellUnlocked = false;
 try {
     var recs = JSON.parse(localStorage.getItem('qftm1024_schulte_records') || '[]');
     for(var i=0; i<recs.length; i++){
-        if(recs[i].timeMs && recs[i].timeMs < 9000) { hellUnlocked = true; break; }
+        if(recs[i].timeMs && recs[i].timeMs < 10000) { hellUnlocked = true; break; }
     }
 } catch(e){}
 
@@ -10467,17 +10546,21 @@ var THEMES = [
     {id: 'default', name: {ru:'Обычный', en:'Default'}},
     {id: 'synthwave', name: {ru:'Synthwave', en:'Synthwave'}},
     {id: 'vaporwave', name: {ru:'Vaporwave', en:'Vaporwave'}},
+    {id: 'ocean', name: {ru:'Море', en:'Ocean'}},
     {id: 'christmas', name: {ru:'Новогодний', en:'Christmas'}}
 ];
 if(hellUnlocked) THEMES.push({id: 'hell', name: {ru:'🔥 Hell (Секрет)', en:'🔥 Hell (Secret)'}});
 
-// --- 2. ЛОГИКА ВЫБОРА ТЕМЫ ---
+// --- 3. ЛОГИКА ВЫБОРА ТЕМЫ ---
 var savedTheme = g('theme');
 var currentTheme = savedTheme || (isXmasTime ? 'christmas' : 'default');
-// Если сохранена адская тема, но рекорд удален/протух - сбрасываем
 if(currentTheme === 'hell' && !hellUnlocked) currentTheme = 'default';
 
-// --- 3. ОТРИСОВКА ФОНОВ НА CANVAS ---
+// Применяем класс для CSS патча
+if(currentTheme !== 'default') document.body.classList.add('theme-active');
+else document.body.classList.remove('theme-active');
+
+// --- 4. ОТРИСОВКА ФОНОВ НА CANVAS ---
 var cvs = document.createElement('canvas');
 cvs.id = 'qftm-theme-bg';
 cvs.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-2;pointer-events:none;';
@@ -10495,189 +10578,219 @@ function drawTheme(){
     var w = cvs.width, h = cvs.height;
     ctx.clearRect(0,0,w,h);
     
-    // Сброс переменных по умолчанию
+    // Сброс переменных
     document.documentElement.style.setProperty('--bg', '#0a0a0a');
     document.documentElement.style.setProperty('--text', '#e0e0e0');
     document.documentElement.style.setProperty('--surface', '#151515');
     document.documentElement.style.setProperty('--border', '#2a2a2a');
 
     if(currentTheme === 'default'){
-        cvs.style.display = 'none'; // Используем стандартный CSS фон
+        cvs.style.display = 'none';
+        document.body.classList.remove('theme-active');
         return;
     }
     cvs.style.display = 'block';
+    document.body.classList.add('theme-active');
 
     if(currentTheme === 'synthwave'){
         document.documentElement.style.setProperty('--bg', 'transparent');
-        document.documentElement.style.setProperty('--surface', 'rgba(10, 10, 30, 0.85)');
-        document.documentElement.style.setProperty('--border', '#ff00ff55');
         
         // Небо
         var sky = ctx.createLinearGradient(0,0,0,h*0.6);
         sky.addColorStop(0, '#020111');
-        sky.addColorStop(1, '#190b3b');
+        sky.addColorStop(1, '#2a0845');
         ctx.fillStyle = sky; ctx.fillRect(0,0,w,h);
         
         // Солнце
-        var sunY = h * 0.45, sunR = Math.min(w,h) * 0.25;
+        var sunY = h * 0.45, sunR = Math.min(w,h) * 0.22;
         var sunX = w * 0.5;
         ctx.save();
         ctx.beginPath(); ctx.arc(sunX, sunY, sunR, 0, Math.PI*2); ctx.clip();
         var sg = ctx.createLinearGradient(0, sunY-sunR, 0, sunY+sunR);
         sg.addColorStop(0, '#ffeb3b'); sg.addColorStop(0.5, '#ff9800'); sg.addColorStop(1, '#e91e63');
         ctx.fillStyle = sg; ctx.fill();
-        // Полосы на солнце
-        ctx.fillStyle = '#190b3b';
-        for(var i=0; i<6; i++){
-            var lh = 2 + i*1.5;
-            var ly = sunY + sunR*0.1 + i*(sunR*0.15);
+        // Полосы
+        ctx.fillStyle = '#2a0845';
+        for(var i=0; i<7; i++){
+            var lh = 2 + i*1.8;
+            var ly = sunY + sunR*0.15 + i*(sunR*0.12);
             ctx.fillRect(sunX-sunR, ly, sunR*2, lh);
         }
         ctx.restore();
-        // Свечение солнца
-        ctx.shadowBlur = 40; ctx.shadowColor = '#ff0055';
-        ctx.beginPath(); ctx.arc(sunX, sunY, sunR, Math.PI, 0); ctx.strokeStyle='#ff0055'; ctx.lineWidth=2; ctx.stroke();
-        ctx.shadowBlur = 0;
 
-        // Море / Сетка
+        // Сетка
         var horizon = h * 0.6;
-        var sea = ctx.createLinearGradient(0, horizon, 0, h);
-        sea.addColorStop(0, '#0a001a'); sea.addColorStop(1, '#2a004a');
-        ctx.fillStyle = sea; ctx.fillRect(0, horizon, w, h-horizon);
-        
-        ctx.strokeStyle = '#00ffff'; ctx.lineWidth = 1.5; ctx.shadowBlur = 10; ctx.shadowColor = '#00ffff';
-        // Горизонтальные линии (перспектива)
+        ctx.fillStyle = '#050014'; ctx.fillRect(0, horizon, w, h-horizon);
+        ctx.strokeStyle = '#00ffff'; ctx.lineWidth = 1.5; ctx.shadowBlur = 8; ctx.shadowColor = '#00ffff';
         for(var j=1; j<=15; j++){
             var y = horizon + Math.pow(j/15, 2) * (h-horizon);
             ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke();
         }
-        // Вертикальные линии
         var cx = w/2;
-        for(var k=-15; k<=15; k++){
-            ctx.beginPath(); ctx.moveTo(cx + k*30, horizon); ctx.lineTo(cx + k*150, h); ctx.stroke();
+        for(var k=-20; k<=20; k++){
+            ctx.beginPath(); ctx.moveTo(cx + k*20, horizon); ctx.lineTo(cx + k*120, h); ctx.stroke();
         }
         ctx.shadowBlur = 0;
     }
     else if(currentTheme === 'vaporwave'){
         document.documentElement.style.setProperty('--bg', 'transparent');
         document.documentElement.style.setProperty('--text', '#fff');
-        document.documentElement.style.setProperty('--surface', 'rgba(20, 0, 20, 0.8)');
-        document.documentElement.style.setProperty('--border', '#ff66cc55');
 
         // Розовое небо
-        var sky = ctx.createLinearGradient(0,0,0,h*0.6);
+        var sky = ctx.createLinearGradient(0,0,0,h*0.65);
         sky.addColorStop(0, '#ff9a9e'); sky.addColorStop(1, '#fecfef');
         ctx.fillStyle = sky; ctx.fillRect(0,0,w,h);
 
         // Белое море
-        ctx.fillStyle = '#f0f8ff'; ctx.fillRect(0, h*0.6, w, h*0.4);
-        // Розовая сетка на море
-        ctx.strokeStyle = '#ff007f'; ctx.lineWidth = 2;
-        for(var j=1; j<=10; j++){
-            var y = h*0.6 + Math.pow(j/10, 2) * (h*0.4);
+        ctx.fillStyle = '#f0f8ff'; ctx.fillRect(0, h*0.65, w, h*0.35);
+        ctx.strokeStyle = '#ff007f'; ctx.lineWidth = 1.5;
+        for(var j=1; j<=12; j++){
+            var y = h*0.65 + Math.pow(j/12, 2) * (h*0.35);
             ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke();
         }
-        for(var k=-10; k<=10; k++){
-            ctx.beginPath(); ctx.moveTo(w/2 + k*40, h*0.6); ctx.lineTo(w/2 + k*200, h); ctx.stroke();
+        for(var k=-15; k<=15; k++){
+            ctx.beginPath(); ctx.moveTo(w/2 + k*30, h*0.65); ctx.lineTo(w/2 + k*180, h); ctx.stroke();
         }
 
-        // Колонны
-        ctx.fillStyle = '#ffffff';
-        ctx.shadowBlur = 15; ctx.shadowColor = 'rgba(0,0,0,0.2)';
-        var colW = Math.max(40, w*0.08);
-        // Левая
-        ctx.fillRect(w*0.1, h*0.2, colW, h*0.4);
-        ctx.fillStyle = '#e0e0e0'; ctx.fillRect(w*0.1+colW*0.2, h*0.2, colW*0.2, h*0.4); ctx.fillRect(w*0.1+colW*0.6, h*0.2, colW*0.2, h*0.4);
-        // Правая
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(w*0.8, h*0.25, colW, h*0.35);
-        ctx.fillStyle = '#e0e0e0'; ctx.fillRect(w*0.8+colW*0.2, h*0.25, colW*0.2, h*0.35); ctx.fillRect(w*0.8+colW*0.6, h*0.25, colW*0.2, h*0.35);
-        ctx.shadowBlur = 0;
+        // УЛУЧШЕННЫЕ КОЛОННЫ
+        function drawColumn(x, yBot, colW, colH) {
+            var yTop = yBot - colH;
+            // Тень
+            ctx.fillStyle = 'rgba(0,0,0,0.1)';
+            ctx.fillRect(x + colW*0.8, yTop, colW*0.2, colH);
+            
+            // База
+            ctx.fillStyle = '#e0e0e0';
+            ctx.fillRect(x - colW*0.1, yBot - colW*0.2, colW*1.2, colW*0.2);
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(x - colW*0.05, yBot - colW*0.3, colW*1.1, colW*0.1);
 
-        // Пиксельный текст QFTM-1024
-        ctx.font = 'bold ' + Math.max(24, w*0.05) + 'px "Courier New", monospace';
+            // Тело
+            ctx.fillStyle = '#fdfdfd';
+            ctx.fillRect(x, yTop + colW*0.2, colW, colH - colW*0.4);
+            
+            // Каннелюры (полоски)
+            ctx.fillStyle = '#e6e6e6';
+            for(var c=1; c<=3; c++) {
+                ctx.fillRect(x + (colW/4)*c - 1, yTop + colW*0.2, 2, colH - colW*0.4);
+            }
+
+            // Капитель (верх)
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(x - colW*0.15, yTop, colW*1.3, colW*0.2);
+            ctx.fillStyle = '#f0f0f0';
+            ctx.fillRect(x - colW*0.1, yTop + colW*0.2, colW*1.2, colW*0.1);
+        }
+
+        drawColumn(w*0.08, h*0.65, Math.max(50, w*0.07), h*0.45);
+        drawColumn(w*0.82, h*0.65, Math.max(50, w*0.07), h*0.4);
+
+        // Пиксельный текст
+        ctx.font = 'bold ' + Math.max(28, w*0.05) + 'px "Courier New", monospace';
         ctx.textAlign = 'center';
         ctx.fillStyle = '#fff';
-        ctx.shadowColor = '#ff007f'; ctx.shadowBlur = 20;
+        ctx.shadowColor = '#ff007f'; ctx.shadowBlur = 15;
         ctx.fillText('QFTM-1024', w/2, h*0.15);
-        ctx.shadowColor = '#00ffff'; ctx.shadowBlur = 10;
-        ctx.fillText('QFTM-1024', w/2+2, h*0.15+2);
+        ctx.shadowColor = '#00ffff'; ctx.shadowBlur = 8;
+        ctx.fillText('QFTM-1024', w/2+3, h*0.15+3);
         ctx.shadowBlur = 0;
+    }
+    else if(currentTheme === 'ocean'){
+        document.documentElement.style.setProperty('--bg', 'transparent');
+        // Глубокий градиент моря (без неба)
+        var sea = ctx.createLinearGradient(0,0,0,h);
+        sea.addColorStop(0, '#006994'); // Светлая вода у горизонта
+        sea.addColorStop(0.4, '#004e7a');
+        sea.addColorStop(1, '#001f3f'); // Глубина
+        ctx.fillStyle = sea; ctx.fillRect(0,0,w,h);
+
+        // Горизонт
+        var hy = h * 0.35;
+        ctx.fillStyle = 'rgba(255,255,255,0.4)';
+        ctx.fillRect(0, hy, w, 2);
+        ctx.shadowBlur = 20; ctx.shadowColor = '#fff';
+        ctx.fillRect(0, hy, w, 1);
+        ctx.shadowBlur = 0;
+
+        // Волны (процедурные синусоиды)
+        ctx.lineWidth = 2;
+        for(var i=1; i<=15; i++) {
+            var yBase = hy + Math.pow(i/15, 1.5) * (h - hy);
+            var alpha = 0.1 + (i/15)*0.3;
+            ctx.strokeStyle = 'rgba(100, 200, 255, ' + alpha + ')';
+            ctx.beginPath();
+            for(var x=0; x<=w; x+=20) {
+                var yOff = Math.sin(x*0.01 + i) * (5 + i*1.5);
+                if(x===0) ctx.moveTo(x, yBase + yOff);
+                else ctx.lineTo(x, yBase + yOff);
+            }
+            ctx.stroke();
+        }
     }
     else if(currentTheme === 'christmas'){
         document.documentElement.style.setProperty('--bg', 'transparent');
-        document.documentElement.style.setProperty('--surface', 'rgba(5, 20, 15, 0.9)');
-        document.documentElement.style.setProperty('--border', '#2e8b5755');
-
         var bg = ctx.createLinearGradient(0,0,0,h);
         bg.addColorStop(0, '#02110b'); bg.addColorStop(1, '#0a2e1c');
         ctx.fillStyle = bg; ctx.fillRect(0,0,w,h);
 
-        // Снег
         ctx.fillStyle = 'rgba(255,255,255,0.6)';
-        for(var i=0; i<100; i++){
+        for(var i=0; i<120; i++){
             var sx = (Math.sin(i*123) * 0.5 + 0.5) * w;
             var sy = (Math.cos(i*321) * 0.5 + 0.5) * h;
             var sr = (Math.sin(i) * 0.5 + 0.5) * 2 + 1;
             ctx.beginPath(); ctx.arc(sx,sy,sr,0,Math.PI*2); ctx.fill();
         }
 
-        // Ёлки
         function drawTree(tx, ty, scale){
             ctx.fillStyle = '#3e2723'; ctx.fillRect(tx-5*scale, ty, 10*scale, 20*scale);
             ctx.fillStyle = '#1b5e20';
             ctx.beginPath(); ctx.moveTo(tx, ty-60*scale); ctx.lineTo(tx-30*scale, ty); ctx.lineTo(tx+30*scale, ty); ctx.fill();
             ctx.beginPath(); ctx.moveTo(tx, ty-90*scale); ctx.lineTo(tx-25*scale, ty-30*scale); ctx.lineTo(tx+25*scale, ty-30*scale); ctx.fill();
             ctx.beginPath(); ctx.moveTo(tx, ty-120*scale); ctx.lineTo(tx-20*scale, ty-60*scale); ctx.lineTo(tx+20*scale, ty-60*scale); ctx.fill();
-            // Гирлянда
             ctx.fillStyle = ['#ff0000','#ffd700','#00ffff'][Math.floor(Math.random()*3)];
-            ctx.beginPath(); ctx.arc(tx-10*scale, ty-20*scale, 2*scale, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(tx-10*scale, ty-20*scale, 2.5*scale, 0, Math.PI*2); ctx.fill();
             ctx.fillStyle = ['#ff0000','#ffd700','#00ffff'][Math.floor(Math.random()*3)];
-            ctx.beginPath(); ctx.arc(tx+12*scale, ty-50*scale, 2*scale, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(tx+12*scale, ty-50*scale, 2.5*scale, 0, Math.PI*2); ctx.fill();
         }
-        drawTree(w*0.15, h*0.8, Math.min(w,h)*0.003);
-        drawTree(w*0.85, h*0.75, Math.min(w,h)*0.004);
-        drawTree(w*0.5, h*0.9, Math.min(w,h)*0.005);
+        drawTree(w*0.12, h*0.85, Math.min(w,h)*0.0035);
+        drawTree(w*0.88, h*0.8, Math.min(w,h)*0.0045);
+        drawTree(w*0.5, h*0.95, Math.min(w,h)*0.006);
     }
     else if(currentTheme === 'hell'){
         document.documentElement.style.setProperty('--bg', 'transparent');
         document.documentElement.style.setProperty('--text', '#ffcccc');
-        document.documentElement.style.setProperty('--surface', 'rgba(30, 0, 0, 0.9)');
-        document.documentElement.style.setProperty('--border', '#8b0000');
-
         var bg = ctx.createRadialGradient(w/2, h, 0, w/2, h, h);
-        bg.addColorStop(0, '#5a0000'); bg.addColorStop(1, '#0a0000');
+        bg.addColorStop(0, '#5a0000'); bg.addColorStop(1, '#050000');
         ctx.fillStyle = bg; ctx.fillRect(0,0,w,h);
 
-        // Лава внизу
         ctx.fillStyle = '#ff4500';
         ctx.beginPath(); ctx.moveTo(0,h);
         for(var x=0; x<=w; x+=20){
-            ctx.lineTo(x, h - 30 - Math.sin(x*0.05 + Date.now()*0.002)*15);
+            ctx.lineTo(x, h - 40 - Math.sin(x*0.05 + Date.now()*0.002)*20);
         }
         ctx.lineTo(w,h); ctx.fill();
         
         ctx.fillStyle = '#ffd700';
         ctx.beginPath(); ctx.moveTo(0,h);
         for(var x=0; x<=w; x+=20){
-            ctx.lineTo(x, h - 15 - Math.sin(x*0.08 + Date.now()*0.003)*10);
+            ctx.lineTo(x, h - 20 - Math.sin(x*0.08 + Date.now()*0.003)*12);
         }
         ctx.lineTo(w,h); ctx.fill();
 
-        // Искры
         ctx.fillStyle = '#ffaa00';
-        for(var i=0; i<50; i++){
+        for(var i=0; i<60; i++){
             var px = (Math.sin(i*777 + Date.now()*0.001) * 0.5 + 0.5) * w;
-            var py = h - ((Date.now()*0.05 + i*100) % h);
-            ctx.fillRect(px, py, 2, 2);
+            var py = h - ((Date.now()*0.06 + i*100) % h);
+            ctx.fillRect(px, py, 2, 3);
         }
-        // Анимация лавы
         if(currentTheme === 'hell') requestAnimationFrame(drawTheme);
     }
 }
 
-// --- 4. ИНТЕРФЕЙС (Кнопка в шапке) ---
+// --- 5. ИНТЕРФЕЙС (Кнопка в шапке) ---
 function buildUI(){
+    injectScaleControls(); // Inject A+/A- buttons
+
     var anchor = document.getElementById('btnBookmark') || document.getElementById('btnEdc') || document.getElementById('btnRights');
     if(!anchor || !anchor.parentElement) { setTimeout(buildUI, 500); return; }
     if(document.getElementById('btnTheme')) return;
@@ -10688,7 +10801,6 @@ function buildUI(){
     btn.textContent = '🎨 Theme';
     anchor.insertAdjacentElement('afterend', btn);
 
-    // Модальное окно
     var ov = document.createElement('div');
     ov.className = 'modal-overlay'; ov.id = 'themeOverlay';
     ov.innerHTML = '<div class="modal" style="max-width:400px;"><button class="modal-close" id="themeClose">✕</button><h2 id="themeTitle">🎨 Themes</h2><div id="themeBody" style="display:flex;flex-direction:column;gap:10px;"></div></div>';
@@ -10711,6 +10823,8 @@ function buildUI(){
             b.onclick = function(){
                 currentTheme = th.id;
                 s('theme', th.id);
+                if(currentTheme !== 'default') document.body.classList.add('theme-active');
+                else document.body.classList.remove('theme-active');
                 drawTheme();
                 renderList();
             };
@@ -10726,17 +10840,16 @@ function buildUI(){
     if(sel) sel.addEventListener('change', function(){ if(ov.classList.contains('open')) renderList(); });
 }
 
-// --- 5. ИНИЦИАЛИЗАЦИЯ ---
+// --- 6. ИНИЦИАЛИЗАЦИЯ ---
 function init(){
     resizeCanvas();
     buildUI();
-    // Следим за новыми рекордами Шульте, чтобы разблокировать Hell
     setInterval(function(){
         if(!hellUnlocked){
             try {
                 var recs = JSON.parse(localStorage.getItem('qftm1024_schulte_records') || '[]');
                 for(var i=0; i<recs.length; i++){
-                    if(recs[i].timeMs && recs[i].timeMs < 9000) { 
+                    if(recs[i].timeMs && recs[i].timeMs < 10000) { 
                         hellUnlocked = true; 
                         if(THEMES.filter(function(t){return t.id==='hell';}).length === 0){
                             THEMES.push({id: 'hell', name: {ru:'🔥 Hell (Секрет)', en:'🔥 Hell (Secret)'}});
