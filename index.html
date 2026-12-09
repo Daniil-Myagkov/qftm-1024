@@ -2036,7 +2036,7 @@ animation: fadeInUp 0.3s ease;
 (function() {
   const AUTHOR = 'Daniil Vasilievich Myagkov';
   const AUTHOR_RU = 'Мягков Даниил Васильевич';
-  const VERSION = '7.6';
+  const VERSION = '7.7';
   const RIGHTS_YEAR = '2026';
 
   // ===== Storage with migration from old fftm1024_* keys =====
@@ -8699,7 +8699,7 @@ const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
 const ctx=canvas.getContext('2d');
 ctx.fillStyle='#0a0a0a';ctx.fillRect(0,0,W,H);
 ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='700 34px "Segoe UI",Inter,system-ui,sans-serif';
-ctx.fillText('QFTM-1024 • v7.6 · '+pick(TXT.compatCardTitle),W/2,56);
+ctx.fillText('QFTM-1024 • v7.7 · '+pick(TXT.compatCardTitle),W/2,56);
 ctx.drawImage(imgA,40,90,440,440);ctx.drawImage(imgB,520,90,440,440);
 ctx.font='700 26px "Segoe UI",Inter,system-ui,sans-serif';
 ctx.fillStyle='#8fd0f5';ctx.fillText((nameA?nameA+' • ':'')+codes.A,260,570);
@@ -8726,7 +8726,7 @@ else if(state.lop.A&&state.lop.B&&lopValid(state.lop.A))sub+=state.lop.A.code+'�
 if(R75&&R75.ark)sub+='  '+R75.ark.tA+'×'+R75.ark.tB;
 ctx.fillText(pick(TXT.base)+' '+R.base.toFixed(3)+(dl7.length?'  ·  '+dl7.join('  '):'')+(sub?'  ·  '+sub:''),W/2,y+10);
 ctx.fillStyle='#666';ctx.font='600 16px "Segoe UI",Inter,system-ui,sans-serif';
-ctx.fillText('© Daniil Vasilievich Myagkov • QFTM-1024 v7.6',W/2,H-24);
+ctx.fillText('© Daniil Vasilievich Myagkov • QFTM-1024 v7.7',W/2,H-24);
 canvas.toBlob(function(b){if(b)dl(b,'QFTM-7.0-couple-'+codes.A+'-'+codes.B+'.png');},'image/png');
 }catch(e){alert('PNG error: '+e.message);}
 }
@@ -10438,5 +10438,177 @@ console.log('QFTM 7.6 manual loaded');
 })();
 </script>
 <!-- QFTM 7.6 MANUAL END -->
+
+<!-- QFTM 7.7 THEMES START -->
+<style>
+/* ===== SYNTHWAVE THEME ===== */
+body.theme-synthwave {
+  /* Фон: глубокий космос с градиентом */
+  --bg: #0b0c1a; 
+  background: radial-gradient(circle at 50% 120%, #2a1b4d 0%, #0b0c1a 60%);
+  background-attachment: fixed;
+  
+  /* Поверхности: тёмно-фиолетовые вместо серых */
+  --surface: #15162c;
+  --surface2: #1f2040;
+  --border: #3d2c6b;
+  
+  /* Текст: чуть голубоватый для читаемости на синем */
+  --text: #e0f7fa;
+  --text2: #8fd0f5;
+  
+  /* Акценты: Циан и Маджента */
+  --accent: #00f3ff;
+  --slider-track: #2a1b4d;
+  --slider-fill: #ff00c8;
+}
+
+/* Неоновое свечение для заголовков и кнопок в режиме Synthwave */
+body.theme-synthwave .header h1 {
+  color: #fff;
+  text-shadow: 0 0 10px #ff00c8, 0 0 20px #ff00c8, 0 0 40px #ff00c8;
+}
+
+body.theme-synthwave .btn {
+  background: linear-gradient(45deg, #ff00c8, #00f3ff);
+  color: #000;
+  border: none;
+  box-shadow: 0 0 15px rgba(255, 0, 200, 0.4);
+}
+
+body.theme-synthwave .btn:hover {
+  box-shadow: 0 0 25px rgba(0, 243, 255, 0.6);
+  transform: translateY(-2px) scale(1.02);
+}
+
+body.theme-synthwave .btn-outline {
+  background: transparent;
+  border: 1px solid #00f3ff;
+  color: #00f3ff;
+  box-shadow: 0 0 5px rgba(0, 243, 255, 0.2);
+}
+
+body.theme-synthwave .btn-outline:hover {
+  background: rgba(0, 243, 255, 0.1);
+  box-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+}
+
+/* Оранжевое солнце на фоне (только в Synthwave) */
+body.theme-synthwave::before {
+  content: '';
+  position: fixed;
+  bottom: -100px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, #ff9f43 0%, #ff5c5c 40%, transparent 70%);
+  opacity: 0.15;
+  z-index: -1;
+  pointer-events: none;
+  filter: blur(40px);
+}
+
+/* Сетка на фоне (ретро-эффект) */
+body.theme-synthwave::after {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image: 
+    linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  z-index: -2;
+  pointer-events: none;
+}
+
+/* Карточки и панели становятся полупрозрачными */
+body.theme-synthwave .uf-card,
+body.theme-synthwave .compat-overall,
+body.theme-synthwave .modal,
+body.theme-synthwave .family-card {
+  background: rgba(21, 22, 44, 0.85);
+  backdrop-filter: blur(5px);
+  border-color: #3d2c6b;
+}
+
+/* Кнопка переключения темы */
+#btnThemeToggle {
+  margin-left: 8px;
+  font-size: 1.1rem;
+  padding: 6px 12px;
+  line-height: 1;
+}
+</style>
+
+<script>
+(function(){
+'use strict';
+var P='qftm1024_';
+function g(k){try{return localStorage.getItem(P+k);}catch(e){return null;}}
+function s(k,v){try{localStorage.setItem(P+k,v);}catch(e){}}
+
+var THEMES = {
+  classic: { icon: '⚫', name: 'Classic' },
+  synthwave: { icon: '🌆', name: 'Synthwave' }
+};
+
+var currentTheme = g('theme') || 'classic';
+
+function applyTheme(t) {
+  currentTheme = t;
+  s('theme', t);
+  document.body.className = document.body.className.replace(/theme-\w+/g, '').trim();
+  if (t !== 'classic') {
+    document.body.classList.add('theme-' + t);
+  }
+  updateBtn();
+}
+
+function updateBtn() {
+  var btn = document.getElementById('btnThemeToggle');
+  if (!btn) return;
+  var next = currentTheme === 'classic' ? 'synthwave' : 'classic';
+  btn.textContent = THEMES[next].icon;
+  btn.title = next === 'classic' ? 'Switch to Classic' : 'Switch to Synthwave';
+}
+
+function init() {
+  // Применяем сохранённую тему сразу
+  applyTheme(currentTheme);
+
+  // Находим место для кнопки (рядом с языком или правами)
+  var anchor = document.getElementById('btnRights') || document.getElementById('langBar');
+  if (!anchor) return;
+
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'hdr-btn';
+  btn.id = 'btnThemeToggle';
+  
+  // Вставляем кнопку
+  if (anchor.id === 'langBar') {
+    anchor.appendChild(btn);
+  } else {
+    anchor.insertAdjacentElement('afterend', btn);
+  }
+
+  btn.addEventListener('click', function() {
+    var next = currentTheme === 'classic' ? 'synthwave' : 'classic';
+    applyTheme(next);
+  });
+
+  updateBtn();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+})();
+</script>
+<!-- QFTM 7.7 THEMES END -->
+  
 </body>
 </html>
