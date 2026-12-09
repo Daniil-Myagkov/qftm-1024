@@ -10907,11 +10907,11 @@ else init();
 </script>
 <!-- QFTM 7.7 THEMES END -->
 
-<!-- QFTM 7.8 SEA BATTLE START (v6 — round-based mini-diplomacy, alliance cascade, bot alliance offers w/ memory, no bot betrayal, ❌ marks, bot top-5, gender (а), clear sub/vassal texts, upgrade menu, no "no resource" without economy) -->
+<!-- QFTM 7.8 SEA BATTLE START (v7 — no war on allies, non-blocking mail toggle + warning, kelp gifts, bot top below player top, elimination stat 🌊) -->
 <script>
 (function(){'use strict';
 /* ============================================================
-QFTM-1024 v7.8 · SEA BATTLE v6
+QFTM-1024 v7.8 · SEA BATTLE v7
 © 2026 Daniil Vasilievich Myagkov. All rights reserved.
 ============================================================ */
 var LS='qftm1024_';
@@ -10937,6 +10937,9 @@ optMini:{ru:'🤝 Мини-дипломатия (5 отношений, 1 сою�
 optHand:{ru:'🛡 Фора защищающимся (объявил войну/предал — пропускаешь ход; против Вражды не работает)',en:'🛡 Defender handicap (declare war/betray → skip turn; not vs Enmity)'},
 optTraps:{ru:'🪤 Подводные ловушки (3 на игрока; атакующий получает урон по своей той же клетке)',en:'🪤 Sea traps (3 per player; attacker takes damage on his own same cell)'},
 optEco:{ru:'🏭 Режим экономики (ресурсы скрыты до исследования; 6 исследований/ход)',en:'🏭 Economy mode (resources hidden until explored; 6 explores/turn)'},
+optMail:{ru:'📬 Всплывающая почта поверх экрана',en:'📬 Pop-up mail over the screen'},
+optMailWarn:{ru:'⚠️ Если отключить всплывающую почту, вы можете пропустить, что вашего союзника атаковали или что ваши отношения изменились. Письма будут ждать в 📬 Почте.',en:'⚠️ If you disable pop-up mail you may miss that your ally was attacked or that your relations changed. Letters will wait in 📬 Inbox.'},
+inboxPopupChk:{ru:'Открывать почту поверх экрана (иначе только значок 📬)',en:'Open mail over the screen (otherwise only the 📬 badge)'},
 count:{ru:'Игроков',en:'Players'},
 human:{ru:'Игрок',en:'Human'},bot:{ru:'Бот',en:'Bot'},
 name:{ru:'Имя',en:'Name'},code:{ru:'Код типа',en:'Type code'},
@@ -10969,6 +10972,7 @@ botN:{ru:'Бот',en:'Bot'},
 badtype:{ru:'Неверный код у игрока',en:'Invalid code for player'},
 shots:{ru:'Выстрелы',en:'Shots'},hits:{ru:'Попадания',en:'Hits'},acc:{ru:'Точность',en:'Accuracy'},
 sunkN:{ru:'Потоплено',en:'Sunk'},
+elimCol:{ru:'🌊 Выбил игроков',en:'🌊 Players eliminated'},
 alive:{ru:'Кораблей',en:'Ships left'},
 wait:{ru:'⏳ Бот думает…',en:'⏳ Bot thinking…'},
 dipBtn:{ru:'🕊️ Дипломатия',en:'🕊️ Diplomacy'},
@@ -10984,6 +10988,7 @@ act_alliance:{ru:'🤝 Союз',en:'🤝 Alliance'},act_betray:{ru:'🗡 Пре
 act_war:{ru:'⚔️ Война',en:'⚔️ War'},act_peace:{ru:'🕊 Мир',en:'🕊 Peace'},
 act_vassal:{ru:'👑 Подчинить',en:'👑 Subjugate'},
 act_submit:{ru:'🙇 Подчиниться',en:'🙇 Submit'},
+act_gift:{ru:'🎁 Подарок 10🌿',en:'🎁 Gift 10🌿'},
 act_msg:{ru:'✉️',en:'✉️'},
 send:{ru:'Отправить',en:'Send'},msgPh:{ru:'Сообщение…',en:'Message…'},
 accept:{ru:'✔ Принять',en:'✔ Accept'},reject:{ru:'✖ Отклонить',en:'✖ Reject'},ok:{ru:'Ок',en:'OK'},
@@ -11001,12 +11006,15 @@ send_vassal:{ru:'📨 Отправлено требование подчинен
 send_submit:{ru:'📨 Отправлена просьба стать вассалом игрока',en:'📨 Sent a request to become vassal of player'},
 send_alliance:{ru:'📨 Отправлено предложение союза игроку',en:'📨 Sent an alliance offer to player'},
 send_peace:{ru:'📨 Отправлено предложение мира игроку',en:'📨 Sent a peace offer to player'},
+giftLog:{ru:'подарил(а) 10🌿 игроку',en:'gifted 10🌿 to player'},
+giftMail:{ru:'🎁 Вам подарили 10🌿 от',en:'🎁 You received 10🌿 from'},
+giftOnce:{ru:'Подарок можно отправить только раз в круг',en:'You can send a gift only once per round'},
+giftNeed:{ru:'Нужно 10🌿 и отношения Дружба / Союз / Вассал',en:'Need 10🌿 and Friendship / Alliance / Vassal relations'},
 botPhrase1:{ru:'Ну же... сдавайся, будешь моим вассалом, это лучше чем остаться без кораблей!',en:'Come on... surrender, become my vassal — it is better than being left with no ships!'},
 botPhrase2:{ru:'Предлагаю стать моим вассалом, в обмен даю защиту и прекращаю нападать',en:'I offer you to become my vassal; in exchange I grant protection and stop attacking'},
 botYes:{ru:'принял предложение',en:'accepted the proposal'},
 botNo:{ru:'отклонил предложение',en:'rejected the proposal'},
 allyMade:{ru:'заключили союз',en:'formed an alliance'},
-allyOnce:{ru:'Союз можно заключить только один раз',en:'Alliance can be formed only once'},
 betrayLog:{ru:'ПРЕДАЛ(а) союз с',en:'BETRAYED the alliance with'},
 warLog:{ru:'объявил(а) войну',en:'declared war on'},
 warMail:{ru:'объявил(а) войну',en:'declared war on'},
@@ -11017,8 +11025,10 @@ miniPeace:{ru:'авто-мир',en:'auto peace'},
 vassalMade:{ru:'стал вассалом',en:'became a vassal of'},
 msgFrom:{ru:'Сообщение от',en:'Message from'},
 inboxEmpty:{ru:'Почта пуста.',en:'Inbox is empty.'},
+newMail:{ru:'📬 Новое письмо',en:'📬 New mail'},
 stale:{ru:'Предложение устарело',en:'Proposal no longer valid'},
 allyBlock:{ru:'Нельзя атаковать союзника.',en:'Cannot attack an ally.'},
+allyWarBlock:{ru:'Нельзя объявить войну союзнику.',en:'Cannot declare war on an ally.'},
 bondBlock:{ru:'Нельзя атаковать сюзерена/вассала.',en:'Cannot attack suzerain/vassal.'},
 needWar:{ru:'Сначала объявите войну в меню Дипломатии!',en:'Declare war in the Diplomacy menu first!'},
 alreadyShot:{ru:'Сюда уже стреляли',en:'Already shot here'},
@@ -11117,32 +11127,33 @@ function normName(n){return String(n||'').trim().replace(/\s+/g,' ').toLowerCase
 function mergeRec(arr){
 var map={};
 (arr||[]).forEach(function(x){if(!x||!x.type)return;var key=normName(x.name)+'|'+String(x.type).toUpperCase();
-if(!map[key])map[key]={key:key,name:String(x.name||'').trim(),type:String(x.type).toUpperCase(),total:0,games:0,last:''};
-map[key].total=Math.round((map[key].total+(+x.total||0))*10)/10;map[key].games+=(+x.games||0);if(x.last)map[key].last=x.last;});
+if(!map[key])map[key]={key:key,name:String(x.name||'').trim(),type:String(x.type).toUpperCase(),total:0,games:0,elims:0,last:''};
+map[key].total=Math.round((map[key].total+(+x.total||0))*10)/10;map[key].games+=(+x.games||0);map[key].elims+=(+x.elims||0);if(x.last)map[key].last=x.last;});
 return Object.keys(map).map(function(k){return map[k];});
 }
 function loadRec(){return mergeRec(J('sb_records',[]));}
 function saveRec(r){W('sb_records',r);}
-function addRecord(name,type,pct){
+function addRecord(name,type,pct,elims){
 var r=loadRec(),key=normName(name)+'|'+String(type).toUpperCase(),f=null;
 r.forEach(function(x){if(x.key===key)f=x;});
-if(!f){f={key:key,name:String(name||'').trim(),type:String(type).toUpperCase(),total:0,games:0,last:''};r.push(f);}
-f.total=Math.round((f.total+pct)*10)/10;f.games++;f.last=new Date().toISOString();saveRec(r);
+if(!f){f={key:key,name:String(name||'').trim(),type:String(type).toUpperCase(),total:0,games:0,elims:0,last:''};r.push(f);}
+f.total=Math.round((f.total+pct)*10)/10;f.games++;f.elims+=(+elims||0);f.last=new Date().toISOString();saveRec(r);
 }
 function loadBotRec(){return mergeRec(J('sb_bot_records',[]));}
 function saveBotRec(r){W('sb_bot_records',r);}
-function addBotRecord(name,type,pct){
+function addBotRecord(name,type,pct,elims){
 var r=loadBotRec(),key=normName(name)+'|'+String(type).toUpperCase(),f=null;
 r.forEach(function(x){if(x.key===key)f=x;});
-if(!f){f={key:key,name:String(name||'').trim(),type:String(type).toUpperCase(),total:0,games:0,last:''};r.push(f);}
-f.total=Math.round((f.total+pct)*10)/10;f.games++;f.last=new Date().toISOString();saveBotRec(r);
+if(!f){f={key:key,name:String(name||'').trim(),type:String(type).toUpperCase(),total:0,games:0,elims:0,last:''};r.push(f);}
+f.total=Math.round((f.total+pct)*10)/10;f.games++;f.elims+=(+elims||0);f.last=new Date().toISOString();saveBotRec(r);
 }
 
 /* ---------------- state ---------------- */
-var SB={phase:'setup',mode:'classic',opt:{mini:false,handicap:false,traps:false,economy:false},count:4,cfg:[],players:[],placeIdx:0,cur:0,round:1,turnCount:0,
+var SB={phase:'setup',mode:'classic',opt:{mini:false,handicap:false,traps:false,economy:false,mailPopup:true},count:4,cfg:[],players:[],placeIdx:0,cur:0,round:1,turnCount:0,
 orient:'h',sel:4,selShip:null,drag:null,log:[],chain:false,lock:false,victory:null,rel:{},inbox:{},share:null,shareDraft:null,
 token:0,turnSerial:0,autoShown:{},vcd:{},mode2:null,allianceRejected:{}};
 SB.opt=J('sb_opt',SB.opt)||SB.opt;
+if(typeof SB.opt.mailPopup!=='boolean')SB.opt.mailPopup=true;
 SB.cfg=J('sb_cfg',null)||defaultCfg();
 SB.mode=g('sb_mode')||'classic';
 SB.count=cl(parseInt(g('sb_count')||'4',10)||4,2,9);
@@ -11213,12 +11224,13 @@ pl.cells.forEach(function(c){if(c&&c.protect>0)c.protect--;});
 return gain;
 }
 function destroyResource(pl,i){var c=pl.cells[i];if(c&&c.kind&&!c.shield){pl.cells[i]=null;return true;}return false;}
-function damageShip(pl,i){
+function damageShip(pl,i,attacker){
 var sid=pl.grid[i];if(!sid)return false;
 var sh=pl.ships[sid-1];if(sh.sunk)return false;
 var c=pl.cells[i];if(c&&c.protect>0)return false;
 sh.hits++;pl.incoming[i]=2;
-if(sh.hits>=sh.size){sh.sunk=true;sh.cells.forEach(function(cc){pl.incoming[cc]=2;});ringSunk(pl,sh.cells);if(shipsLeft(pl)===0){pl.alive=false;logAdd('❌ '+pl.name+' '+t(TT.dead));}}
+if(sh.hits>=sh.size){sh.sunk=true;sh.cells.forEach(function(cc){pl.incoming[cc]=2;});ringSunk(pl,sh.cells);
+if(shipsLeft(pl)===0){pl.alive=false;logAdd('❌ '+pl.name+' '+t(TT.dead));if(attacker&&attacker!==pl)attacker.stats.elims++;}}
 return true;
 }
 
@@ -11261,7 +11273,28 @@ function canVassal(suz,vas){
 var S=plr(suz),V=plr(vas),r=R(suz,vas);
 return S.vassal==null&&V.vassalOf==null&&V.vassal==null&&!isBond(suz,vas)&&r.st!=='alliance';
 }
-function mail(to,text){if(plr(to)&&plr(to).mode==='human')pushInbox(to,{type:'info',from:to,text:text});}
+function canGift(a,b){
+if(!diploOn()||!SB.opt.economy)return false;
+var k=relInfo(a,b).k;
+if(k!=='friend'&&k!=='alliance'&&k!=='vassal')return false;
+var A=plr(a);
+return A.res.kelp>=10&&A.lastGiftRound!==SB.round;
+}
+function sendGift(a,b){
+var A=plr(a),B=plr(b);
+if(!canGift(a,b)){toast(t(A.res.kelp<10?TT.notEnough:TT.giftNeed));return;}
+A.res.kelp-=10;B.res.kelp+=10;A.lastGiftRound=SB.round;
+logAdd('🎁 '+A.name+' '+t(TT.giftLog)+' '+B.name);
+mail(b,t(TT.giftMail)+' '+A.name);
+toast('🎁 '+A.name+' → '+B.name+' +10🌿');
+renderAll();
+}
+function mail(to,text){
+if(plr(to)&&plr(to).mode==='human'){
+pushInbox(to,{type:'info',from:to,text:text});
+if(!SB.opt.mailPopup)toast(t(TT.newMail)+': '+String(text).slice(0,42));
+}
+}
 function notifyWar(a,b){
 mail(b,'⚔️ '+plr(a).name+' '+t(TT.warMail)+' '+plr(b).name);
 SB.players.forEach(function(q){
@@ -11272,7 +11305,6 @@ else if(rq.st==='neutral'&&!rq.attacked&&SB.round>5)mail(q.i,'🕊 '+plr(a).name
 });
 }
 function miniCascade(a,d){
-/* allies of the defender join the war against the attacker */
 SB.players.forEach(function(q){
 if(q.alive&&q.i!==a&&q.i!==d&&R(d,q.i).st==='alliance'){
 var rr=R(a,q.i);
@@ -11281,9 +11313,10 @@ if(rr.st!=='war'&&rr.st!=='alliance'&&!isBond(a,q.i)){rr.st='war';rr.hadWar=true
 });
 }
 function declareWar(a,b){
-var r=R(a,b);if(r.st==='war'||isBond(a,b))return false;
+var r=R(a,b);
+if(r.st==='war'||isBond(a,b))return false;
+if(r.st==='alliance'){toast(t(TT.allyWarBlock));return false;} /* FIX: never war on ally */
 var wasEnmity=r.st==='enmity';
-if(r.st==='alliance'&&!miniOn())return false;
 r.st='war';r.sunk={};r.attacked=true;r.hadWar=true;r.lastAttack=SB.round;
 logAdd('⚔️ '+plr(a).name+' '+t(TT.warLog)+' '+plr(b).name);
 notifyWar(a,b);
@@ -11320,7 +11353,6 @@ var r=R(suz,vas);r.st='neutral';r.sunk={};r.attacked=true;
 SB.players.forEach(function(q){if(q.i!==vas&&R(vas,q.i).st==='alliance'){R(vas,q.i).st='neutral';R(vas,q.i).attacked=true;}});
 logAdd('👑 '+V.name+' '+t(TT.vassalMade)+' '+S.name);
 }
-/* round-based mini peace */
 function miniPeaceTick(){
 if(!miniOn())return;
 for(var a=0;a<SB.players.length;a++)for(var b=a+1;b<SB.players.length;b++){
@@ -11358,6 +11390,7 @@ else{
 var item={type:type,from:from};
 if(type==='vassal'&&plr(from).mode==='bot')item.text=t(TT.botPhrase1)+'\n'+t(TT.botPhrase2);
 pushInbox(to,{type:type,from:from,text:item.text||''});
+if(!SB.opt.mailPopup)toast(t(TT.newMail)+': '+plr(to).name);
 }
 var outKey=type==='vassal'?'send_vassal':type==='submit'?'send_submit':type==='alliance'?'send_alliance':'send_peace';
 logAdd(t(TT[outKey])+' '+plr(to).name);
@@ -11385,7 +11418,7 @@ removeInbox(to,item.id);renderAll();
 function sendMessage(from,to,text){
 text=String(text||'').trim().slice(0,200);if(!text)return;
 if(plr(to).mode==='bot'){var pool=t(TT.botReply);pushInbox(from,{type:'info',from:to,text:plr(to).name+': '+pool[Math.floor(Math.random()*pool.length)]});}
-else pushInbox(to,{type:'msg',from:from,text:text});
+else{pushInbox(to,{type:'msg',from:from,text:text});if(!SB.opt.mailPopup)toast(t(TT.newMail)+': '+plr(to).name);}
 logAdd('✉️ '+plr(from).name+' → '+plr(to).name);
 renderAll();
 }
@@ -11396,7 +11429,7 @@ SB.players=SB.cfg.slice(0,SB.count).map(function(c,i){
 var code=c.type.toUpperCase();
 var p={i:i,mode:c.mode,name:String(c.name||('P'+(i+1))).trim().slice(0,14),type:code,color:typeColor(code),
 grid:new Array(100).fill(0),ships:[],left:FLEET.slice(),alive:true,surrendered:false,incoming:new Array(100).fill(0),
-vassalOf:null,vassal:null,allianceUsed:false,stats:{shots:0,hits:0,sunk:0},
+vassalOf:null,vassal:null,allianceUsed:false,lastGiftRound:0,stats:{shots:0,hits:0,sunk:0,elims:0},
 traps:[],trapsLeft:3,res:{kelp:0,fish:0,crab:0,iron:0,pearl:0},cells:new Array(100).fill(null),
 protectUses:2,strongUses:5,strongCharges:0,exploredThisTurn:0};
 if(diploOn()&&SB.opt.economy)genResources(p);
@@ -11419,7 +11452,7 @@ D.traps.splice(ti,1);
 logAdd('🪤 '+A.name+' '+t(TT.trapFire)+' '+coords(i));
 mail(a,'🪤 '+t(TT.trapFire)+' '+coords(i));
 var Ac=A.cells[i];
-if(A.grid[i]&&!(Ac&&Ac.protect>0))damageShip(A,i);
+if(A.grid[i]&&!(Ac&&Ac.protect>0))damageShip(A,i,A);
 else if(A.incoming[i]===0)A.incoming[i]=1;
 }
 var dc=D.cells[i];
@@ -11439,7 +11472,7 @@ sh.cells.forEach(function(c){D.incoming[c]=2;});
 ringSunk(D,sh.cells);
 if(diploOn()){var r=R(a,d);if(r.st==='war'){var k=a+'>'+d;r.sunk[k]=(r.sunk[k]||0)+1;}}
 logAdd('💥 '+A.name+' → '+D.name+' '+coords(i)+': '+t(TT.sunk)+' ('+sh.size+')');
-if(shipsLeft(D)===0){D.alive=false;logAdd('❌ '+D.name+' '+t(TT.dead));}
+if(shipsLeft(D)===0){D.alive=false;A.stats.elims++;logAdd('❌ '+D.name+' '+t(TT.dead));}
 return 'sunk';
 }
 logAdd('🎯 '+A.name+' → '+D.name+' '+coords(i)+': '+t(TT.hit)+' ('+t(TT.finishing)+' '+sh.hits+'/'+sh.size+')');
@@ -11474,7 +11507,7 @@ if(al.length>1&&al.every(function(q){return q.mode==='bot';})){logAdd('🤖 '+t(
 renderAll();
 if(p.mode==='human'){
 var box=SB.inbox[SB.cur]||[],key=SB.cur+'_'+SB.turnSerial;
-if(box.length&&!SB.autoShown[key]){SB.autoShown[key]=1;openInbox();}
+if(SB.opt.mailPopup&&box.length&&!SB.autoShown[key]){SB.autoShown[key]=1;openInbox();}
 }else later(botAct,900);
 }
 function endTurnNow(){SB.lock=true;renderAll();later(nextPlayer,400);}
@@ -11515,7 +11548,7 @@ if(!checkEnd())endTurnNow();
 /* ---------------- economy actions ---------------- */
 function ownCellAction(i){
 var p=plr(SB.cur);if(p.mode!=='human'||SB.lock)return;
-if(!SB.opt.economy&&SB.mode2!=='trap')return; /* no "no resource" without economy */
+if(!SB.opt.economy&&SB.mode2!=='trap')return;
 if(SB.mode2==='explore'){
 if(p.exploredThisTurn>=EXPLORE_MAX){toast(t(TT.limit));return;}
 var c=p.cells[i];
@@ -11582,7 +11615,7 @@ var p=plr(SB.cur),D=plr(target);
 if(p.res.iron<20){toast(t(TT.notEnough));return;}
 if(diploOn()&&R(p.i,target).st!=='war'){toast(t(TT.needWar));return;}
 p.res.iron-=20;
-for(var x=0;x<N;x++){var i=ix(x,row);if(D.grid[i])damageShip(D,i);if(D.incoming[i]===0)D.incoming[i]=D.grid[i]?2:1;}
+for(var x=0;x<N;x++){var i=ix(x,row);if(D.grid[i])damageShip(D,i,p);if(D.incoming[i]===0)D.incoming[i]=D.grid[i]?2:1;}
 logAdd('🚀 '+p.name+' '+t(TT.subLog)+' '+(row+1)+' → '+D.name);
 renderAll();if(!checkEnd())endTurnNow();
 }
@@ -11593,7 +11626,7 @@ if(diploOn()&&R(p.i,target).st!=='war'){toast(t(TT.needWar));return;}
 p.res.kelp-=50;
 for(var y=row;y<Math.min(N,row+6);y++)for(var x=col;x<Math.min(N,col+6);x++){
 var i=ix(x,y);
-if(D.grid[i])damageShip(D,i);
+if(D.grid[i])damageShip(D,i,p);
 destroyResource(D,i);
 if(D.incoming[i]===0)D.incoming[i]=D.grid[i]?2:1;
 }
@@ -11635,15 +11668,18 @@ return pool[Math.floor(Math.random()*pool.length)];
 }
 function botDiplo(a){
 var A=plr(a);
-/* bots NEVER betray, even T/L */
 SB.players.forEach(function(q){if(q.alive&&q.i!==a&&R(a,q.i).st==='war'&&shipsLeft(A)<shipsLeft(q)&&shipsLeft(A)<=2&&Math.random()<0.5)sendProposal(a,q.i,'peace');});
 SB.players.forEach(function(q){if(q.alive&&q.i!==a&&R(a,q.i).st==='war'&&shipsLeft(q)===1&&canVassal(a,q.i)){var k=a+'>'+q.i;if(SB.vcd[k]!==SB.round){SB.vcd[k]=SB.round;sendProposal(a,q.i,'vassal');}}});
 if(shipsLeft(A)===1){SB.players.forEach(function(q){if(q.alive&&q.i!==a&&R(a,q.i).st==='war'&&shipsLeft(q)>shipsLeft(A)&&canVassal(q.i,a)){var k='s'+a+'>'+q.i;if(SB.vcd[k]!==SB.round){SB.vcd[k]=SB.round;if(Math.random()<0.4)sendProposal(a,q.i,'submit');}}});}
-/* alliance offers: skip rejected targets & players who already have any alliance */
 if(A.vassalOf==null&&SB.round>=2&&Math.random()<0.10){
 var rej=SB.allianceRejected[a]||{};
 var cand=SB.players.filter(function(q){return q.alive&&q.i!==a&&!rej[q.i]&&!hasAnyAlliance(q.i)&&canAlliance(a,q.i)&&!R(a,q.i).betrayed;});
 if(cand.length)sendProposal(a,cand[Math.floor(Math.random()*cand.length)].i,'alliance');
+}
+/* bots gift friends/allies once per round */
+if(diploOn()&&SB.opt.economy&&A.lastGiftRound!==SB.round&&A.res.kelp>=10&&Math.random()<0.25){
+var gc=SB.players.filter(function(q){return q.alive&&q.i!==a&&canGift(a,q.i);});
+if(gc.length)sendGift(a,gc[Math.floor(Math.random()*gc.length)].i);
 }
 return false;
 }
@@ -11654,7 +11690,7 @@ if(A.mode!=='bot'||!A.alive){nextPlayer();return;}
 if(SB.lock)return;
 if(diploOn()&&SB.opt.economy&&Math.random()<0.3){
 var un=[];A.cells.forEach(function(c,i){if(c&&!c.explored)un.push(i);});
-if(un.length){var i=un[Math.floor(Math.random()*un.length)];A.cells[i].explored=true;A.cells[i].extracting=true;logAdd('🔍⛏ '+A.name+' '+coords(i));renderAll();later(nextPlayer,600);return;}
+if(un.length){var i=un[Math.floor(Math.random()*un.length)];A.cells[i].explored=true;A.cells[i].extracting=true;logAdd('🔍 '+A.name+' '+coords(i));renderAll();later(nextPlayer,600);return;}
 }
 if(anyDiplo())botDiplo(a);
 if(SB.lock)return;
@@ -11733,7 +11769,7 @@ SB.token++;SB.phase='over';SB.share=null;
 var display=alloc.slice();
 SB.players.forEach(function(p){if(p.surrendered)display.push({i:p.i,pct:1,surr:true});});
 SB.victory=display;
-display.forEach(function(x){var p=plr(x.i);if(!p)return;if(p.mode==='human')addRecord(p.name,p.type,x.pct);else addBotRecord(p.name,p.type,x.pct);});
+display.forEach(function(x){var p=plr(x.i);if(!p)return;if(p.mode==='human')addRecord(p.name,p.type,x.pct,p.stats.elims);else addBotRecord(p.name,p.type,x.pct,p.stats.elims);});
 ['sbDrawer','sbInboxOv','sbShareOv','sbVoteOv','sbEcoOv','sbCellOv','sbConfirmOv'].forEach(closeOv);
 renderAll();
 }
@@ -11790,7 +11826,7 @@ if(q.i===a)return;
 var ri=relInfo(a,q.i),acts=[],r=R(a,q.i),bond=isBond(a,q.i);
 if(q.alive){
 if(miniOn()){
-if(r.st==='alliance')acts.push('war');
+if(r.st==='alliance'){/* FIX: no war on ally in mini */}
 else if(r.st==='war'){}
 else{acts.push('war');if(canAlliance(a,q.i))acts.push('alliance');}
 }else{
@@ -11799,10 +11835,11 @@ else if(!bond){
 if(r.st==='war'){acts.push('peace');if(canVassal(a,q.i))acts.push('vassal');if(canVassal(q.i,a))acts.push('submit');}
 else{acts.push('war');if(canAlliance(a,q.i))acts.push('alliance');if(canVassal(a,q.i))acts.push('vassal');if(canVassal(q.i,a)&&A.mode==='human'&&q.mode==='human')acts.push('submit');}
 }
+if(canGift(a,q.i))acts.push('gift');
 }
 }
 h+='<div class="sbdrow'+(q.alive?'':' sbdead')+'" style="border-color:'+q.color.hsl+';">'
-+'<div class="sbrow" style="margin:0;"><span class="sbrel" style="background:'+ri.c+';"></span><span style="width:30px;">'+catHTML(q.type,30,'')+'</span><div style="flex:1;min-width:0;"><strong style="color:'+q.color.bright+';">'+e(q.name)+'</strong> <span style="color:#8fa8c0;font-size:.68rem;">'+q.type+' · '+famLabel(q.type)+'</span><div style="font-size:.68rem;color:#bcd6f5;">'+e(t(TT['rel_'+ri.k]))+' · 🚢'+shipsLeft(q)+' · '+fleetStr(q)+(q.vassalOf!=null?' · '+t(TT.vassalOf)+' '+e(plr(q.vassalOf).name):'')+(q.vassal!=null?' · '+t(TT.suzerain)+': '+e(plr(q.vassal).name):'')+'</div></div></div>';
++'<div class="sbrow" style="margin:0;"><span class="sbrel" style="background:'+ri.c+';"></span><span style="width:30px;">'+catHTML(q.type,30,'')+'</span><div style="flex:1;min-width:0;"><strong style="color:'+q.color.bright+';">'+e(q.name)+'</strong> <span style="color:#8fa8c0;font-size:.68rem;">'+q.type+' · '+famLabel(q.type)+'</span><div style="font-size:.68rem;color:#bcd6f5;">'+e(t(TT['rel_'+ri.k]))+' · 🚢'+shipsLeft(q)+' · '+fleetStr(q)+(diploOn()&&SB.opt.economy?' · 🌿'+q.res.kelp:'')+(q.vassalOf!=null?' · '+t(TT.vassalOf)+' '+e(plr(q.vassalOf).name):'')+(q.vassal!=null?' · '+t(TT.suzerain)+': '+e(plr(q.vassal).name):'')+'</div></div></div>';
 if(acts.length&&canAct){h+='<div class="sbrow" style="margin:6px 0 0;">';acts.forEach(function(k){h+='<button class="sbchip" data-act="'+k+'" data-to="'+q.i+'">'+e(t(TT['act_'+k]))+'</button>';});h+='</div>';}
 h+='</div>';
 });
@@ -11821,6 +11858,7 @@ else if(k==='alliance')sendProposal(a,to,'alliance');
 else if(k==='peace')sendProposal(a,to,'peace');
 else if(k==='vassal')sendProposal(a,to,'vassal');
 else if(k==='submit')sendProposal(a,to,'submit');
+else if(k==='gift')sendGift(a,to);
 renderAll();renderDrawer();
 };
 });
@@ -11835,6 +11873,8 @@ function renderInbox(){
 var ov=document.getElementById('sbInboxOv');if(!ov||!ov.classList.contains('open'))return;
 var a=SB.cur,box=(SB.inbox[a]||[]).slice().reverse();
 var h='<h2>'+e(t(TT.inbox))+' · '+e(plr(a).name)+'</h2>';
+h+='<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.76rem;color:#cfe2ff;margin-bottom:10px;"><input type="checkbox" id="sbInboxPopup"'+(SB.opt.mailPopup?' checked':'')+' style="width:16px;height:16px;accent-color:#4a90d9;"> '+e(t(TT.inboxPopupChk))+'</label>';
+if(!SB.opt.mailPopup)h+='<div style="color:#ffd93d;font-size:.72rem;margin-bottom:10px;">'+e(t(TT.optMailWarn))+'</div>';
 if(!box.length)h+='<div style="color:#8fa8c0;">'+e(t(TT.inboxEmpty))+'</div>';
 box.forEach(function(it){
 var from=plr(it.from);
@@ -11849,6 +11889,8 @@ h+='</div>';
 });
 ov.querySelector('.sbmodal').innerHTML=closeBtn('sbInboxOv')+h;
 bindClose(ov);
+var pc=document.getElementById('sbInboxPopup');
+if(pc)pc.onchange=function(){SB.opt.mailPopup=pc.checked;saveCfg();renderAll();renderInbox();};
 ov.querySelectorAll('[data-dismiss]').forEach(function(b){b.onclick=function(){removeInbox(a,b.getAttribute('data-dismiss'));renderInbox();renderAll();};});
 ov.querySelectorAll('[data-acc]').forEach(function(b){b.onclick=function(){var it=findItem(a,b.getAttribute('data-acc'));if(it)acceptProposal(a,it);renderInbox();};});
 ov.querySelectorAll('[data-rej]').forEach(function(b){b.onclick=function(){var it=findItem(a,b.getAttribute('data-rej'));if(it)rejectProposal(a,it);renderInbox();};});
@@ -11912,6 +11954,8 @@ h+='<div class="sbrow"><label style="color:#cfe2ff;font-size:.76rem;"><input typ
 +'<div class="sbrow"><label style="color:#cfe2ff;font-size:.76rem;"><input type="checkbox" data-opt="traps"'+(SB.opt.traps?' checked':'')+'> '+e(t(TT.optTraps))+'</label></div>'
 +'<div class="sbrow"><label style="color:#cfe2ff;font-size:.76rem;"><input type="checkbox" data-opt="economy"'+(SB.opt.economy?' checked':'')+'> '+e(t(TT.optEco))+'</label></div>';
 }
+h+='<div class="sbrow"><label style="color:#cfe2ff;font-size:.76rem;"><input type="checkbox" data-opt="mailPopup"'+(SB.opt.mailPopup?' checked':'')+'> '+e(t(TT.optMail))+'</label></div>';
+if(!SB.opt.mailPopup)h+='<div style="color:#ffd93d;font-size:.72rem;margin:0 0 8px;">'+e(t(TT.optMailWarn))+'</div>';
 h+='<div class="sbrow"><strong style="color:#fff;">'+e(t(TT.count))+':</strong><select id="sbCount">';
 for(var n=2;n<=9;n++)h+='<option value="'+n+'"'+(SB.count===n?' selected':'')+'>'+n+'</option>';
 h+='</select></div>';
@@ -11927,10 +11971,10 @@ h+='<div class="sbrow"><strong style="color:#fff;min-width:20px;">'+(i+1)+'.</st
 +'<span data-sbf="'+i+'" style="color:#8fa8c0;font-size:.66rem;">'+(ok?famLabel(c.type.toUpperCase()):'—')+'</span></div>';
 });
 h+='<div style="text-align:center;margin-top:10px;"><button class="btn" id="sbStart">'+e(t(TT.start))+'</button></div></div>';
-h+=botTopHTML(true)+top30HTML(true)+rightsHTML();
+h+=top30HTML(true)+botTopHTML(true)+rightsHTML();
 el.innerHTML=h;
 el.querySelectorAll('[data-mode]').forEach(function(b){b.onclick=function(){SB.mode=b.getAttribute('data-mode');saveCfg();renderAll();};});
-el.querySelectorAll('[data-opt]').forEach(function(c){c.onchange=function(){SB.opt[c.getAttribute('data-opt')]=c.checked;saveCfg();};});
+el.querySelectorAll('[data-opt]').forEach(function(c){c.onchange=function(){SB.opt[c.getAttribute('data-opt')]=c.checked;saveCfg();renderAll();};});
 document.getElementById('sbCount').onchange=function(){SB.count=cl(parseInt(this.value,10)||4,2,9);saveCfg();renderAll();};
 el.querySelectorAll('[data-sbm]').forEach(function(x){x.onchange=function(){SB.cfg[+x.getAttribute('data-sbm')].mode=x.value;saveCfg();};});
 el.querySelectorAll('[data-sbn]').forEach(function(x){x.oninput=function(){SB.cfg[+x.getAttribute('data-sbn')].name=x.value;saveCfg();};});
@@ -12118,7 +12162,7 @@ h+='</div>'+(p.surrendered?'<div class="sbdeadmark">🏳️</div>':(p.alive?'':'
 });
 h+='</div>';
 h+='<div class="sbx" style="margin-top:10px;"><div style="font-size:.75rem;font-weight:800;color:#8fd0f5;margin-bottom:4px;">'+e(t(TT.log))+'</div><div class="sblog" id="sbLog"></div></div>';
-h+=botTopHTML(false)+top30HTML(false)+rightsHTML();
+h+=top30HTML(false)+botTopHTML(false)+rightsHTML();
 el.innerHTML=h;
 var lg=document.getElementById('sbLog');
 if(lg){lg.innerHTML=SB.log.slice(-16).map(function(x){return '<div>'+e(x)+'</div>';}).join('');lg.scrollTop=lg.scrollHeight;}
@@ -12147,13 +12191,13 @@ h+='<div style="margin-bottom:14px;'+(x.surr?'filter:grayscale(1);opacity:.7;':'
 +'<div style="font-size:.7rem;color:#8fa8c0;">'+p.type+' · '+famLabel(p.type)+(p.mode==='bot'?' · '+e(t(TT.bot)):'')+'</div>'
 +'<div style="margin:8px auto;width:'+(j===0&&!x.surr?160:100)+'px;">'+catHTML(p.type,j===0&&!x.surr?160:100,p.name)+'</div></div>';
 });
-h+='<table class="compat-table" style="max-width:620px;margin:12px auto;"><tr><th></th><th>'+e(t(TT.shots))+'</th><th>'+e(t(TT.hits))+'</th><th>'+e(t(TT.acc))+'</th><th>'+e(t(TT.sunkN))+'</th><th>'+e(t(TT.alive))+'</th></tr>';
+h+='<table class="compat-table" style="max-width:680px;margin:12px auto;"><tr><th></th><th>'+e(t(TT.shots))+'</th><th>'+e(t(TT.hits))+'</th><th>'+e(t(TT.acc))+'</th><th>'+e(t(TT.sunkN))+'</th><th>'+e(t(TT.elimCol))+'</th><th>'+e(t(TT.alive))+'</th></tr>';
 SB.players.forEach(function(p){
 var acc=p.stats.shots?Math.round(p.stats.hits/p.stats.shots*100):0;
-h+='<tr><td style="color:'+p.color.bright+';font-weight:800;">'+e(p.name)+(p.surrendered?' 🏳️':(p.alive?'':' ❌'))+'</td><td>'+p.stats.shots+'</td><td>'+p.stats.hits+'</td><td>'+acc+'%</td><td>'+p.stats.sunk+'</td><td>'+shipsLeft(p)+'</td></tr>';
+h+='<tr><td style="color:'+p.color.bright+';font-weight:800;">'+e(p.name)+(p.surrendered?' 🏳️':(p.alive?'':' ❌'))+'</td><td>'+p.stats.shots+'</td><td>'+p.stats.hits+'</td><td>'+acc+'%</td><td>'+p.stats.sunk+'</td><td style="color:#8fd0f5;font-weight:800;">🌊'+p.stats.elims+'</td><td>'+shipsLeft(p)+'</td></tr>';
 });
 h+='</table><div style="margin-top:12px;"><button class="btn" id="sbNew">'+e(t(TT.newgame))+'</button> <button class="btn btn-outline" id="sbExit2">'+e(t(TT.exit))+'</button></div></div>';
-h+=botTopHTML(true)+top30HTML(true)+rightsHTML();
+h+=top30HTML(true)+botTopHTML(true)+rightsHTML();
 el.innerHTML=h;
 document.getElementById('sbNew').onclick=function(){SB.token++;mkPlayers();SB.phase='place';SB.placeIdx=0;SB.sel=4;logAdd(t(TT.start2));stepPlace();};
 document.getElementById('sbExit2').onclick=function(){SB.token++;leaveSB();SB.phase='setup';renderAll();};
@@ -12161,7 +12205,7 @@ bindTop30(el);
 }
 function recRowHTML(r,i){
 var col=typeColor(r.type);
-return '<div class="lb-row"><span class="lb-place">'+(i+1)+'</span><span class="lb-cat" style="color:'+col.bright+';text-shadow:0 0 8px '+col.glow+'">'+r.type+'</span><span class="lb-name">'+e(r.name)+' · '+famLabel(r.type)+'</span><span class="lb-time">'+r.total+'%</span><span class="lb-date">'+r.games+' '+e(t(TT.games))+'</span></div>';
+return '<div class="lb-row"><span class="lb-place">'+(i+1)+'</span><span class="lb-cat" style="color:'+col.bright+';text-shadow:0 0 8px '+col.glow+'">'+r.type+'</span><span class="lb-name">'+e(r.name)+' · '+famLabel(r.type)+'</span><span class="lb-time">'+r.total+'%</span><span class="lb-date">'+r.games+' '+e(t(TT.games))+' · 🌊'+(r.elims||0)+'</span></div>';
 }
 function botTopHTML(open){
 var rec=loadBotRec().sort(function(a,b){return b.total-a.total;}).slice(0,5);
@@ -12280,7 +12324,7 @@ var sel=document.getElementById('languageSelect');
 if(sel)sel.addEventListener('change',function(){if(sbBtn)sbBtn.textContent=t(TT.tab);if(inSB)renderAll();});
 }
 init();
-console.log('QFTM 7.8 Sea Battle v6 loaded (round-based mini-diplomacy, alliance cascade, bot alliance memory, ❌, bot top-5, gender (а), clear vassal texts, upgrade menu)');
+console.log('QFTM 7.8 Sea Battle v7 loaded (no war on allies, non-blocking mail, gifts, bot top below, 🌊 eliminations)');
 })();
 </script>
 <!-- QFTM 7.8 SEA BATTLE END -->
