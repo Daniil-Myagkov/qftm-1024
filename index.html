@@ -4423,7 +4423,7 @@ const uf1 = clamp100(
 // === UF-2: Комплементарность: противоположности притягиваются по E и C ===
 // Линейно: больше разница по энергии (I vs E) и по ритму (W vs J) = больше взаимодополнения.
 // === МАТРИЦА ЭКСТРАВЕРСИИ: I D A E ===
-const E_M=[[55,95,88,25],[95,96,92,60],[88,92,93,90],[25,60,90,82]];
+const E_M=[[68,82,79,48],[82,83,81,65],[79,81,82,80],[48,65,80,76]];
 const compE = E_M[EXTRA_LETTERS.indexOf(parseTypeCode(codeA).e)][EXTRA_LETTERS.indexOf(parseTypeCode(codeB).e)];
 const compC = (diff.C / 70) * 100;
 // Баланс лидерства: разрыв по "власти" E×(100−A) = один ведёт, второй поддерживает, одеяло не дёргают
@@ -4463,6 +4463,7 @@ const uf4 = clamp100(
 
 // === UF-5: ниша (без изменений по логике, но weakest по спокойствию) ===
 const simE = compE; // матрица вместо линейной похожести
+const simE = compE; // та же сглаженная матрица, без линейного бонуса за зоны
 const strategy = 0.40*sim.C + 0.30*sim.O + 0.30*simE;
 const weakest = Math.min(simE, sim.O, sim.A, sim.C, 100-mean('N'));
 const uf5 = clamp100(0.70*strategy + 0.30*weakest);
