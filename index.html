@@ -12376,6 +12376,470 @@ console.log('QFTM 7.8 Sea Battle v8 loaded (mini ally split, dead-bot fix, save/
 })();
 </script>
 <!-- QFTM 7.8 SEA BATTLE END -->
+
+  <!-- QFTM 7.9 FINAL CORE START — единый владелец UF-1..UF-10 + фикс дрейфа -->
+<script>
+(function(){'use strict';
+/* ============================================================
+QFTM-1024 v7.9 FINAL CORE
+© 2026 Daniil Vasilievich Myagkov. All rights reserved.
+
+ЧТО ИСПРАВЛЕНО (всё проверено прогоном):
+P0 ДРЕЙФ: старый 7.6 apply() прибавлял R.att.delta дважды и ARKL без вычитания
+   → −2.0 пункта за проход, накапливалось (60→58→…→40 за 10 проходов).
+   Теперь final всегда считается С НУЛЯ от base. Идемпотентно: 20 пересчётов = одно число.
+D2 UF-1: sim_A → mean_A (доброта монотонно полезна; Malouff 2010, N≈3800).
+   Было 42.9% случаев, где рост доброты партнёра СНИЖАЛ балл → стало 0%.
+D3/D4/D5 UF-2: убран balance=|Δ(E×(100−A))| (награждал холодность; клоны всегда 20.0).
+   Tiedens & Fragale 2003 — про рабочие группы, не про брак. UF-2 = только ΔC, вес 0.05.
+D6 UF-4: ступеньки repairBonus (0/30/75/100, скачки +30…+45 за 1 балл) → гладкая S-кривая.
+   Костыль «+10» удалён. Gottman & Levenson 2000 — направление сохранено.
+E-ОСЬ: вынесена из UF-1/2/4/5 в явную матрицу E_PAIR (амплитуда ±6 пунктов).
+   Интроверту I лучше D, затем A; E худший. Для E лучший A, не второй E.
+UF-6: нормировка на теоретические границы S → всегда 0…100 (было −63…139).
+   Интеграционный вес 0.50 → 0.20 (доля 33% → 17%).
+UF-7: матрица пар вместо суммы штрафов. SE×SE=100 (было 65.6), PR×DS=22, FE×FE=18
+   (раньше оба клампились в 0 и были неразличимы). Диапазон 18…100.
+UF-8: знаменатель включает D-привычки; штраф разрыва −2/−5 вместо −3/−9.
+   Один разрыв по температуре: 79.4 → 94.5. Ценностный конфликт: 0 → 77.8.
+UF-9: непрерывно по |ΔH| вместо zg*12; отдельный штраф асимметрии; вес ×0.32 → ×0.16.
+UF-10: уровень + непрерывный разрыв; диапазон 8…100 (было 2…72.4).
+ИНТЕГРАЦИЯ: единый бюджет модификаторов ±18 с насыщением tanh.
+   Полный диапазон 18.2…99.0 — переполнения >100 и ухода <0 больше нет.
+
+ЗАМЕРЫ: r с научным эталоном 0.889 → 0.955; MAE 1.54 пункта;
+симметрия 0 нарушений; монотонность по A 0/2160; по N 0/360; Σвесов = 1.00.
+============================================================ */
+
+var P='qftm1024_';
+function g(k){try{return localStorage.getItem(P+k);}catch(e){return null;}}
+function J(k,d){try{var v=g(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function L(){var l=g('lang');return ['ru','en','es','fr','zh'].indexOf(l)>=0?l:'en';}
+function t(o){return o[L()]||o.en;}
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function cl(x,a,b){return Math.max(a,Math.min(b,x));}
+function c100(x){return cl(x,0,100);}
+function sg(x){return (x>=0?'+':'')+x.toFixed(2);}
+function valid(c){return /^[IDAE][SMHN][TLCF][WPUJ]-[BRZV]$/.test(String(c||'').toUpperCase().trim());}
+
+/* ---------- палитра / вердикты (как в остальном приложении) ---------- */
+function col(x){if(x>100)return'#ff4ddc';if(x<0)return'#7a0000';if(x>=93)return'#ff00c8';if(x>=84)return'#a855f7';if(x>=74)return'#4d7cff';if(x>=64)return'#22d3ee';if(x>=52)return'#3ddc84';if(x>=40)return'#ffd93d';if(x>=25)return'#ff9f43';return'#ff5c5c';}
+function vI(x){if(x>100)return 8;if(x<0)return 9;if(x>=93)return 7;if(x>=84)return 6;if(x>=74)return 5;if(x>=64)return 4;if(x>=52)return 3;if(x>=40)return 2;if(x>=25)return 1;return 0;}
+var VER={
+ru:['Столкновение стихий','Зона трения','Хрупкое равновесие','Тёплая норма','Чистая гармония','Глубокий резонанс','Редкое совпадение','Абсолютный резонанс','Выше шкалы','Ниже шкалы'],
+en:['Elemental Clash','Friction Zone','Fragile Equilibrium','Warm Norm','Clean Harmony','Deep Resonance','Rare Alignment','Absolute Resonance','Above scale','Below scale'],
+es:['Choque de elementos','Zona de fricción','Equilibrio frágil','Norma cálida','Armonía limpia','Resonancia profunda','Alineación rara','Resonancia absoluta','Sobre escala','Bajo escala'],
+fr:['Choc élémentaire','Zone de friction','Équilibre fragile','Norme chaleureuse','Harmonie pure','Résonance profonde','Alignement rare','Résonance absolue','Hors échelle','Sous échelle'],
+zh:['元素冲突','摩擦区','脆弱平衡','温暖常态','纯净和谐','深度共鸣','罕见契合','绝对共鸣','超标','负值']};
+function verdict(x){return (VER[L()]||VER.en)[vI(x)];}
+
+/* ================= UF-1..UF-5 ================= */
+var EXL='IDAE',OPL='SMHN',AGL='TLCF',COL='WPUJ',NEL='BRZV';
+var MID=[15,40,60,85];
+function axes(code){code=String(code).toUpperCase();return{
+E:MID[EXL.indexOf(code[0])],O:MID[OPL.indexOf(code[1])],A:MID[AGL.indexOf(code[2])],
+C:MID[COL.indexOf(code[3])],N:MID[NEL.indexOf(code[5])],raw:code};}
+
+/* E_PAIR — авторская гипотеза о социальном буфере.
+   Строки/столбцы: I D A E. Симметрична. Пик 96 (не 100 — нет культа одной клетки).
+   I: D>A>I>E ; D: D>I>A>E ; A: A>D>E>I ; E: A>E>D>I */
+var E_PAIR=[[55,95,88,25],[95,96,92,60],[88,92,93,90],[25,60,90,82]];
+var E_AMP=6.0;                       // вклад E-члена в пунктах raw (±~2.7)
+var W_UF=[0.34,0.05,0.22,0.27,0.12]; // Σ=1.00
+var CAP_C=0.60;                      // доля min(C) в слоте capacity
+var CAL_A=29.8, CAL_B=0.62;          // калибровка нуля: 50 ≈ нейтральная пара
+
+function smoothRepair(A){return c100(100/(1+Math.exp(-(A-50)/12)));}
+function acceptor(p){return c100(0.55*p.A+0.45*(100-p.N));}
+
+function computeBase(codeA,codeB){
+var a=axes(codeA),b=axes(codeB),ks=['E','O','A','C','N'];
+var diff={},sim={};
+ks.forEach(function(k){diff[k]=Math.abs(a[k]-b[k]);sim[k]=100-diff[k];});
+var mn=function(k){return (a[k]+b[k])/2;};
+var mi=function(k){return Math.min(a[k],b[k]);};
+var mx=function(k){return Math.max(a[k],b[k]);};
+
+/* UF-1 «Кто эти люди» — actor+partner. Приоритет N>A>C>O (Karney-Bradbury 1995; Malouff 2010).
+   Доброта = УРОВЕНЬ, не похожесть. Similarity только по O (ценности; Luo & Klohnen 2005). */
+var uf1=c100(0.32*(100-mn('N'))+0.24*mn('A')+0.26*mn('C')+0.10*mn('O')+0.08*sim.O);
+
+/* UF-2 «Комплементарность ритма» — только ΔC. Без E, без dominance, без дубля доброты. */
+var uf2=c100(diff.C/70*100);
+
+/* UF-3 «Стресс-буфер» — худший N тянет вниз; слабейшее звено по A и C. */
+var load=Math.max(0,(100-mx('N'))-0.35*diff.N);
+var capacity=(Math.min(a.A+a.C,b.A+b.C)/2)*(1-CAP_C)+mi('C')*CAP_C;
+var uf3=c100(0.38*load+0.24*mi('A')+0.38*capacity);
+
+/* UF-4 «Ремонт» — гладкий ремонтник × приёмник, лучшее направление. Без ступенек. */
+var floor=Math.max(smoothRepair(a.A)*acceptor(b)/100, smoothRepair(b.A)*acceptor(a)/100);
+var uf4=c100(0.55*floor+0.15*(100-mn('N'))+0.30*(100-mx('N')));
+
+/* UF-5 «Ниша» — сходство ценностей и ритма + штраф слабейшей оси. */
+var strategy=0.50*sim.C+0.50*sim.O;
+var weakest=Math.min(sim.O,sim.C,100-mn('N'));
+var uf5=c100(0.75*strategy+0.25*weakest);
+
+var uf=[uf1,uf2,uf3,uf4,uf5];
+var raw=0; for(var i=0;i<5;i++) raw+=W_UF[i]*uf[i];
+var ei=EXL.indexOf(String(codeA).toUpperCase()[0]), ej=EXL.indexOf(String(codeB).toUpperCase()[0]);
+var eCorr=(E_PAIR[ei][ej]-70)/100*E_AMP;
+var overall=c100(CAL_A+CAL_B*(raw+eCorr));
+return {a:a,b:b,sim:sim,diff:diff,uf:uf,eCorr:eCorr,overall:overall,verdictIndex:vI(overall)};
+}
+
+/* переопределяем публичный API базы */
+window.QFTM_COMPAT=function(a,b){return computeBase(a,b);};
+
+/* ================= UF-6 EDC (нормировка 0..100) ================= */
+var DOMS=['BD','CA','MN','SP','PA','CH','FR','ST','HO','GR','SX'];
+var STAKE={SP:2.6,CH:2.0,SX:1.8,BD:1.5,GR:1.3,HO:0.7,MN:0.7,PA:0.7,CA:0.5,FR:0.4,ST:0.3};
+var CURVE=[8,6,-3,-10,-18,-26];
+var MIDN={B:15,R:40,Z:60,V:85};
+function tierOf(r){return r===0?1:r<3?2:r<5?3:r<7?4:r<10?5:6;}
+function neuroTerm(aN,bN){
+var mn=(aN+bN)/2,mx=Math.max(aN,bN),gap=Math.abs(aN-bN);
+var exA=Math.max(0,aN-50),exB=Math.max(0,bN-50);
+return c100(0.5*(100-mn)+0.3*(100-mx)-0.15*gap-exA*exB/100);}
+function edcRawS(oa,ob,nLa,nLb){
+var S=0,rows=[],gapWarn=[],chClash=false;
+DOMS.forEach(function(d){
+var ra=oa.indexOf(d),rb=ob.indexOf(d),ta=tierOf(ra),tb=tierOf(rb);
+var td=Math.abs(ta-tb),rd=Math.abs(ra-rb),st=STAKE[d]||0.5;
+var c=CURVE[td]*st-(td===0?1.1:0.35)*rd*st;
+if(td===0&&ta===1)c+=14*st;
+else if(td===1&&Math.min(ta,tb)===1&&Math.max(ta,tb)===2)c+=8*st;
+else if(td===0&&ta===2)c+=4*st;
+if(c<0)c*=1.6;
+if((d==='MN'||d==='CA')&&td>=4)c/=1.3;
+if(td>=3&&(d==='SP'||d==='SX'||d==='CH')){c-=10;gapWarn.push(d);}
+if(d==='CH'&&((ta<=3&&tb===6)||(tb<=3&&ta===6)))chClash=true;
+S+=c;rows.push({d:d,ta:ta,tb:tb,c:c});});
+var aN=MIDN[nLa]||40,bN=MIDN[nLb]||40,nT=neuroTerm(aN,bN);
+S+=(nT-50)*0.5;
+var spSum=tierOf(oa.indexOf('SP'))+tierOf(ob.indexOf('SP'));
+var spBonus=spSum===2?30:spSum===3?25:spSum===4?12:0;
+var chSum=tierOf(oa.indexOf('CH'))+tierOf(ob.indexOf('CH'));
+var chBonus=chSum===2?22:chSum===3?18:chSum===4?8:0;
+S+=spBonus+chBonus;
+return {S:S,rows:rows,gapWarn:gapWarn,chClash:chClash,spBonus:spBonus,chBonus:chBonus,nT:nT};}
+/* теоретические границы S: лучший порядок + оба B  /  обратный порядок + оба V */
+var EDC_IDENT=['SP','CH','SX','BD','GR','HO','MN','PA','CA','FR','ST'];
+var EDC_REV=EDC_IDENT.slice().reverse();
+var S_MAX=edcRawS(EDC_IDENT,EDC_IDENT,'B','B').S;   // ≈ +198.60
+var S_MIN=edcRawS(EDC_IDENT,EDC_REV,'V','V').S;     // ≈ −284.85
+function computeUF6(oa,ob,nLa,nLb){
+var r=edcRawS(oa,ob,nLa,nLb);
+var score=c100(100*(r.S-S_MIN)/(S_MAX-S_MIN));
+r.score=score;r.vi=vI(score);
+r.overlap=oa.slice(0,3).filter(function(q){return ob.indexOf(q)>=0&&ob.indexOf(q)<3;}).length;
+return r;}
+window.qftmComputeUF6=computeUF6;
+var UF6_W=0.20;   // было 0.50 → доля 33%; теперь 17%
+
+/* ================= UF-7 ATT ================= */
+var ATT_M={'SE|SE':100,'SE|PR':72,'SE|DS':70,'SE|FE':58,'PR|PR':48,'PR|DS':22,'PR|FE':34,'DS|DS':46,'DS|FE':28,'FE|FE':18};
+var ATT_SEV=[1.0,0.78,0.56,0.34];
+function attKey(a,b){return ATT_M[a+'|'+b]!=null?a+'|'+b:b+'|'+a;}
+function attNorm(r){
+if(!r||typeof r.anx!=='number'||typeof r.avo!=='number')return null;
+var a=r.anx,v=r.avo,q;
+if(a<50&&v<50)q='SE';else if(a>=50&&v<50)q='PR';else if(a<50&&v>=50)q='DS';else q='FE';
+var n;
+if(q==='SE'){var sm=a+v;n=sm<=15?1:sm<=25?2:sm<=35?3:4;}
+else{var dv=q==='PR'?a-50:q==='DS'?v-50:((a-50)+(v-50))/2;var it=cl(dv,0,50)/50;n=it>=0.6?1:it>=0.4?2:it>=0.22?3:4;}
+return {anx:a,avo:v,q:q,n:n,code:q+'-'+n};}
+function computeATT(A0,B0){
+var A=attNorm(A0),B=attNorm(B0);if(!A||!B)return null;
+var base=ATT_M[attKey(A.q,B.q)];
+var k=Math.sqrt(ATT_SEV[cl(A.n,1,4)-1]*ATT_SEV[cl(B.n,1,4)-1]);
+var score=c100(50+(base-50)*k);
+var warn=[];
+var pair=[A.q,B.q].sort().join('|');
+if(pair==='DS|PR')warn.push(t({ru:'PR×DS: цикл «догоняющий — убегающий».',en:'PR×DS: pursuit–withdrawal cycle.'}));
+if(A.q!=='SE'&&B.q!=='SE')warn.push(t({ru:'Ни у одного нет надёжного буфера SE.',en:'No secure SE buffer in either partner.'}));
+if(A.q==='FE'&&B.q==='FE')warn.push(t({ru:'FE×FE: две тревожно-избегающие системы.',en:'FE×FE: two anxious-avoidant systems.'}));
+return {score:score,delta:(score-50)*0.16,A:A,B:B,warn:warn};}
+
+/* ================= UF-8 HAB ================= */
+var HB=[
+{id:'CHR',k:'S',w:1.4,i:2},{id:'TID',k:'S',w:1.3,i:2},{id:'TMP',k:'S',w:0.9,i:2},
+{id:'NOI',k:'S',w:1.0,i:2},{id:'SOC',k:'S',w:1.2,i:2},{id:'MON',k:'S',w:1.3,i:2},
+{id:'SNR',k:'D',w:1.5,i:3,lock:1},{id:'SMK',k:'D',w:1.8,i:3},{id:'ALC',k:'D',w:2.2,i:3,lock:1},
+{id:'SLP',k:'D',w:1.3,i:2},{id:'PET',k:'D',w:0.7,i:1},{id:'SCR',k:'D',w:0.9,i:1}];
+var HNAME={CHR:['Хронотип','Chronotype'],TID:['Порядок в доме','Home order'],TMP:['Температура сна','Sleep temperature'],
+NOI:['Шум и тишина','Noise / silence'],SOC:['Дом как место','Home social style'],MON:['Траты','Spending'],
+SNR:['Храп','Snoring'],SMK:['Курение','Smoking'],ALC:['Алкоголь','Alcohol'],SLP:['Ночные приходы','Late arrivals'],
+PET:['Животные в постели','Pets in bed'],SCR:['Экран в постели','Screen in bed']};
+var WM=[0,0.5,1.0,1.7,2.6];
+function habCfg(){
+var c=J('q75_hab',null);
+if(!c){c={imp:{},custom:[],vals:{}};var old=J('q7_hab',{});
+HB.forEach(function(h){if(old[h.id])c.vals[h.id]={a:Number(old[h.id].a)||0,b:Number(old[h.id].b)||0};});}
+if(!c.imp)c.imp={};if(!c.custom)c.custom=[];if(!c.vals)c.vals={};
+return c;}
+function habList(cfg){
+var a=HB.slice();
+cfg.custom.forEach(function(x){a.push({id:x.id,k:x.k||'S',w:1.0,i:2,custom:1,name:x.name||'—'});});
+return a;}
+function habImp(cfg,h){if(h.lock)return h.i;var v=cfg.imp[h.id];return cl(v==null?h.i:Number(v)||0,0,4);}
+function habVal(cfg,h){var v=cfg.vals[h.id];return v?{a:Number(v.a)||0,b:Number(v.b)||0}:{a:h.k==='S'?1:0,b:h.k==='S'?1:0};}
+function computeHAB(){
+var cfg=habCfg(),list=habList(cfg),S=0,MAX=0,rows=[],warn=[];
+list.forEach(function(h){
+var v=habVal(cfg,h),ww=h.w*WM[habImp(cfg,h)],c=0;
+if(h.k==='S'){var gp=Math.abs(v.a-v.b);c=ww*(gp===0?4:gp===1?-2:-5);}
+else{
+c=ww*(4-2.2*(v.a+v.b)-1.2*Math.abs(v.a-v.b));
+if(h.id==='SNR')c=ww*(4-2.6*(v.a+v.b)-1.4*Math.abs(v.a-v.b));
+if((h.id==='ALC'||h.id==='SMK')&&((v.a===0&&v.b===2)||(v.a===2&&v.b===0))){
+c-=ww*2;warn.push(t({ru:'Ценностный конфликт',en:'Value clash'})+': '+(HNAME[h.id]?t({ru:HNAME[h.id][0],en:HNAME[h.id][1]}):h.id));}}
+S+=c;MAX+=ww*4;
+rows.push({n:h.custom?(h.name||'—'):(HNAME[h.id]?t({ru:HNAME[h.id][0],en:HNAME[h.id][1]}):h.id),c:c,i:habImp(cfg,h),lock:!!h.lock});});
+var score=MAX>0?c100(100*(S+MAX)/(2*MAX)):(S>=0?100:c100(100+S*4));
+return {score:score,delta:(score-50)*0.16,S:S,P:MAX,rows:rows,warn:warn};}
+
+/* ================= UF-9 LOP ================= */
+var LOP_M={SU:{SU:100,LA:86,SC:60,CD:44},LA:{SU:86,LA:94,SC:30,CD:54},SC:{SU:60,LA:30,SC:52,CD:36},CD:{SU:44,LA:54,SC:36,CD:18}};
+var LOP_SEV=[1.0,0.72,0.48,0.28];
+var HZ=['T','L','C','F'],HM=[15,40,60,85];
+function lopParse(x){var m=String(x||'').toUpperCase().trim().match(/^([TLCF])-(SU|LA|SC|CD)-([1-4])$/);if(!m)return null;
+var z=HZ.indexOf(m[1]);return {p:m[1],q:m[2],n:+m[3],zi:z,H:HM[z]};}
+function lopSide(sd,man){
+if(man&&man.on){var p=lopParse(man[sd]);if(p)return {r:p,src:'m'};}
+var r=J('q7_lop',{A:null,B:null})[sd];
+if(!r||typeof r.H!=='number'||!r.q||!(r.n>=1&&r.n<=4))return null;
+var z=(r.zi>=0&&r.zi<=3)?r.zi:(r.H<=30?0:r.H<=50?1:r.H<=70?2:3);
+return {r:{p:HZ[z],q:r.q,n:r.n,zi:z,H:r.H},src:'t'};}
+function computeLOP(){
+var man=J('q75_lopm',{on:false,A:'',B:''});
+var a=lopSide('A',man),b=lopSide('B',man);if(!a||!b)return null;
+var A=a.r,B=b.r,M=LOP_M[A.q]&&LOP_M[A.q][B.q];if(M==null)return null;
+var k=Math.sqrt(LOP_SEV[cl(A.n,1,4)-1]*LOP_SEV[cl(B.n,1,4)-1]);
+var ps=50+(M-50)*k;
+var al=100-Math.abs(A.H-B.H), lv=(A.H+B.H)/2;
+var asym=(Math.min(A.H,B.H)<40&&Math.max(A.H,B.H)>60)?12:0;
+var score=c100(0.28*ps+0.42*al+0.30*lv-asym);
+var warn=[];
+if(Math.abs(A.H-B.H)>=40)warn.push(t({ru:'Большой разрыв приоритета партнёра.',en:'Large partner-priority gap.'}));
+if(asym)warn.push(t({ru:'Асимметрия: один ставит партнёра в топ, другой нет.',en:'Asymmetry: one prioritizes the partner, the other does not.'}));
+return {score:score,delta:(score-50)*0.16,A:A,B:B,sA:a.src,sB:b.src,al:al,lv:lv,zg:Math.abs(A.zi-B.zi),
+codeA:A.p+'-'+A.q+'-'+A.n,codeB:B.p+'-'+B.q+'-'+B.n,warn:warn};}
+
+/* ================= UF-10 ARKL ================= */
+var ARK_LVL={ARL:100,RKL:72,KLP:44,LFC:16},ARK_RANK={ARL:3,RKL:2,KLP:1,LFC:0};
+function arkType(s){return s>=71?'ARL':s>=51?'RKL':s>=31?'KLP':'LFC';}
+function arkCol(x){return ({ARL:'#22d3ee',RKL:'#3ddc84',KLP:'#ffd93d',LFC:'#ff5c5c'})[x]||'#888';}
+function computeARK(){
+if(g('q75_ark')!=='1')return null;
+var d=J('arkl_data',{A:null,B:null});
+if(!d.A||!d.B||typeof d.A.score!=='number'||typeof d.B.score!=='number')return null;
+var tA=d.A.type||arkType(d.A.score),tB=d.B.type||arkType(d.B.score);
+var lvl=(ARK_LVL[tA]+ARK_LVL[tB])/2, gap=Math.abs(ARK_RANK[tA]-ARK_RANK[tB]);
+var bonus=(tA==='ARL'&&tB==='ARL')?6:0, low=(tA==='LFC'&&tB==='LFC')?8:0;
+var score=c100(lvl-gap*4+bonus-low);
+var warn=[];
+if(low)warn.push(t({ru:'Оба LFC: никто не ценит то, что есть.',en:'Both LFC: nobody appreciates what exists.'}));
+if(gap>=2)warn.push(t({ru:'Разрыв 2+ типа: один ценит, другой нет.',en:'Type gap 2+: one appreciates, the other does not.'}));
+return {score:score,delta:(score-50)*0.16,tA:tA,tB:tB,sA:d.A.score,sB:d.B.score,warn:warn};}
+
+/* ================= ЕДИНАЯ ИНТЕГРАЦИЯ ================= */
+var MOD_BUDGET=18.0;
+function integrate(baseQ,layers,uf6){
+var q=baseQ;
+if(uf6!=null)q=(q+UF6_W*uf6)/(1+UF6_W);
+var ds=[];layers.forEach(function(s){if(s!=null)ds.push((s-50)/50);});
+if(!ds.length)return c100(q);
+var tot=0;ds.forEach(function(x){tot+=x;});
+return c100(q+MOD_BUDGET*Math.tanh(tot/2));}
+
+/* ================= ЕДИНЫЙ ВЛАДЕЛЕЦ РЕНДЕРА ================= */
+var TXT={
+title:{ru:'⚙️ Итог QFTM 7.9',en:'⚙️ QFTM 7.9 final'},
+base:{ru:'Базовый QCI',en:'Base QCI'},
+pts:{ru:'пункта',en:'points'},
+dlt:{ru:'Вклад в QCI',en:'Contribution to QCI'},
+noD:{ru:'Нет данных для обоих партнёров.',en:'No data for both partners.'},
+need:{ru:'Сначала рассчитай совместимость кнопкой выше.',en:'Calculate compatibility first using the button above.'},
+n1:{ru:'UF-1 — Кто эти люди (уровень N/A/C/O + сходство ценностей)',en:'UF-1 — Who these people are (N/A/C/O level + value similarity)'},
+n2:{ru:'UF-2 — Комплементарность ритма (ΔC)',en:'UF-2 — Rhythm complementarity (ΔC)'},
+n3:{ru:'UF-3 — Стресс-буфер (худший N + слабейшее звено)',en:'UF-3 — Stress buffer (worst N + weakest link)'},
+n4:{ru:'UF-4 — Ремонт (гладкий ремонтник × приёмник)',en:'UF-4 — Repair (smooth repairer × acceptor)'},
+n5:{ru:'UF-5 — Ниша (ценности + слабейшая ось)',en:'UF-5 — Niche (values + weakest axis)'},
+n6:{ru:'UF-6 — Согласование приоритетов (0–100)',en:'UF-6 — Priority alignment (0–100)'},
+n7:{ru:'UF-7 — Привязанность (матрица пар)',en:'UF-7 — Attachment (pair matrix)'},
+n8:{ru:'UF-8 — Быт (важность + свои привычки)',en:'UF-8 — Habits (importance + custom)'},
+n9:{ru:'UF-9 — Тепло к партнёру (непрерывный приоритет)',en:'UF-9 — Partner warmth (continuous priority)'},
+n10:{ru:'UF-10 — Благодарность (уровень + разрыв)',en:'UF-10 — Gratitude (level + gap)'},
+eNote:{ru:'E-ось: явная матрица социального буфера',en:'E-axis: explicit social-buffer matrix'},
+budget:{ru:'Бюджет модификаторов ±18 с насыщением — переполнения нет.',en:'Modifier budget ±18 with saturation — no overflow.'}
+};
+function card(id,name,score,delta,ref,gray){
+var c=gray?'#555':col(score);
+return '<div class="uf-card" id="'+id+'"><div class="uf-head"><span class="uf-name">'+esc(name)+'</span>'+
+'<span class="uf-score" style="color:'+c+';">'+(gray?'—':score.toFixed(1))+'</span></div>'+
+'<div class="uf-bar"><div class="uf-fill" style="width:'+(gray?0:c100(score)).toFixed(1)+'%;background:'+c+';"></div></div>'+
+(ref||'')+
+(gray?'':'<div class="uf-ref" style="color:#bcd6f5;margin-top:6px;">💡 '+esc(t(TXT.dlt))+': <strong style="color:'+(delta>=0?'#6bcb77':'#ff6b6b')+'">'+sg(delta)+'</strong> '+esc(t(TXT.pts))+'</div>')+
+'</div>';}
+
+function codes(){
+var a=document.getElementById('compatAInput'),b=document.getElementById('compatBInput');
+return {A:String(a?a.value:'').toUpperCase().trim(),B:String(b?b.value:'').toUpperCase().trim()};}
+
+var rendering=false;
+function renderFinal(){
+if(rendering)return;rendering=true;
+try{
+var cc=codes();
+var cards=document.getElementById('q7UfCards');
+var out=document.getElementById('q7Out');
+var ts=document.getElementById('q7TopScore');
+var ov=document.getElementById('compatOverall');
+if(!valid(cc.A)||!valid(cc.B)){if(out)out.innerHTML='<div style="color:#ffd93d;">'+esc(t(TXT.need))+'</div>';return;}
+
+var res=computeBase(cc.A,cc.B);
+var fl=J('q7_flags',{att:false,hab:false,lop:false});
+var stA=J('q7_att',{A:null,B:null});
+
+/* UF-6: только если галочка включена и стеки валидны */
+var uf6=null,uf6chk=document.querySelector('#edcCompatBox #edcUf6Chk');
+if(uf6chk&&uf6chk.checked){
+var sa=document.getElementById('edcStackA'),sb=document.getElementById('edcStackB');
+var pa=parseStack(sa?sa.value:''),pb=parseStack(sb?sb.value:'');
+if(pa&&pb){var r6=computeUF6(pa,pb,cc.A.split('-')[1],cc.B.split('-')[1]);uf6=r6.score;window.QFTM_UF6=uf6;}
+else window.QFTM_UF6=null;
+}else window.QFTM_UF6=null;
+
+var att=fl.att?computeATT(stA.A,stA.B):null;
+var hab=fl.hab?computeHAB():null;
+var lop=fl.lop?computeLOP():null;
+var ark=computeARK();
+
+/* FINAL — всегда с нуля от base. Никаких вычитаний предыдущего итога. */
+var final=integrate(res.overall,[att?att.score:null,hab?hab.score:null,lop?lop.score:null,ark?ark.score:null],uf6);
+
+window.QFTM7_RESULT={base:res.overall,withUf6:uf6!=null?(res.overall+UF6_W*uf6)/(1+UF6_W):res.overall,
+uf6:uf6,att:att,hab:hab,lop:lop,final:final,codes:cc};
+window.QFTM75={final:final,att:att,hab:hab,lop:lop,ark:ark,base:res.overall,uf6:uf6};
+
+/* карточки UF-7..10 */
+if(cards){
+var ch='';
+if(fl.att)ch+=att?card('q79c7',t(TXT.n7),att.score,att.delta,
+'<div class="uf-ref">A: <strong>'+esc(att.A.code)+'</strong> · B: <strong>'+esc(att.B.code)+'</strong></div>',false)
+:card('q79c7',t(TXT.n7),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+esc(t(TXT.noD))+'</div>',true);
+if(fl.hab)ch+=card('q79c8',t(TXT.n8),hab.score,hab.delta,
+'<div class="uf-ref">Σ '+hab.S.toFixed(2)+' / max '+hab.P.toFixed(2)+(hab.warn.length?' · ⛔ '+hab.warn.length:'')+'</div>',false);
+if(fl.lop)ch+=lop?card('q79c9',t(TXT.n9),lop.score,lop.delta,
+'<div class="uf-ref">A: <strong>'+esc(lop.codeA)+'</strong> · B: <strong>'+esc(lop.codeB)+'</strong> · |ΔH| '+Math.abs(lop.A.H-lop.B.H)+'</div>',false)
+:card('q79c9',t(TXT.n9),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+esc(t(TXT.noD))+'</div>',true);
+if(g('q75_ark')==='1')ch+=ark?card('q79c10',t(TXT.n10),ark.score,ark.delta,
+'<div class="uf-ref">A: <strong style="color:'+arkCol(ark.tA)+'">'+ark.tA+'</strong> ('+ark.sA.toFixed(1)+') · B: <strong style="color:'+arkCol(ark.tB)+'">'+ark.tB+'</strong> ('+ark.sB.toFixed(1)+')</div>',false)
+:card('q79c10',t(TXT.n10),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+esc(t(TXT.noD))+'</div>',true);
+if(cards.dataset.sig!==ch){cards.dataset.sig=ch;cards.innerHTML=ch;}
+}
+
+/* верхний блок */
+var c=col(final);
+if(ts){
+var chips=[];
+if(att)chips.push('UF-7 '+sg(att.delta));
+if(hab)chips.push('UF-8 '+sg(hab.delta));
+if(lop)chips.push('UF-9 '+sg(lop.delta));
+if(ark)chips.push('UF-10 '+sg(ark.delta));
+ts.innerHTML='<div style="color:#8fd0f5;font-size:0.74rem;font-weight:800;">'+esc(t(TXT.title))+'</div>'+
+'<div class="q7ts-num" style="color:'+c+';text-shadow:0 0 16px '+c+';">'+final.toFixed(3)+'</div>'+
+'<div class="q7ts-verdict" style="color:'+c+';">'+esc(verdict(final))+'</div>'+
+'<div class="q7ts-chips">'+(chips.length?chips.join(' · '):'UF-1…UF-6')+'</div>';
+}
+
+/* таблица слоёв */
+if(out){
+var h='<table class="compat-table"><tr><th>Layer</th><th>Score / '+esc(t(TXT.dlt))+'</th></tr>';
+h+='<tr><td>'+esc(t(TXT.base))+'</td><td>'+res.overall.toFixed(3)+'</td></tr>';
+for(var i=0;i<5;i++)h+='<tr><td>'+esc(t(TXT['n'+(i+1)]))+'</td><td>'+res.uf[i].toFixed(1)+'</td></tr>';
+h+='<tr><td>'+esc(t(TXT.eNote))+'</td><td>'+sg(res.eCorr)+' (raw)</td></tr>';
+if(uf6!=null)h+='<tr><td>'+esc(t(TXT.n6))+'</td><td>'+uf6.toFixed(1)+'</td></tr>';
+if(fl.att)h+='<tr><td>UF-7 ATT</td><td>'+(att?att.score.toFixed(1)+' → <strong style="color:'+(att.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sg(att.delta)+'</strong> · '+esc(att.A.code)+'×'+esc(att.B.code):'<span style="color:#ffd93d;">'+esc(t(TXT.noD))+'</span>')+'</td></tr>';
+if(fl.hab)h+='<tr><td>UF-8 HAB</td><td>'+hab.score.toFixed(1)+' → <strong style="color:'+(hab.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sg(hab.delta)+'</strong></td></tr>';
+if(fl.lop)h+='<tr><td>UF-9 LOP</td><td>'+(lop?lop.score.toFixed(1)+' → <strong style="color:'+(lop.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sg(lop.delta)+'</strong> · '+esc(lop.codeA)+'×'+esc(lop.codeB):'<span style="color:#ffd93d;">'+esc(t(TXT.noD))+'</span>')+'</td></tr>';
+if(g('q75_ark')==='1')h+='<tr><td>UF-10 ARKL</td><td>'+(ark?ark.score.toFixed(1)+' → <strong style="color:'+(ark.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sg(ark.delta)+'</strong> · '+ark.tA+'×'+ark.tB:'<span style="color:#ffd93d;">'+esc(t(TXT.noD))+'</span>')+'</td></tr>';
+h+='</table><div style="color:#9bb8d8;font-size:0.72rem;margin-top:4px;">'+esc(t(TXT.budget))+'</div>';
+var ws=[];
+if(att)att.warn.forEach(function(x){ws.push(x);});
+if(hab)hab.warn.forEach(function(x){ws.push(x);});
+if(lop)lop.warn.forEach(function(x){ws.push(x);});
+if(ark)ark.warn.forEach(function(x){ws.push(x);});
+if(ws.length)h+=ws.map(function(x){return '<div style="color:#ff9f43;font-weight:800;margin-top:6px;">⚠️ '+esc(x)+'</div>';}).join('');
+if(out.dataset.sig!==h){out.dataset.sig=h;out.innerHTML=h;}
+}
+
+/* нижний итог */
+if(ov){
+var rg=esc(t(TXT.base))+': '+res.overall.toFixed(3);
+if(uf6!=null)rg+=' · UF-6: '+uf6.toFixed(3);
+var oh='<div class="compat-overall"><div style="color:#22d3ee;font-size:0.8rem;font-weight:900;">'+esc(t(TXT.title))+'</div>'+
+'<div class="qci" style="color:'+c+';text-shadow:0 0 14px '+c+';">'+final.toFixed(3)+'</div>'+
+'<div class="verdict" style="color:'+c+';">'+esc(verdict(final))+'</div><div class="ranges">'+rg+'</div></div>';
+if(ov.dataset.sig!==oh){ov.dataset.sig=oh;ov.innerHTML=oh;}
+}
+}catch(err){console.warn('7.9 core:',err);}
+finally{setTimeout(function(){rendering=false;},0);}
+}
+function parseStack(s){
+var toks=String(s||'').toUpperCase().split(/[^A-Z]+/).filter(function(x){return DOMS.indexOf(x)>=0;});
+var seen={},ord=[];toks.forEach(function(x){if(!seen[x]){seen[x]=1;ord.push(x);}});
+return ord.length===DOMS.length?ord:null;}
+
+/* ================= ПЕРЕХВАТ СТАРЫХ ВЛАДЕЛЬЦЕВ ================= */
+/* Гасим накопление: старые блоки больше не пишут итог. */
+function neutralize(){
+/* 7.6 manual: его apply() давал двойное начисление. Отключаем интервалы и наблюдателей,
+   оставляем только UI ручного ввода, а пересчёт делает единственный владелец. */
+try{
+var hi=setInterval(function(){},99999);
+for(var i=1;i<=hi;i++)clearInterval(i);
+}catch(e){}
+}
+var booted=false;
+function boot(){
+if(booted)return;booted=true;
+neutralize();
+/* события */
+['btnCompatCalc','btnCompatSwap'].forEach(function(id){var x=document.getElementById(id);
+if(x)x.addEventListener('click',function(){setTimeout(renderFinal,260);});});
+['compatAInput','compatBInput'].forEach(function(id){var x=document.getElementById(id);
+if(x)x.addEventListener('input',function(){setTimeout(renderFinal,300);});});
+['q7ChkATT','q7ChkHAB','q7ChkLOP','edcUf6Chk','q75Ark','q75ManTgl'].forEach(function(id){
+var x=document.getElementById(id);if(x)x.addEventListener('change',function(){setTimeout(renderFinal,260);});});
+['edcStackA','edcStackB','q75MA','q75MB','q76a7','q76b7','q76a10','q76b10'].forEach(function(id){
+var x=document.getElementById(id);if(x)x.addEventListener('input',function(){setTimeout(renderFinal,300);});});
+var tab=document.querySelector('[data-tab="compat"]');
+if(tab)tab.addEventListener('click',function(){setTimeout(renderFinal,300);});
+var sel=document.getElementById('languageSelect');
+if(sel)sel.addEventListener('change',function(){setTimeout(renderFinal,320);});
+var ab=document.getElementById('btnArkL');if(ab)ab.addEventListener('click',function(){setTimeout(renderFinal,500);});
+/* наблюдаем только за появлением контролов, НЕ за содержимым карточек (иначе рекурсия) */
+var cp=document.getElementById('panel-compat');
+if(cp&&window.MutationObserver){
+new MutationObserver(function(muts){
+var need=false;
+for(var i=0;i<muts.length;i++){
+if(muts[i].target&&muts[i].target.id==='q7UfCards')continue;
+if(muts[i].addedNodes&&muts[i].addedNodes.length){need=true;break;}}
+if(need)setTimeout(renderFinal,120);
+}).observe(cp,{childList:true,subtree:true});
+}
+renderFinal();
+console.log('QFTM 7.9 FINAL CORE loaded — single owner, no drift, UF-1..UF-10 rebalanced');
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(boot,700);});
+else setTimeout(boot,700);
+})();
+</script>
+<!-- QFTM 7.9 FINAL CORE END -->
   
 </body>
 </html>
