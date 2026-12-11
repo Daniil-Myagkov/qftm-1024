@@ -4462,7 +4462,6 @@ const uf4 = clamp100(
 );
 
 // === UF-5: ниша (без изменений по логике, но weakest по спокойствию) ===
-const simE = compE; // матрица вместо линейной похожести
 const simE = compE; // та же сглаженная матрица, без линейного бонуса за зоны
 const strategy = 0.40*sim.C + 0.30*sim.O + 0.30*simE;
 const weakest = Math.min(simE, sim.O, sim.A, sim.C, 100-mean('N'));
