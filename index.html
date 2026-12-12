@@ -4429,7 +4429,10 @@ const compC = (diff.C / 70) * 100;
 // Баланс лидерства: разрыв по "власти" E×(100−A) = один ведёт, второй поддерживает, одеяло не дёргают
 const domA = a.E * (100 - a.A) / 100;
 const domB = b.E * (100 - b.A) / 100;
-const balance = (Math.abs(domA - domB) / 70) * 100;
+// СТАЛО: равенство и лёгкая асимметрия одинаково хороши (плато 0–12),
+// умеренная асимметрия допустима, экстремальный разрыв штрафуется
+const domGap = Math.abs(domA - domB);
+const balance = domGap <= 12 ? 100 : Math.max(0, 100 - 100 * Math.pow((domGap - 12) / 28, 2));
 // Сходство по O — клей: при разных ролях пара должна понимать друг друга по смыслам
 const uf2 = clamp100(
 0.30 * compE +
@@ -8191,7 +8194,7 @@ const st=document.createElement('style');
 st.textContent='.q7-hopt{flex:1;min-width:110px;text-align:center;background:#1c1c1c;border:1px solid #3a3a3a;color:#bbb;border-radius:10px;padding:8px 6px;font-size:0.74rem;cursor:pointer;transition:all .15s;}.q7-hopt:hover{border-color:#8fd0f5;color:#fff;}.q7-hopt.sel{background:#4a90d9;border-color:#4a90d9;color:#000;font-weight:800;box-shadow:0 0 12px rgba(74,144,217,.4);}.q7-legend{background:#101826;border:1px solid #4a90d944;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:0.74rem;color:#cfe2ff;line-height:1.7;}.q7-legend b{color:#fff;}.q7-ptabs{display:flex;gap:8px;margin:10px 0;}.q7-ptabs .btn{flex:1;}#q7TopScore{text-align:center;background:linear-gradient(135deg,#101826,#0f1a12);border:1px solid #4a90d9;border-radius:16px;padding:14px 16px;margin:0 0 14px;}#q7TopScore .q7ts-num{font-size:2.6rem;font-weight:900;letter-spacing:.04em;line-height:1.1;}#q7TopScore .q7ts-verdict{font-size:1rem;font-weight:800;margin-top:2px;}#q7TopScore .q7ts-chips{margin-top:6px;font-size:0.72rem;color:#9bb8d8;}.q7-edc-legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;background:#151228;border:1px solid #8b5cff44;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:0.72rem;color:#e6dcff;}.q7-edc-legend b{color:#c9b6ff;font-family:ui-monospace,monospace;}';
 document.head.appendChild(st);
 const TXT={
-title:{ru:'🧪 QFTM 7.0 · Расширенная совместимость',en:'🧪 QFTM 7.0 · Extended compatibility',es:'🧪 QFTM 7.0 · Compatibilidad extendida',fr:'🧪 QFTM 7.0 · Compatibilité étendue',zh:'🧪 QFTM 7.0 · 扩展兼容性'},
+title:{ru:'🧪 QFTM 7.9 · Расширенная совместимость',en:'🧪 QFTM 7.9 · Extended compatibility',es:'🧪 QFTM 7.9 · Compatibilidad extendida',fr:'🧪 QFTM 7.9 · Compatibilité étendue',zh:'🧪 QFTM 7.9 · 扩展兼容性'},
 note:{ru:'Экспериментальный слой поверх UF-1…UF-6. Каждый модуль = карточка с полосой 0–100 и вкладом в пунктах; всё пересчитывается сразу. Не клинический вердикт.',en:'Experimental layer above UF-1…UF-6. Each module = a 0–100 bar card with a point contribution; everything recalculates instantly. Not a clinical verdict.',es:'Capa experimental; cada módulo es una tarjeta con barra y aporte en puntos.',fr:'Couche expérimentale ; chaque module est une carte avec barre et apport en points.',zh:'实验层；每个模块为带条和分数贡献的卡片。'},
 partnerA:{ru:'Партнёр A',en:'Partner A',es:'Pareja A',fr:'Partenaire A',zh:'伴侣 A'},
 partnerB:{ru:'Партнёр B',en:'Partner B',es:'Pareja B',fr:'Partenaire B',zh:'伴侣 B'},
@@ -8204,7 +8207,7 @@ saved:{ru:'Сохранено локально на этом устройств�
 incomplete:{ru:'Отвечены не все пункты. Первый пустой:',en:'Not all items answered. First empty:',es:'Faltan respuestas:',fr:'Items manquants :',zh:'尚有未答：'},
 needBase:{ru:'Сначала рассчитай совместимость кнопкой выше.',en:'Calculate compatibility first using the button above.',es:'Calcula primero la compatibilidad.',fr:'Calcule d’abord la compatibilité.',zh:'请先计算兼容性。'},
 base:{ru:'Базовый QCI',en:'Base QCI',es:'QCI base',fr:'QCI de base',zh:'基础 QCI'},
-final:{ru:'Итог QFTM 7.0',en:'QFTM 7.0 final',es:'Resultado 7.0',fr:'Résultat 7.0',zh:'7.0 结果'},
+final:{ru:'Итог QFTM 7.9',en:'QFTM 7.9 final',es:'Resultado 7.9',fr:'Résultat 7.9',zh:'7.9 结果'},
 overallBase:{ru:'Общий синтез (QCI)',en:'Overall synthesis (QCI)',es:'Síntesis global (QCI)',fr:'Synthèse globale (QCI)',zh:'总体合成 (QCI)'},
 compatCardTitle:{ru:'Карточка совместимости',en:'Compatibility card',es:'Tarjeta de compatibilidad',fr:'Carte de compatibilité',zh:'兼容性卡片'},
 overallUf6:{ru:'Общий синтез (QCI) — с UF-6',en:'Overall synthesis (QCI) — with UF-6',es:'Síntesis (QCI) — con UF-6',fr:'Synthèse (QCI) — avec UF-6',zh:'总体合成（含 UF-6）'},
