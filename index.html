@@ -4056,12 +4056,21 @@ langAutoDetected = true;
     return I18N[currentLang] || I18N.en;
   }
   function ui(key) {
-    const x = langData();
-    if (x.ui && typeof x.ui[key] !== 'undefined') {
-      return x.ui[key];
-    }
-    return I18N.en.ui[key];
-  }
+const x = langData();
+if (x.ui && typeof x.ui[key] !== 'undefined') {
+return x.ui[key];
+}
+if (typeof x[key] !== 'undefined') {
+return x[key];
+}
+if (typeof I18N.en.ui[key] !== 'undefined') {
+return I18N.en.ui[key];
+}
+if (typeof I18N.en[key] !== 'undefined') {
+return I18N.en[key];
+}
+return key;
+}
   function getMonths() {
     return langData().months || I18N.en.months;
   }
