@@ -7324,93 +7324,6 @@ document.getElementById('test120Breakdown').innerHTML = '';
 renderTest120();
 });
 }
-
-function t120Questions() {
-return T120_Q[currentLang] || T120_Q.en;
-}
-let test120Answers = [];
-try {
-const ta = LS.get('test120_answers');
-if (ta) {
-const p = JSON.parse(ta);
-if (Array.isArray(p)) {
-test120Answers = p;
-}
-}
-} catch(e) {}
-function renderTest120() {
-const qs = t120Questions();
-const intro = document.getElementById('test120Intro');
-if (intro) {
-intro.innerHTML = '<strong>' + ui('test120Title') + '</strong><br>' + ui('test120Intro') + '<div class="t120-warn">⚠️ ' + ui('test120Warn') + '</div><span style="color:#888;font-size:0.74rem;">' + ui('test120Source') + '</span><br><span style="color:#999;font-size:0.74rem;">1 — ' + ui('likert1') + ' • 2 — ' + ui('likert2') + ' • 3 — ' + ui('likert3') + ' • 4 — ' + ui('likert4') + ' • 5 — ' + ui('likert5') + '</span>';
-}
-const list = document.getElementById('test120List');
-if (!list) {
-return;
-}
-list.innerHTML = '';
-for (let i = 1; i <= 120; i++) {
-const row = document.createElement('div');
-row.className = 't120-row' + (test120Answers[i-1] ? ' done' : '');
-row.id = 't120row' + i;
-let opts = '';
-for (let v = 1; v <= 5; v++) {
-opts += '<button type="button" class="t120-opt' + (test120Answers[i-1] === v ? ' sel' : '') + '" data-i="' + i + '" data-v="' + v + '">' + v + '</button>';
-}
-row.innerHTML = '<div class="t120-q"><span class="t120-num">' + i + '.</span>' + escapeHtml(qs[i-1] || T120_Q.en[i-1]) + '</div><div class="t120-opts">' + opts + '</div>';
-list.appendChild(row);
-}
-updateTest120Prog();
-}
-function updateTest120Prog() {
-let n = 0;
-for (let i = 0; i < 120; i++) {
-if (test120Answers[i]) {
-n++;
-}
-}
-const lbl = document.getElementById('test120ProgLbl');
-const fill = document.getElementById('test120ProgFill');
-if (lbl) {
-lbl.textContent = n + '/120';
-}
-if (fill) {
-fill.style.width = (n / 120 * 100) + '%';
-}
-}
-function initTest120() {
-const list = document.getElementById('test120List');
-if (!list) {
-return;
-}
-list.addEventListener('click', function(e) {
-const b = e.target.closest('.t120-opt');
-if (!b) {
-return;
-}
-const i = parseInt(b.dataset.i, 10);
-const v = parseInt(b.dataset.v, 10);
-test120Answers[i-1] = v;
-LS.set('test120_answers', JSON.stringify(test120Answers));
-const row = document.getElementById('t120row' + i);
-if (row) {
-row.classList.add('done');
-row.querySelectorAll('.t120-opt').forEach(function(x) {
-x.classList.remove('sel');
-});
-}
-b.classList.add('sel');
-updateTest120Prog();
-});
-document.getElementById('btnTest120Submit').addEventListener('click', submitTest120);
-document.getElementById('btnTest120Reset').addEventListener('click', function() {
-test120Answers = [];
-LS.set('test120_answers', '[]');
-document.getElementById('resultTest').innerHTML = '';
-document.getElementById('test120Breakdown').innerHTML = '';
-renderTest120();
-});
-}
 function submitTest120() {
 for (let i = 0; i < 120; i++) {
 if (!test120Answers[i]) {
@@ -7449,88 +7362,73 @@ renderCalendar();
 renderPlayground();
 renderTest120Breakdown(scales, avgs);
 }
-
-// === ФУНКЦИЯ ОКНА "ГЛУБОКОГО ПОГРУЖЕНИЯ" ===
+// === ОКНО "ГЛУБОКОГО ПОГРУЖЕНИЯ" ===
 function showDeepDiveModal() {
-    // Создаем оверлей, если его еще нет
-    let overlay = document.getElementById('deepDiveOverlay');
-    if (!overlay) {
-        overlay = document.createElement('div');
-        overlay.id = 'deepDiveOverlay';
-        overlay.className = 'modal-overlay';
-        overlay.innerHTML = `
-            <div class="modal" style="max-width: 600px; border: 1px solid #4a90d9; box-shadow: 0 0 30px rgba(74, 144, 217, 0.2);">
-                <button class="modal-close" id="deepDiveCloseBtn">✕</button>
-                <h2 style="color: #8fd0f5; margin-bottom: 12px;" id="ddTitle"></h2>
-                <p style="color: #e0e0e0; font-size: 0.9rem; margin-bottom: 16px;" id="ddText"></p>
-                
-                <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
-                    <div style="background: #151515; padding: 10px; border-radius: 8px; border-left: 3px solid #22d3ee; font-size: 0.85rem; color: #bbb;" id="ddEdc"></div>
-                    <div style="background: #151515; padding: 10px; border-radius: 8px; border-left: 3px solid #ff6b6b; font-size: 0.85rem; color: #bbb;" id="ddAtt"></div>
-                    <div style="background: #151515; padding: 10px; border-radius: 8px; border-left: 3px solid #ffd93d; font-size: 0.85rem; color: #bbb;" id="ddHab"></div>
-                    <div style="background: #151515; padding: 10px; border-radius: 8px; border-left: 3px solid #a855f7; font-size: 0.85rem; color: #bbb;" id="ddLop"></div>
-                    <div style="background: #151515; padding: 10px; border-radius: 8px; border-left: 3px solid #3ddc84; font-size: 0.85rem; color: #bbb;" id="ddArk"></div>
-                </div>
-
-                <p style="color: #888; font-size: 0.8rem; font-style: italic; border-top: 1px solid #333; padding-top: 12px;" id="ddFooter"></p>
-                
-                <div style="text-align: center; margin-top: 16px;">
-                    <button class="btn" id="ddActionBtn" style="background: #4a90d9; color: #fff;">OK</button>
-                </div>
-            </div>
-        `;
-        document.body.appendChild(overlay);
-
-        // Закрыть по крестику или кнопке
-        const closeLogic = () => {
-            overlay.classList.remove('open');
-            document.body.style.overflow = '';
-        };
-        document.getElementById('deepDiveCloseBtn').addEventListener('click', closeLogic);
-        document.getElementById('ddActionBtn').addEventListener('click', closeLogic);
-        overlay.addEventListener('click', (e) => {
-            if (e.target === overlay) closeLogic();
-        });
-    }
-
-    // Заполняем текстами из текущего языка
-    document.getElementById('ddTitle').innerHTML = ui('deepDiveTitle');
-    document.getElementById('ddText').innerHTML = ui('deepDiveText');
-    document.getElementById('ddEdc').innerHTML = ui('modEdc');
-    document.getElementById('ddAtt').innerHTML = ui('modAtt');
-    document.getElementById('ddHab').innerHTML = ui('modHab');
-    document.getElementById('ddLop').innerHTML = ui('modLop');
-    document.getElementById('ddArk').innerHTML = ui('modArk');
-    document.getElementById('ddFooter').innerHTML = ui('deepDiveFooter');
-    document.getElementById('ddActionBtn').textContent = ui('btnDeepDiveClose');
-
-    // Показываем
-    overlay.classList.add('open');
-    document.body.style.overflow = 'hidden';
+let overlay = document.getElementById('deepDiveOverlay');
+if (!overlay) {
+overlay = document.createElement('div');
+overlay.id = 'deepDiveOverlay';
+overlay.className = 'modal-overlay';
+overlay.innerHTML = `
+<div class="modal" style="max-width: 600px; border: 1px solid #4a90d9; box-shadow: 0 0 30px rgba(74, 144, 217, 0.2);">
+<button class="modal-close" id="deepDiveCloseBtn">✕</button>
+<h2 style="color: #8fd0f5; margin-bottom: 12px;" id="ddTitle"></h2>
+<p style="color: #e0e0e0; font-size: 0.9rem; margin-bottom: 16px;" id="ddText"></p>
+<div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
+<div style="background: #151515; padding: 10px; border-radius: 8px; border-left: 3px solid #22d3ee; font-size: 0.85rem; color: #bbb;" id="ddEdc"></div>
+<div style="background: #151515; padding: 10px; border-radius: 8px; border-left: 3px solid #ff6b6b; font-size: 0.85rem; color: #bbb;" id="ddAtt"></div>
+<div style="background: #151515; padding: 10px; border-radius: 8px; border-left: 3px solid #ffd93d; font-size: 0.85rem; color: #bbb;" id="ddHab"></div>
+<div style="background: #151515; padding: 10px; border-radius: 8px; border-left: 3px solid #a855f7; font-size: 0.85rem; color: #bbb;" id="ddLop"></div>
+<div style="background: #151515; padding: 10px; border-radius: 8px; border-left: 3px solid #3ddc84; font-size: 0.85rem; color: #bbb;" id="ddArk"></div>
+</div>
+<p style="color: #888; font-size: 0.8rem; font-style: italic; border-top: 1px solid #333; padding-top: 12px;" id="ddFooter"></p>
+<div style="text-align: center; margin-top: 16px;">
+<button class="btn" id="ddActionBtn" style="background: #4a90d9; color: #fff;">OK</button>
+</div>
+</div>
+`;
+document.body.appendChild(overlay);
+const closeLogic = () => {
+overlay.classList.remove('open');
+document.body.style.overflow = '';
+};
+document.getElementById('deepDiveCloseBtn').addEventListener('click', closeLogic);
+document.getElementById('ddActionBtn').addEventListener('click', closeLogic);
+overlay.addEventListener('click', (e) => {
+if (e.target === overlay) closeLogic();
+});
 }
-
+document.getElementById('ddTitle').innerHTML = ui('deepDiveTitle');
+document.getElementById('ddText').innerHTML = ui('deepDiveText');
+document.getElementById('ddEdc').innerHTML = ui('modEdc');
+document.getElementById('ddAtt').innerHTML = ui('modAtt');
+document.getElementById('ddHab').innerHTML = ui('modHab');
+document.getElementById('ddLop').innerHTML = ui('modLop');
+document.getElementById('ddArk').innerHTML = ui('modArk');
+document.getElementById('ddFooter').innerHTML = ui('deepDiveFooter');
+document.getElementById('ddActionBtn').textContent = ui('btnDeepDiveClose');
+overlay.classList.add('open');
+document.body.style.overflow = 'hidden';
+}
 function renderTest120Breakdown(scales, avgs) {
-    // ПОКАЗЫВАЕМ ОКНО "ГЛУБОКОГО ПОГРУЖЕНИЯ"
-    showDeepDiveModal(); 
-  
-    const box = document.getElementById('test120Breakdown');
-    if (!box) {
-        return;
-    }
-    let html = '<h3 style="color:#fff;margin:14px 0 8px;">' + ui('test120Scales') + '</h3>';
-    ['E','O','A','C','N'].forEach(function(d) {
-        html += '<div class="domain-block"><div class="domain-name">' + getDomainName(d) + ' (' + d + '): <span style="color:#fff;">' + avgs[d] + '</span></div><div class="domain-items">';
-        fullScales.filter(function(s) {
-            return s.domain === d;
-        }).forEach(function(s) {
-            const v = scales[s.id];
-            html += '<div class="scale-row"><span class="scale-label">' + getScaleName(s.id) + '</span><div class="uf-bar" style="flex:1;"><div class="uf-fill" style="width:' + v + '%;background:' + ufBarColor(v) + ';"></div></div><span class="scale-val">' + v + '</span></div>';
-        });
-        html += '</div></div>';
-    });
-    box.innerHTML = html;
+showDeepDiveModal();
+const box = document.getElementById('test120Breakdown');
+if (!box) {
+return;
 }
-
+let html = '<h3 style="color:#fff;margin:14px 0 8px;">' + ui('test120Scales') + '</h3>';
+['E','O','A','C','N'].forEach(function(d) {
+html += '<div class="domain-block"><div class="domain-name">' + getDomainName(d) + ' (' + d + '): <span style="color:#fff;">' + avgs[d] + '</span></div><div class="domain-items">';
+fullScales.filter(function(s) {
+return s.domain === d;
+}).forEach(function(s) {
+const v = scales[s.id];
+html += '<div class="scale-row"><span class="scale-label">' + getScaleName(s.id) + '</span><div class="uf-bar" style="flex:1;"><div class="uf-fill" style="width:' + v + '%;background:' + ufBarColor(v) + ';"></div></div><span class="scale-val">' + v + '</span></div>';
+});
+html += '</div></div>';
+});
+box.innerHTML = html;
+}
 initSchulte();
 initGames();
 initCompat();
@@ -9257,8 +9155,6 @@ zh:"我注意到伴侣情绪的变化并试图支持他/她。"},
 ru:"Мне нравится, как мы выглядим вместе — мы пара, и это видно.",
 en:"I like how we look together — we are a couple, and it shows.",
 es:"Me gusta cómo nos vemos juntos; somos pareja y se nota.",
-fr:"J'aime comment on wygląda razem — jesteśmy parą i to widać.", 
-// Correction for FR below in logic, but keeping simple translation structure
 fr:"J'aime comment nous avons l'air ensemble — nous sommes un couple, et ça se voit.",
 zh:"我喜欢我们在一起的样子——我们是一对，这很明显。"},
 {s:'rel',
