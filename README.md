@@ -246,37 +246,6 @@ In **UF-6** this stack is compared with the partner's. If both have `SP` at #1 �
 
 ---
 
-## ⚖️ Compatibility case studies
-
-### Case 1: EHLJ-B × INCP-Z
-**Base QCI: 57.729 — "Warm Norm"**
-
-*   **EHLJ-B:** Extravert, Hybrid, Logician, Rational, Balanced.
-*   **INCP-Z:** Introvert, Intuitive, Chameleon, Irrational, Sensitive.
-
-**Why the score is high (57.7):**
-1.  **Perfect complementarity (UF-2):** the classic "opposites attract". E (gives charge) + I (stores it) = balance. J (plans) + P (adapts) = one builds the frame, the other fills it with flexibility.
-2.  **Stability (UF-3):** both have low/mid neuroticism (B and Z). Together they create a safe harbor.
-3.  **Repair (UF-4):** L (Logician) can negotiate without drama, C (Chameleon) can adjust. Conflicts are extinguished quickly.
-
-**Verdict:** an "Anchor and Sail" union. The differences work **for** the pair.
-
-### Case 2: DSTW-V × INCP-Z
-**Base QCI: 32.537 — "Friction Zone"**
-
-*   **DSTW-V:** Reserved, Sensor, Thinker, Wanderer, Volatile.
-*   **INCP-Z:** Introvert, Intuitive, Chameleon, Irrational, Sensitive.
-
-**Why the score is low (32.5) even though both are introverts:**
-1.  **Neuroticism catastrophe (UF-3, UF-4):** V (Volatile) is emotional swings; Z (Sensitive) is deep vulnerability. V's outbursts constantly injure Z. The pair has **no calm buffer**.
-2.  **Perception conflict (UF-1, UF-5):** S (Sensor) lives by facts, N (Intuitive) by ideas. They literally have **nothing to talk about** at depth. Their worlds do not intersect.
-3.  **Chaos × chaos (UF-2, UF-5):** W (Wanderer) + P (Irrational) = **no structure** in the pair. Nobody pays the bills on time; daily life collapses.
-4.  **Cold repair (UF-4):** T (Thinker) tries to "fix" things with logic; Z feels attacked. Repair never happens, resentment accumulates.
-
-**Verdict:** introversion here does not save the pair — it worsens things. They suffer silently in different corners.
-
----
-
 ## 🎮 Mini-games & brain training
 
 QFTM-1024 is not only tests — it is an ecosystem for training cognitive skills. All games **save your records** in the browser (localStorage) and let you compete with yourself or friends, binding results to your cat.
