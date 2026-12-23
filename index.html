@@ -12566,7 +12566,7 @@ console.log('QFTM 7.8 Sea Battle v8 loaded (mini ally split, dead-bot fix, save/
 </script>
 <!-- QFTM 7.8 SEA BATTLE END -->
 
-  <!-- QFTM 8.0.5 MULTIPLICATION TABLE GAME START -->
+  <!-- QFTM 8.0.5 MULTIPLICATION TABLE GAME (FIXED INPUT) -->
 <script>
 (function(){
 'use strict';
@@ -12598,7 +12598,8 @@ const TXT = {
     congrats: {ru:'Твой котик поздравляет:', en:'Your cat congratulates you:', es:'Tu gato te felicita:', fr:'Ton chat te félicite :', zh:'你的猫咪祝贺你：'},
     noRec: {ru:'Нет рекордов', en:'No records', es:'Sin récords', fr:'Pas de records', zh:'无记录'},
     invalid: {ru:'Неверный код', en:'Invalid code', es:'Código inválido', fr:'Code invalide', zh:'无效代码'},
-    confirmClear: {ru:'Удалить все рекорды таблицы умножения?', en:'Clear all multiplication records?', es:'¿Borrar todos los récords?', fr:'Effacer tous les records ?', zh:'清除所有记录？'}
+    confirmClear: {ru:'Удалить все рекорды таблицы умножения?', en:'Clear all multiplication records?', es:'¿Borrar todos los récords?', fr:'Effacer tous les records ?', zh:'清除所有记录？'},
+    answerBtn: {ru:'✔ Ответить', en:'✔ Answer', es:'✔ Responder', fr:'✔ Répondre', zh:'✔ 回答'} // Новая кнопка
 };
 
 function lang(){var l=LSg('lang');return (l&&['ru','en','es','fr','zh'].indexOf(l)>=0)?l:'en';}
@@ -12613,16 +12614,15 @@ let mtPlaying = false;
 let mtScore = 0;
 let mtTimeLeft = 60;
 let mtInterval = null;
-let mtCurrentQ = null; // {a, b, ans}
+let mtCurrentQ = null; 
+let mtAnswered = false; // Флаг: отвечен ли текущий вопрос
 
-// Fallback for cat if invalid
 if (!window.QFTM_CATSVG && !isValidMt(mtCat)) mtCat = 'INLW-Z';
 function isValidMt(c){return /^[IDAE][SMHN][TLCF][WPUJ]-[BRZV]$/.test(String(c||'').toUpperCase());}
 function rndCode(){var A='IDAE',B='SMHN',C='TLCF',D='WPUJ',E='BRZV';function r(x){return x[Math.floor(Math.random()*4)];}return r(A)+r(B)+r(C)+r(D)+'-'+r(E);}
 function fbCat(code,size,col){return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="'+size+'" height="'+size+'"><rect width="100" height="100" rx="14" fill="#0f0f0f"/><polygon points="22,44 14,12 44,30" fill="'+col+'"/><polygon points="78,44 86,12 56,30" fill="'+col+'"/><circle cx="50" cy="58" r="30" fill="'+col+'"/><circle cx="40" cy="52" r="4" fill="#0c0c0c"/><circle cx="60" cy="52" r="4" fill="#0c0c0c"/><path d="M44 66 Q50 71 56 66" stroke="#0c0c0c" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';}
 function getCatHTML(code, size, name){
     if (window.QFTM_CATSVG) { try { return window.QFTM_CATSVG(code, size, name||''); } catch(e){} }
-    // Simple fallback color gen
     var hsl = 'hsl(200, 50%, 50%)'; 
     return fbCat(code, size, hsl);
 }
@@ -12632,7 +12632,6 @@ function initUI(){
     const sub = document.querySelector('.games-subtabs');
     if(!sub) { setTimeout(initUI, 500); return; }
     
-    // Add Button
     if(!document.getElementById('btnGameMt')){
         const btn = document.createElement('button');
         btn.className = 'gsub';
@@ -12650,7 +12649,6 @@ function initUI(){
         });
     }
 
-    // Add Section HTML
     const panel = document.getElementById('panel-games');
     if(panel && !document.getElementById('game-mt')){
         const sec = document.createElement('div');
@@ -12677,7 +12675,12 @@ function initUI(){
             
             <div style="display:flex; flex-direction:column; align-items:center; gap:20px; margin: 20px 0;">
                 <div id="mtQuestion" style="font-size: 3rem; font-weight: 900; color: #fff; letter-spacing: 0.05em; text-shadow: 0 0 20px rgba(255,255,255,0.2); min-height: 60px;">—</div>
-                <input type="number" id="mtInput" style="background:#111; border:2px solid #444; border-radius:12px; color:#fff; font-size:2rem; padding:10px; width:160px; text-align:center; outline:none; font-weight:bold;" disabled autocomplete="off">
+                
+                <div style="display:flex; gap:10px; align-items:center;">
+                    <input type="number" id="mtInput" style="background:#111; border:2px solid #444; border-radius:12px; color:#fff; font-size:2rem; padding:10px; width:160px; text-align:center; outline:none; font-weight:bold;" disabled autocomplete="off">
+                    <button id="btnMtSubmit" class="btn" style="padding:10px 20px; font-size:1.2rem; display:none;">${t('answerBtn')}</button>
+                </div>
+
                 <div id="mtFeedback" style="height:24px; font-weight:bold; color:#888;"></div>
             </div>
 
@@ -12691,21 +12694,8 @@ function initUI(){
             </div>
         `;
         panel.appendChild(sec);
-        
         bindEvents();
     }
-    
-    // Update texts on lang change
-    const sel = document.getElementById('languageSelect');
-    if(sel) sel.addEventListener('change', updateTexts);
-}
-
-function updateTexts(){
-    const btn = document.getElementById('btnGameMt');
-    if(btn) btn.textContent = t('tab');
-    // Re-render labels if needed, but for simplicity we rely on reload or specific updates
-    // Ideally we'd update all spans, but keeping it simple for this snippet
-    renderMtLeaderboards();
 }
 
 // --- 4. LOGIC ---
@@ -12713,10 +12703,20 @@ function generateQuestion(){
     const a = Math.floor(Math.random() * 7) + 3; // 3 to 9
     const b = Math.floor(Math.random() * 7) + 3; // 3 to 9
     mtCurrentQ = { a, b, ans: a * b };
+    mtAnswered = false; // Сбрасываем флаг
+    
     const qEl = document.getElementById('mtQuestion');
     if(qEl) qEl.textContent = `${a} × ${b} = ?`;
+    
     const inp = document.getElementById('mtInput');
-    if(inp){ inp.value = ''; inp.focus(); }
+    const btn = document.getElementById('btnMtSubmit');
+    
+    if(inp){ 
+        inp.value = ''; 
+        inp.disabled = false;
+        inp.focus(); 
+    }
+    if(btn) btn.style.display = 'inline-block'; // Показываем кнопку
 }
 
 function startGame(){
@@ -12735,7 +12735,6 @@ function startGame(){
     const inp = document.getElementById('mtInput');
     inp.disabled = false;
     inp.value = '';
-    inp.focus();
     
     const btnStart = document.getElementById('btnMtStart');
     if(btnStart) btnStart.disabled = true;
@@ -12750,11 +12749,16 @@ function startGame(){
 }
 
 function checkAnswer(){
-    if(!mtPlaying || !mtCurrentQ) return;
+    if(!mtPlaying || !mtCurrentQ || mtAnswered) return; // Защита от повторного нажатия
+    
     const inp = document.getElementById('mtInput');
     const val = parseInt(inp.value, 10);
     
-    if(isNaN(val)) return;
+    if(isNaN(val)) return; // Если пусто, ничего не делаем
+
+    mtAnswered = true; // Блокируем ввод до следующего вопроса
+    inp.disabled = true;
+    document.getElementById('btnMtSubmit').style.display = 'none'; // Скрываем кнопку
 
     if(val === mtCurrentQ.ans){
         mtScore += 10;
@@ -12762,20 +12766,29 @@ function checkAnswer(){
         const fb = document.getElementById('mtFeedback');
         fb.textContent = '✅ +10';
         fb.style.color = '#6bcb77';
-        setTimeout(()=>{ if(mtPlaying) fb.textContent = ''; }, 500);
-        generateQuestion();
+        
+        // Небольшая задержка перед следующим вопросом для визуального эффекта
+        setTimeout(() => {
+            if(mtPlaying) {
+                fb.textContent = '';
+                generateQuestion();
+            }
+        }, 400);
     } else {
-        // Penalty or just shake? Let's do small penalty or just visual feedback
         mtScore = Math.max(0, mtScore - 2);
         document.getElementById('mtScore').textContent = mtScore;
         const fb = document.getElementById('mtFeedback');
-        fb.textContent = '❌ -2';
+        fb.textContent = `❌ -2 (${mtCurrentQ.ans})`; // Показываем правильный ответ
         fb.style.color = '#ff6b6b';
-        inp.value = '';
-        inp.focus();
-        // Shake effect
+        
         inp.style.borderColor = '#ff6b6b';
-        setTimeout(()=>{ inp.style.borderColor = '#444'; }, 300);
+        setTimeout(()=>{ 
+            inp.style.borderColor = '#444'; 
+            if(mtPlaying) {
+                fb.textContent = '';
+                generateQuestion();
+            }
+        }, 1000); // При ошибке даем больше времени посмотреть на правильный ответ
     }
 }
 
@@ -12783,6 +12796,7 @@ function endGame(){
     clearInterval(mtInterval);
     mtPlaying = false;
     document.getElementById('mtInput').disabled = true;
+    document.getElementById('btnMtSubmit').style.display = 'none';
     document.getElementById('btnMtStart').disabled = false;
     
     if(mtScore > mtHigh){
@@ -12798,7 +12812,6 @@ function endGame(){
         date: new Date().toISOString()
     };
     mtRecords.push(rec);
-    // Keep top 50 per cat roughly
     mtRecords.sort((a,b) => b.score - a.score);
     if(mtRecords.length > 100) mtRecords = mtRecords.slice(0, 100);
     Jset('mt_records', mtRecords);
@@ -12806,7 +12819,6 @@ function endGame(){
     renderMtLeaderboards();
 
     const col = window.getTypeColor ? window.getTypeColor(mtCat) : {hslBright:'#fff', hslGlow:'#fff'};
-    // Fallback if getTypeColor not available globally yet
     const cBright = col.hslBright || '#fff';
     const cGlow = col.hslGlow || '#fff';
 
@@ -12830,6 +12842,7 @@ function resetGame(){
     document.getElementById('mtQuestion').textContent = '—';
     document.getElementById('mtInput').value = '';
     document.getElementById('mtInput').disabled = true;
+    document.getElementById('btnMtSubmit').style.display = 'none';
     document.getElementById('mtResult').innerHTML = '';
     document.getElementById('btnMtStart').disabled = false;
 }
@@ -12887,11 +12900,17 @@ function bindEvents(){
     document.getElementById('btnMtStart').addEventListener('click', startGame);
     document.getElementById('btnMtReset').addEventListener('click', resetGame);
     
-    document.getElementById('mtInput').addEventListener('input', checkAnswer);
-    // Prevent scroll on arrows
+    // КНОПКА ОТВЕТА
+    document.getElementById('btnMtSubmit').addEventListener('click', checkAnswer);
+
+    // ENTER в поле ввода тоже работает как кнопка
     document.getElementById('mtInput').addEventListener('keydown', function(e){
+        if(e.key === 'Enter') {
+            e.preventDefault();
+            checkAnswer();
+        }
+        // Блокируем стрелки вверх/вниз
         if(e.key === 'ArrowUp' || e.key === 'ArrowDown') e.preventDefault();
-        if(e.key === 'Enter') checkAnswer();
     });
 
     document.getElementById('btnMtRandom').addEventListener('click', () => applyMtCat(rndCode()));
@@ -12933,7 +12952,6 @@ function bindEvents(){
         this.value = '';
     });
 
-    // Init defaults
     if(!isValidMt(mtCat)) {
         const last = LSg('last_cat');
         mtCat = isValidMt(last) ? last : 'INLW-Z';
@@ -12944,13 +12962,11 @@ function bindEvents(){
     renderMtLeaderboards();
 }
 
-// --- INIT ---
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initUI);
 else initUI();
 
 })();
 </script>
-<!-- QFTM 8.0.5 MULTIPLICATION TABLE GAME END -->
   
 </body>
 </html>
