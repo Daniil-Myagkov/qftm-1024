@@ -2589,11 +2589,11 @@ btnDeepDiveClose: 'Got it, thanks!'
         test120Title: 'Встроенный тест Big Five (адаптация IPIP-NEO-120, 120 пунктов)',
         test120Intro: 'Ответь на все 120 утверждений (1–5). Тест посчитает 30 шкал-фасетов (0–100) и 5 общих факторов, затем построит твой профиль QFTM-1024 и котика. Если знаешь свои баллы — используй вкладки «30 шкал» или «Быстрый».',
         test120Source: 'Пункты адаптированы из IPIP (общественное достояние, ipip.ori.org). Формулировки © 2026 Мягков Д. В. Эвристика самоотчёта, не клинический инструмент.',
-        likert1: 'Совершенно неверно',
-        likert2: 'Не совсем верно',
-        likert3: 'Ни верно, ни неверно',
-        likert4: 'Отчасти верно',
-        likert5: 'Совершенно верно',
+        likert1: 'Полностью не согласен',
+likert2: 'Скорее не согласен',
+likert3: 'Нейтрально',
+likert4: 'Скорее согласен',
+likert5: 'Полностью согласен',
         test120Incomplete: 'Отвечены не все пункты. Первый пустой:',
         test120Scales: 'Твои 30 шкал и 5 факторов',
         tabFull: '📋 30 шкал',
@@ -7111,7 +7111,7 @@ if (bar) bar.classList.remove('lang-attention');
 showLangToast('manual', this.value);
 });
   // ================= TEST 120 (IPIP-NEO-120 adaptation, public domain) =================
-const T120_W = [0, 6, 12, 19, 25];
+const T120_W = [0, 6.25, 12.5, 18.75, 25];
 const T120_REV = [9,19,24,30,39,40,48,49,51,53,54,60,62,67,68,69,70,73,74,75,78,79,80,81,83,84,85,88,89,90,92,94,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,113,114,115,116,118,119,120];
 function t120Facet(id) {
 const pos = (id - 1) % 30;
@@ -7350,11 +7350,18 @@ return T120_Q[currentLang] || T120_Q.en;
 }
 let test120Answers = [];
 try {
+try {
 const ta = LS.get('test120_answers');
 if (ta) {
 const p = JSON.parse(ta);
 if (Array.isArray(p)) {
-test120Answers = p;
+test120Answers = p.slice(0, 120);
+for (let i = 0; i < 120; i++) {
+const v = test120Answers[i];
+if (v !== 1 && v !== 2 && v !== 3 && v !== 4 && v !== 5) {
+test120Answers[i] = undefined;
+}
+}
 }
 }
 } catch(e) {}
@@ -7410,6 +7417,7 @@ return;
 }
 const i = parseInt(b.dataset.i, 10);
 const v = parseInt(b.dataset.v, 10);
+if (!(i >= 1 && i <= 120) || !(v >= 1 && v <= 5)) return;
 test120Answers[i-1] = v;
 LS.set('test120_answers', JSON.stringify(test120Answers));
 const row = document.getElementById('t120row' + i);
