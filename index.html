@@ -379,6 +379,78 @@ button,
 .result-family strong {
   color: #fff;
 }
+
+/* ===== MBTI WARNING + SCROLL TOP (v8.0.3) ===== */
+.mbti-warn{
+background:linear-gradient(135deg,#2a1c00,#3a2600);
+border:2px solid #ffcf4a;
+border-left:8px solid #ffb020;
+border-radius:14px;
+padding:14px 16px;
+margin:14px auto 6px;
+max-width:760px;
+text-align:left;
+box-shadow:0 0 26px rgba(255,207,74,0.28);
+animation:fadeInUp .3s ease;
+}
+.mbti-warn .mw-title{
+display:block;
+font-size:1.02rem;
+font-weight:900;
+color:#ffe08a;
+letter-spacing:.02em;
+line-height:1.4;
+margin-bottom:8px;
+text-transform:uppercase;
+text-shadow:0 0 12px rgba(255,207,74,.45);
+}
+.mbti-warn .mw-body{
+display:block;
+font-size:0.94rem;
+font-weight:800;
+color:#fff6d8;
+line-height:1.65;
+}
+.mbti-warn .mw-body b{color:#ffd93d;font-weight:900;}
+.mbti-warn .mw-foot{
+display:block;
+margin-top:8px;
+font-size:0.8rem;
+font-weight:700;
+color:#d8c07a;
+line-height:1.5;
+}
+@media (max-width:700px){
+.mbti-warn{padding:12px 12px;border-left-width:6px;}
+.mbti-warn .mw-title{font-size:0.9rem;}
+.mbti-warn .mw-body{font-size:0.86rem;}
+}
+.scroll-top-btn{
+position:fixed;
+right:16px;
+bottom:calc(18px + env(safe-area-inset-bottom,0px));
+width:52px;height:52px;
+border-radius:50%;
+background:#fff;color:#000;
+border:2px solid #fff;
+font-size:1.4rem;font-weight:900;line-height:1;
+cursor:pointer;
+z-index:900;
+display:none;
+align-items:center;justify-content:center;
+box-shadow:0 0 24px rgba(255,255,255,.35),0 4px 14px rgba(0,0,0,.6);
+-webkit-tap-highlight-color:transparent;
+touch-action:manipulation;user-select:none;
+transition:transform .18s ease,opacity .25s ease;
+opacity:0;
+}
+.scroll-top-btn.show{display:flex;opacity:1;}
+.scroll-top-btn:hover{transform:translateY(-3px) scale(1.06);}
+.scroll-top-btn:active{transform:scale(.94);}
+@media (max-width:700px){
+.scroll-top-btn{right:12px;width:46px;height:46px;font-size:1.2rem;}
+}
+  
 .result-section {
   text-align: center;
   padding: 18px;
@@ -2030,7 +2102,7 @@ animation: fadeInUp 0.3s ease;
     <div class="legend" id="legendContainer"></div>
   </div>
 </div>
-
+<button type="button" class="scroll-top-btn" id="btnScrollTop" aria-label="Scroll to top" title="↑">↑</button>
 <script>
 (function() {
   const AUTHOR = 'Daniil Vasilievich Myagkov';
@@ -2170,6 +2242,9 @@ animation: fadeInUp 0.3s ease;
         axis_A: 'Agreeableness',
         axis_C: 'Conscientiousness',
         axis_N: 'Neuroticism',
+        mbtiWarnTitle: '⚠️ IMPORTANT IF YOU KNOW YOUR MBTI TYPE',
+mbtiWarnBody: 'Cognitive functions describe the <b>internal way information is processed</b>, whereas QFTM-1024 relates to <b>external behavior</b>. A polite, tactful ISTJ who avoids conflict might be categorized within the <b>ISFJ family</b> in a behavioral assessment, such as those based on the Big Five model.',
+mbtiWarnFoot: 'A different family here does NOT mean the test is wrong or that your MBTI type is wrong — the two systems measure different layers. QFTM-1024 does not use cognitive functions.',
         familyProfiles: '64 profiles',
         familyDetailProfiles: 'each of the 4 axes gives 2 adjacent zones inside its half, plus 4 neuroticism zones (2×2×2×2×4 = 64). Click any chip above to see a profile description.',
         rightsTitle: 'Rights and Authorship',
@@ -2555,6 +2630,9 @@ btnDeepDiveClose: 'Got it, thanks!'
         axis_A: 'Доброжелательность',
         axis_C: 'Добросовестность',
         axis_N: 'Нейротизм',
+        mbtiWarnTitle: '⚠️ ВАЖНО, ЕСЛИ ТЫ ЗНАЕШЬ СВОЙ MBTI-ТИП',
+mbtiWarnBody: 'Когнитивные функции описывают <b>внутренний способ обработки информации</b>, а QFTM-1024 относится к <b>внешнему поведению</b>. Вежливый, тактичный ISTJ, избегающий конфликтов, в поведенческой оценке (например, на базе Big Five) может попасть в семейство <b>ISFJ</b>.',
+mbtiWarnFoot: 'Другое семейство здесь НЕ означает, что тест ошибся или что твой MBTI-тип неверен — системы измеряют разные слои. QFTM-1024 не использует когнитивные функции.',
         familyProfiles: '64 профиля',
         familyDetailProfiles: 'каждая из 4 осей даёт 2 соседние зоны внутри своей половины, плюс 4 зоны нейротизма (2×2×2×2×4 = 64). Кликни по любому чипу выше, чтобы увидеть описание профиля.',
         rightsTitle: 'Права и авторство',
@@ -2941,6 +3019,9 @@ btnDeepDiveClose: 'Понятно, спасибо!'
         axis_A:'Amabilidad',
         axis_C:'Responsabilidad',
         axis_N:'Neuroticismo',
+        mbtiWarnTitle:'⚠️ IMPORTANTE SI CONOCES TU TIPO MBTI',
+mbtiWarnBody:'Las funciones cognitivas describen la <b>forma interna de procesar la información</b>, mientras que QFTM-1024 se refiere a la <b>conducta externa</b>. Un ISTJ educado y diplomático que evita el conflicto podría quedar en la <b>familia ISFJ</b> en una evaluación conductual como las basadas en el modelo Big Five.',
+mbtiWarnFoot:'Una familia distinta aquí NO significa que el test se equivoque ni que tu tipo MBTI sea incorrecto: los dos sistemas miden capas diferentes. QFTM-1024 no usa funciones cognitivas.',
         familyProfiles:'64 perfiles',
         familyDetailProfiles:'cada eje da 2 zonas contiguas dentro de su mitad, más 4 zonas de neuroticismo (2×2×2×2×4 = 64).',
         rightsTitle:'Derechos y autoría',
@@ -3282,6 +3363,9 @@ btnDeepDiveClose: 'Entendido, ¡gracias!'
         axis_A:'Agréabilité',
         axis_C:'Conscience',
         axis_N:'Névrosisme',
+        mbtiWarnTitle:'⚠️ IMPORTANT SI VOUS CONNAISSEZ VOTRE TYPE MBTI',
+mbtiWarnBody:'Les fonctions cognitives décrivent la <b>manière interne de traiter l’information</b>, alors que QFTM-1024 porte sur le <b>comportement externe</b>. Un ISTJ poli et diplomate qui évite le conflit peut être classé dans la <b>famille ISFJ</b> lors d’une évaluation comportementale comme celles fondées sur le Big Five.',
+mbtiWarnFoot:'Une famille différente ici ne signifie PAS que le test se trompe ni que votre type MBTI est faux : les deux systèmes mesurent des couches différentes. QFTM-1024 n’utilise pas les fonctions cognitives.',
         familyProfiles:'64 profils',
         familyDetailProfiles:'chaque axe donne 2 zones adjacentes dans sa moitié, plus 4 zones de névrosisme (2×2×2×2×4 = 64).',
         rightsTitle:'Droits et paternité',
@@ -3623,6 +3707,9 @@ btnDeepDiveClose: 'Compris, merci !'
         axis_A:'宜人性',
         axis_C:'尽责性',
         axis_N:'神经质',
+        mbtiWarnTitle:'⚠️ 如果你知道自己的 MBTI 类型，请务必阅读',
+mbtiWarnBody:'认知功能描述的是<b>内在的信息处理方式</b>，而 QFTM-1024 关注的是<b>外在行为</b>。一位有礼貌、圆融、回避冲突的 ISTJ，在基于大五模型的行为评估中，可能会被归入 <b>ISFJ 家族</b>。',
+mbtiWarnFoot:'这里出现不同的家族，并不代表测试出错，也不代表你的 MBTI 类型有误——两套系统测量的是不同层面。QFTM-1024 不使用认知功能。',
         familyProfiles:'64 个类型',
         familyDetailProfiles:'4 个轴各给出其一半内 2 个相邻区域，再加 4 个神经质区域（2×2×2×2×4 = 64）。',
         rightsTitle:'权利与作者身份',
@@ -6022,6 +6109,15 @@ renderCompat();
     }
     return avgs;
   }
+
+   function mbtiWarnHTML() {
+return '<div class="mbti-warn" role="note">' +
+'<span class="mw-title">' + ui('mbtiWarnTitle') + '</span>' +
+'<span class="mw-body">' + ui('mbtiWarnBody') + '</span>' +
+'<span class="mw-foot">' + ui('mbtiWarnFoot') + '</span>' +
+'</div>';
+}
+  
   function displayResult(containerId, code) {
     const col = getTypeColor(code);
     const fam = getFamily(code);
@@ -6030,8 +6126,9 @@ renderCompat();
     el.innerHTML =
       '<div class="result-type" style="color:' + col.hslBright + ';text-shadow:0 0 10px ' + col.hslGlow + ',0 0 25px ' + col.hslGlow + ';">' + code + '</div>' +
       '<div class="result-family">' + ui('family') + ': <strong style="color:' + fcol.hslBright + '">' + fam + '</strong> — ' + getFamilyArch(fam) + '</div>';
-    el.insertAdjacentHTML('beforeend', catBlockHTML(code, 180));
-    attachCatButton(el);
+    el.insertAdjacentHTML('beforeend', mbtiWarnHTML());
+el.insertAdjacentHTML('beforeend', catBlockHTML(code, 180));
+attachCatButton(el);
     el.insertAdjacentHTML('beforeend', '<div class="detail-footer">QFTM-1024 © ' + AUTHOR + '</div>');
   }
   function saveMonthData(year, month, type, scales) {
@@ -6143,6 +6240,7 @@ renderCompat();
     rt.style.color = col.hslBright;
     rt.style.textShadow = '0 0 10px ' + col.hslGlow + ',0 0 20px ' + col.hslGlow;
     document.getElementById('editResultFamily').innerHTML = ui('family') + ': <strong style="color:' + fcol.hslBright + '">' + fam + '</strong> — ' + getFamilyArch(fam);
+    document.getElementById('editResultFamily').insertAdjacentHTML('beforeend', mbtiWarnHTML());
   }
   document.getElementById('btnSaveEdit').addEventListener('click', function() {
     if (!editingMonth) {
@@ -6552,7 +6650,8 @@ renderCompat();
     document.getElementById('familyDetailDesc').innerHTML =
       '<strong>' + fam + ' — ' + getFamilyArch(fam) + '.</strong> ' + getFamilyDesc(fam) + '<br><br>' +
       '<strong>' + ui('familyProfiles') + ':</strong> ' + ui('familyDetailProfiles') +
-      '<div class="detail-footer">QFTM-1024 © ' + AUTHOR + '</div>';
+mbtiWarnHTML() +
+'<div class="detail-footer">QFTM-1024 © ' + AUTHOR + '</div>';
     const panel = document.getElementById('familyDetailPanel');
     panel.classList.add('visible');
     setTimeout(function() {
@@ -7437,6 +7536,28 @@ html += '</div></div>';
 });
 box.innerHTML = html;
 }
+
+// ================= SCROLL TO TOP (v8.0.3) =================
+(function initScrollTop(){
+const btn = document.getElementById('btnScrollTop');
+if (!btn) return;
+let ticking = false;
+function upd(){
+ticking = false;
+const y = window.pageYOffset || document.documentElement.scrollTop || 0;
+btn.classList.toggle('show', y > 400);
+}
+window.addEventListener('scroll', function(){
+if (!ticking) { ticking = true; requestAnimationFrame(upd); }
+}, { passive: true });
+window.addEventListener('resize', upd);
+btn.addEventListener('click', function(){
+try { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+catch(e) { window.scrollTo(0, 0); }
+});
+upd();
+})();
+  
 initSchulte();
 initGames();
 initCompat();
