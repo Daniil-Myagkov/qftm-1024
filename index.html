@@ -4587,10 +4587,18 @@ mouth = '<path d="M90 103 Q100 106 110 103" stroke="' + dark + '" stroke-width="
       obj +
       '<text x="100" y="190" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="' + light + '" opacity=".92">' + code + '</text>' +
 
-// Увеличили ширину прямоугольника до 74, чтобы влезло QFTM-1024
-'<rect x="120" y="6" width="74" height="16" rx="8" fill="#000" opacity="0.75"/>' +
-// Текст: QFTM-1024 • INTP (семейство)
-'<text x="157" y="17" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8" font-weight="800" fill="#fff" letter-spacing="0.02em">QFTM-1024 · ' + famLetters + '</text>' +
+// ... существующий код с 'code' ...
+'<text x="100" y="190" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="' + light + '" opacity=".92">' + code + '</text>' +
+
+// === НОВЫЙ БЕЙДЖ С ПОЯСНЕНИЕМ ===
+// Вычисляем ширину прямоугольника динамически или берем с запасом
+// Текст будет: "QFTM-1024 • Family ISTJ"
+// ui('family') вернет "Family", "Семейство", "Familia" и т.д.
+'<rect x="96" y="6" width="98" height="18" rx="9" fill="#000" opacity="0.8"/>' +
+'<text x="145" y="18" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="7.5" font-weight="800" fill="#fff" letter-spacing="0.03em">QFTM-1024 • ' + (typeof ui === 'function' ? ui('family') : 'Family') + ' ' + famLetters + '</text>' +
+
+// ... подпись автора ...
+'<text x="196" y="196" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="5.5" fill="#777" opacity="0.8">Created by Daniil Myagkov</text>' +
       
       // === ВСТАВИТЬ ЭТУ СТРОКУ НИЖЕ ===
 '<text x="196" y="196" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="5.5" fill="#777" opacity="0.8">Created by Daniil Myagkov</text>' +
@@ -10380,19 +10388,58 @@ busy=true;
     var cards=document.getElementById('q7UfCards');
     if(cards){
       var ch='';
-      if(fl.att)ch+=att?card('q75c7',t(T.n7),att.score,att.delta,
-        '<div class="uf-ref">'+e(t(T.p7))+'</div><div class="uf-ref">A: <strong>'+att.A.code+'</strong> ('+sg(att.pA)+') · B: <strong>'+att.B.code+'</strong> ('+sg(att.pB)+') · extra '+sg(att.ex)+'</div>',false)
-        :card('q75c7',t(T.n7),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+e(t(T.noD))+'</div>',true);
-      if(fl.hab)ch+=card('q75c8',t(T.n8),hab.score,hab.delta,
-        '<div class="uf-ref">'+e(t(T.p8))+'</div><div class="uf-ref">Σ '+hab.S.toFixed(2)+' / max '+hab.P.toFixed(2)+(hab.warn.length?' · ⛔ '+hab.warn.length:'')+'</div>',false);
-      if(fl.lop)ch+=lop?card('q75c9',t(T.n9),lop.score,lop.delta,
-        '<div class="uf-ref">'+e(t(T.p9))+'</div><div class="uf-ref">A: <strong>'+lop.codeA+'</strong> ('+e(t(lop.sA==='m'?T.srcM:T.srcT))+') · B: <strong>'+lop.codeB+'</strong> ('+e(t(lop.sB==='m'?T.srcM:T.srcT))+') · H gap '+lop.zg+'</div>',false)
-        :card('q75c9',t(T.n9),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+e(t(T.noD))+'</div>',true);
-      if(arkOn())ch+=ark?card('q75c10',t(T.n10),ark.score,ark.delta,
-        '<div class="uf-ref">'+e(t(T.p10))+'</div><div class="uf-ref">A: <strong style="color:'+aCol(ark.tA)+'">'+ark.tA+'</strong> ('+ark.sA.toFixed(1)+') → '+sg(ark.pA)+' · B: <strong style="color:'+aCol(ark.tB)+'">'+ark.tB+'</strong> ('+ark.sB.toFixed(1)+') → '+sg(ark.pB)+' · extra '+sg(ark.ex)+'</div>',false)
-        :card('q75c10',t(T.n10),0,0,'<div class="uf-ref" style="color:#ffd93d;">'+e(t(T.noA))+'</div>',true);
-      if(cards.innerHTML!==ch)cards.innerHTML=ch;
+
+// === КНОПКИ-ССЫЛКИ НА ТЕСТЫ ===
+var lang = L();
+var txtLink = lang==='ru'?'Пройти тест':lang==='es'?'Hacer test':lang==='fr'?'Passer test':lang==='zh'?'去测试':'Take test';
+var txtConf = lang==='ru'?'Настроить':lang==='es'?'Configurar':lang==='fr'?'Configurer':lang==='zh'?'设置':'Configure';
+
+// Кнопка ATT (UF-7)
+var btnAtt = '<button onclick="document.getElementById(\'btnQ7ATT\').click()" style="background:none;border:1px solid #4a90d9;color:#8fd0f5;border-radius:6px;padding:2px 8px;font-size:0.7rem;cursor:pointer;margin-left:6px;vertical-align:middle;">🔗 ' + txtLink + '</button>';
+// Кнопка HAB (UF-8) - открывает модалку настроек
+var btnHab = '<button onclick="document.getElementById(\'q75HabBtn\').click()" style="background:none;border:1px solid #ffd93d;color:#fde047;border-radius:6px;padding:2px 8px;font-size:0.7rem;cursor:pointer;margin-left:6px;vertical-align:middle;">⚙️ ' + txtConf + '</button>';
+// Кнопка LOP (UF-9)
+var btnLop = '<button onclick="document.getElementById(\'btnQ7LOP\').click()" style="background:none;border:1px solid #a855f7;color:#d8b4fe;border-radius:6px;padding:2px 8px;font-size:0.7rem;cursor:pointer;margin-left:6px;vertical-align:middle;">🔗 ' + txtLink + '</button>';
+// Кнопка ARKL (UF-10)
+var btnArk = '<button onclick="document.getElementById(\'btnArkL\').click()" style="background:none;border:1px solid #22d3ee;color:#67e8f9;border-radius:6px;padding:2px 8px;font-size:0.7rem;cursor:pointer;margin-left:6px;vertical-align:middle;">🔗 ' + txtLink + '</button>';
+
+// === ГЕНЕРАЦИЯ КАРТОЧЕК С КНОПКАМИ ===
+
+// UF-7 (ATT)
+if(fl.att) {
+    if(att) {
+        ch += card('q75c7', t(T.n7), att.score, att.delta,
+            '<div class="uf-ref">' + e(t(T.p7)) + btnAtt + '</div><div class="uf-ref">A: <strong>' + att.A.code + '</strong> (' + sg(att.pA) + ') · B: <strong>' + att.B.code + '</strong> (' + sg(att.pB) + ') · extra ' + sg(att.ex) + '</div>', false);
+    } else {
+        ch += card('q75c7', t(T.n7), 0, 0, '<div class="uf-ref" style="color:#ffd93d;">' + e(t(T.noD)) + btnAtt + '</div>', true);
     }
+}
+
+// UF-8 (HAB)
+if(fl.hab) {
+    ch += card('q75c8', t(T.n8), hab.score, hab.delta,
+        '<div class="uf-ref">' + e(t(T.p8)) + btnHab + '</div><div class="uf-ref">Σ ' + hab.S.toFixed(2) + ' / max ' + hab.P.toFixed(2) + (hab.warn.length ? ' · ⛔ ' + hab.warn.length : '') + '</div>', false);
+}
+
+// UF-9 (LOP)
+if(fl.lop) {
+    if(lop) {
+        ch += card('q75c9', t(T.n9), lop.score, lop.delta,
+            '<div class="uf-ref">' + e(t(T.p9)) + btnLop + '</div><div class="uf-ref">A: <strong>' + lop.codeA + '</strong> (' + e(t(lop.sA === 'm' ? T.srcM : T.srcT)) + ') · B: <strong>' + lop.codeB + '</strong> (' + e(t(lop.sB === 'm' ? T.srcM : T.srcT)) + ') · H gap ' + lop.zg + '</div>', false);
+    } else {
+        ch += card('q75c9', t(T.n9), 0, 0, '<div class="uf-ref" style="color:#ffd93d;">' + e(t(T.noD)) + btnLop + '</div>', true);
+    }
+}
+
+// UF-10 (ARKL)
+if(arkOn()) {
+    if(ark) {
+        ch += card('q75c10', t(T.n10), ark.score, ark.delta,
+            '<div class="uf-ref">' + e(t(T.p10)) + btnArk + '</div><div class="uf-ref">A: <strong style="color:' + aCol(ark.tA) + '">' + ark.tA + '</strong> (' + ark.sA.toFixed(1) + ') → ' + sg(ark.pA) + ' · B: <strong style="color:' + aCol(ark.tB) + '">' + ark.tB + '</strong> (' + ark.sB.toFixed(1) + ') → ' + sg(ark.pB) + ' · extra ' + sg(ark.ex) + '</div>', false);
+    } else {
+        ch += card('q75c10', t(T.n10), 0, 0, '<div class="uf-ref" style="color:#ffd93d;">' + e(t(T.noA)) + btnArk + '</div>', true);
+    }
+}
 
     /* layer table rows */
     var out=document.getElementById('q7Out');
