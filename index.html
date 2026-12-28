@@ -13413,98 +13413,175 @@ if (document.readyState === 'loading') {
 </script>
 <!-- QFTM AUTHOR GHOST RECORDS END -->
 
-<!-- QFTM ACHIEVEMENTS & TREE START -->
+<!-- QFTM ACHIEVEMENTS, TREE & SCROLL FIX v2.0 START -->
 <script>
 (function(){
 'use strict';
+
+// === 1. STORAGE HELPERS ===
 const P = 'qftm1024_';
 function g(k){try{return localStorage.getItem(P+k);}catch(e){return null;}}
 function s(k,v){try{localStorage.setItem(P+k,v);}catch(e){}}
 function J(k,d){try{var v=g(k);return v?JSON.parse(v):d;}catch(e){return d;}}
-function W(k,v){try{localStorage.setItem(P+k,JSON.stringify(v));}catch(e){}}
 
-// --- КОНФИГУРАЦИЯ ДОСТИЖЕНИЙ ---
-const ACHIEVEMENTS = [
-    { id: 'seed', name: {ru:'Семя познания', en:'Seed of Knowledge'}, icon: '🌰', check: () => true },
-    { id: 'sprout', name: {ru:'Первый росток', en:'First Sprout'}, icon: '🌱', check: () => !!g('last_cat') },
-    { id: 'sapling', name: {ru:'Саженец Big Five', en:'Big Five Sapling'}, icon: '🌿', check: () => Object.keys(J('calendar', {})).length > 0 },
-    { id: 'young', name: {ru:'Молодое дерево', en:'Young Tree'}, icon: '🌳', check: () => J('schulte_records', []).length > 0 || J('cm_records', []).length > 0 },
-    { id: 'blooming', name: {ru:'Цветение', en:'Blooming'}, icon: '🌸', check: () => J('sb_records', []).length > 0 || J('mt_records', []).length > 0 }, // Игры
-    { id: 'fruit', name: {ru:'Плоды мудрости', en:'Fruits of Wisdom'}, icon: '🍎', check: () => g('lang') && g('theme') }, // Настройки
-    { id: 'mighty', name: {ru:'Могучий дуб', en:'Mighty Oak'}, icon: '🌳', check: () => { const r=J('schulte_records',[]); return r.some(x=>x.timeMs < 15000); } }, // Рекорд шульте
-    { id: 'union', name: {ru:'Древо Союза', en:'Tree of Union'}, icon: '❤️', check: () => !!g('compat_last_a') }, // Совместимость
-    { id: 'deep', name: {ru:'Глубокие корни', en:'Deep Roots'}, icon: '🧠', check: () => g('q7_att_answers') || g('q7_lop_answers') || g('arkl_data') }, // Доп тесты
-    { id: 'world', name: {ru:'Мировое Древо', en:'World Tree'}, icon: '🌍', check: () => g('calendar') && g('schulte_records') && g('last_cat') && g('compat_last_a') }
-];
+// === 2. TRANSLATIONS (5 LANGUAGES) ===
+const I18N_TREE = {
+    btn: { ru: '🌳 Дерево', en: '🌳 Tree', es: '🌳 Árbol', fr: '🌳 Arbre', zh: '🌳 树' },
+    title: { ru: 'Дерево Души QFTM', en: 'QFTM Soul Tree', es: 'Árbol del Alma QFTM', fr: 'Arbre de l\'Âme QFTM', zh: 'QFTM 灵魂之树' },
+    level: { ru: 'Уровень', en: 'Level', es: 'Nivel', fr: 'Niveau', zh: '等级' },
+    nextGoal: { ru: 'Следующая цель', en: 'Next Goal', es: 'Próxima meta', fr: 'Prochain objectif', zh: '下一个目标' },
+    maxLevel: { ru: '🏆 Мировое Древо достигнуто!', en: '🏆 World Tree achieved!', es: '¡Árbol Mundial logrado!', fr: '🏆 Arbre Mondial atteint !', zh: '🏆 达成世界树！' },
+    unlocked: { ru: 'Получено', en: 'Unlocked', es: 'Desbloqueado', fr: 'Déverrouillé', zh: '已解锁' },
+    locked: { ru: 'Закрыто', en: 'Locked', es: 'Bloqueado', fr: 'Verrouillé', zh: '未解锁' },
+    
+    // Achievements Data
+    ach: [
+        { 
+            id: 'seed', icon: '🌰', 
+            name: { ru: 'Семя познания', en: 'Seed of Knowledge', es: 'Semilla del saber', fr: 'Graine du savoir', zh: '知识种子' },
+            desc: { ru: 'Ты здесь. Путь начат.', en: 'You are here. The path begins.', es: 'Estás aquí. El camino comienza.', fr: 'Vous êtes ici. Le chemin commence.', zh: '你在这里。旅程开始。' },
+            check: () => true 
+        },
+        { 
+            id: 'sprout', icon: '🌱', 
+            name: { ru: 'Первый росток', en: 'First Sprout', es: 'Primer brote', fr: 'Première pousse', zh: '第一株嫩芽' },
+            desc: { ru: 'Пройди любой тест (Быстрый или 120).', en: 'Take any test (Quick or 120).', es: 'Haz cualquier test.', fr: 'Passez un test.', zh: '完成任意测试。' },
+            check: () => !!g('last_cat') 
+        },
+        { 
+            id: 'sapling', icon: '🌿', 
+            name: { ru: 'Саженец Big Five', en: 'Big Five Sapling', es: 'Brote Big Five', fr: 'Pousse Big Five', zh: '大五树苗' },
+            desc: { ru: 'Сохрани профиль в Календаре.', en: 'Save a profile in the Calendar.', es: 'Guarda un perfil en el Calendario.', fr: 'Enregistrez un profil.', zh: '在日历中保存档案。' },
+            check: () => Object.keys(J('calendar', {})).length > 0 
+        },
+        { 
+            id: 'young', icon: '🌳', 
+            name: { ru: 'Игрок', en: 'Gamer', es: 'Jugador', fr: 'Joueur', zh: '玩家' },
+            desc: { ru: 'Сыграй в Шульте или Мини-игры.', en: 'Play Schulte or Mini-games.', es: 'Juega Schulte o Mini-juegos.', fr: 'Jouez à Schulte ou Mini-jeux.', zh: '玩舒尔特或小游戏。' },
+            check: () => J('schulte_records', []).length > 0 || J('cm_records', []).length > 0 || J('cs_records', []).length > 0 || J('mt_records', []).length > 0
+        },
+        { 
+            id: 'blooming', icon: '🌸', 
+            name: { ru: 'Цветение', en: 'Blooming', es: 'Floración', fr: 'Floraison', zh: '开花' },
+            desc: { ru: 'Настрой язык или тему оформления.', en: 'Change language or theme.', es: 'Cambia idioma o tema.', fr: 'Changez la langue ou le thème.', zh: '更改语言或主题。' },
+            check: () => g('lang') && g('theme') && g('theme') !== 'default'
+        },
+        { 
+            id: 'fruit', icon: '🍎', 
+            name: { ru: 'Плоды мудрости', en: 'Fruits of Wisdom', es: 'Frutos de sabiduría', fr: 'Fruits de la sagesse', zh: '智慧果实' },
+            desc: { ru: 'Посмотри всех котиков (открой модалку котика).', en: 'View all cats (open cat modal).', es: 'Ver todos los gatos.', fr: 'Voir tous les chats.', zh: '查看所有猫咪。' },
+            check: () => !!g('cat_name') // Если пользователь хоть раз ввел имя котику или открыл его
+        },
+        { 
+            id: 'mighty', icon: '🌲', 
+            name: { ru: 'Могучий дуб', en: 'Mighty Oak', es: 'Roble poderoso', fr: 'Chêne puissant', zh: ' mighty 橡树' },
+            desc: { ru: 'Рекорд в Шульте < 15 сек (5x5).', en: 'Schulte record < 15s (5x5).', es: 'Récord Schulte < 15s.', fr: 'Record Schulte < 15s.', zh: '舒尔特记录 < 15秒。' },
+            check: () => { const r=J('schulte_records',[]); return r.some(x=>x.timeMs < 15000 && x.size === 5); } 
+        },
+        { 
+            id: 'union', icon: '❤️', 
+            name: { ru: 'Древо Союза', en: 'Tree of Union', es: 'Árbol de la Unión', fr: 'Arbre de l\'Union', zh: '联合之树' },
+            desc: { ru: 'Рассчитай совместимость (UF-1..5).', en: 'Calculate compatibility (UF-1..5).', es: 'Calcula compatibilidad.', fr: 'Calculez la compatibilité.', zh: '计算兼容性。' },
+            check: () => !!g('compat_last_a') || document.querySelector('.compat-overall .qci') !== null
+        },
+        { 
+            id: 'deep', icon: '🧠', 
+            name: { ru: 'Глубокие корни', en: 'Deep Roots', es: 'Raíces profundas', fr: 'Racines profondes', zh: '深根' },
+            desc: { ru: 'Пройди доп. тесты (EDC, ATT, LOP, ARKL).', en: 'Take extra tests (EDC, ATT, LOP, ARKL).', es: 'Haz tests extra.', fr: 'Passez des tests supp.', zh: '完成额外测试。' },
+            check: () => g('edc2_stack') || g('q7_att_answers') || g('q7_lop_answers') || g('arkl_data')
+        },
+        { 
+            id: 'world', icon: '🌍', 
+            name: { ru: 'Мировое Древо', en: 'World Tree', es: 'Árbol Mundial', fr: 'Arbre Mondial', zh: '世界树' },
+            desc: { ru: 'Собери всё: Тест + Календарь + Игры + Совместимость.', en: 'Collect all: Test + Calendar + Games + Compat.', es: 'Recoge todo.', fr: 'Collectez tout.', zh: '收集所有。' },
+            check: () => g('calendar') && g('schulte_records') && g('last_cat') && (g('compat_last_a') || document.querySelector('.compat-overall .qci'))
+        }
+    ]
+};
 
-function getLevel() {
-    let lvl = 0;
-    ACHIEVEMENTS.forEach(a => { if(a.check()) lvl++; });
-    return Math.min(10, lvl); // 0 to 10
+function ui(key) {
+    const lang = g('lang') || 'en';
+    if (I18N_TREE[key] && I18N_TREE[key][lang]) return I18N_TREE[key][lang];
+    if (I18N_TREE[key] && I18N_TREE[key]['en']) return I18N_TREE[key]['en'];
+    return key;
 }
 
-// --- ГЕНЕРАЦИЯ SVG ДЕРЕВА ---
+// === 3. LOGIC ===
+function getLevel() {
+    let lvl = 0;
+    I18N_TREE.ach.forEach(a => { if(a.check()) lvl++; });
+    return Math.min(10, lvl);
+}
+
+// === 4. SVG GENERATOR (10 LEVELS) ===
 function treeSVG(level) {
-    // Цвета меняются от коричневого/зеленого к золотому/космическому
-    const hue = 100 + (level * 15); // Зеленый -> Бирюзовый -> Фиолетовый
+    // Colors evolution: Brown/Green -> Gold/Cosmic
+    const hue = 100 + (level * 12); // Green -> Teal -> Purple
     const trunkCol = level > 7 ? '#ffd700' : '#5d4037';
-    const leafCol = `hsl(${hue}, 70%, ${40 + level*2}%)`;
-    const glow = level > 5 ? `filter="drop-shadow(0 0 10px ${leafCol})"` : '';
+    const leafCol = `hsl(${hue}, 70%, ${35 + level*2}%)`;
+    const glow = level > 5 ? `filter="drop-shadow(0 0 8px ${leafCol})"` : '';
     
     let svg = `<svg viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">`;
     svg += `<rect width="200" height="200" fill="#0a0a0a" rx="20"/>`;
     
-    // Земля
-    svg += `<ellipse cx="100" cy="180" rx="60" ry="10" fill="#1a1a1a" />`;
+    // Ground
+    svg += `<ellipse cx="100" cy="185" rx="50" ry="8" fill="#1a1a1a" />`;
 
     if (level === 0) {
-        svg += `<circle cx="100" cy="175" r="5" fill="#8d6e63" />`; // Семя
+        // Seed
+        svg += `<circle cx="100" cy="180" r="6" fill="#8d6e63" />`;
+        svg += `<path d="M100 174 Q105 170 100 165" stroke="#8d6e63" stroke-width="2" fill="none"/>`;
     } else if (level === 1) {
-        svg += `<path d="M100 180 Q100 160 100 150" stroke="#4caf50" stroke-width="3" fill="none"/>`;
-        svg += `<circle cx="100" cy="150" r="4" fill="#81c784" />`;
+        // Sprout
+        svg += `<path d="M100 185 Q100 165 100 155" stroke="#4caf50" stroke-width="3" fill="none"/>`;
+        svg += `<path d="M100 165 Q90 160 95 150 Q105 155 100 165" fill="#81c784"/>`;
+        svg += `<path d="M100 160 Q110 155 105 145 Q95 150 100 160" fill="#81c784"/>`;
     } else {
-        // Ствол (растет и утолщается)
-        const w = 2 + level;
-        const h = 40 + level * 8;
-        const topY = 180 - h;
-        svg += `<path d="M100 180 Q${100-w} ${180-h/2} 100 ${topY}" stroke="${trunkCol}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+        // Tree Logic
+        const w = 2 + level * 0.8; // Trunk width
+        const h = 40 + level * 9;  // Height
+        const topY = 185 - h;
         
-        // Ветки и листва (фрактальная логика упрощенная)
-        const branches = level;
+        // Trunk
+        svg += `<path d="M100 185 Q${100-w} ${185-h/2} 100 ${topY}" stroke="${trunkCol}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+        
+        // Branches & Leaves (Procedural)
+        const branches = Math.min(level, 8);
         for(let i=0; i<branches; i++) {
-            const by = topY + (i * 10);
+            const by = topY + 10 + (i * 8);
             const dir = i % 2 === 0 ? 1 : -1;
-            const len = 10 + (level * 2) + (Math.random()*10);
+            const len = 15 + (level * 1.5) + (Math.sin(i)*5);
             const bx = 100 + (dir * len);
             
-            // Ветка
+            // Branch line
             svg += `<path d="M100 ${by} Q${100 + (dir*len/2)} ${by-10} ${bx} ${by-15}" stroke="${trunkCol}" stroke-width="${w/2}" fill="none"/>`;
             
-            // Листва (круги)
-            const r = 8 + level;
-            svg += `<circle cx="${bx}" cy="${by-15}" r="${r}" fill="${leafCol}" opacity="0.8" ${glow}/>`;
+            // Leaf cluster
+            const r = 6 + level * 0.8;
+            svg += `<circle cx="${bx}" cy="${by-15}" r="${r}" fill="${leafCol}" opacity="0.85" ${glow}/>`;
         }
         
-        // Верхушка
-        svg += `<circle cx="100" cy="${topY-10}" r="${10+level}" fill="${leafCol}" opacity="0.9" ${glow}/>`;
+        // Top Crown
+        svg += `<circle cx="100" cy="${topY-5}" r="${8+level}" fill="${leafCol}" opacity="0.9" ${glow}/>`;
         
-        // Плоды/Звезды для высоких уровней
+        // Fruits/Stars for high levels
         if (level >= 6) {
-            for(let k=0; k<level-5; k++) {
-                const fx = 80 + Math.random()*40;
-                const fy = topY + Math.random()*40;
-                svg += `<circle cx="${fx}" cy="${fy}" r="2" fill="#ffeb3b" />`;
+            for(let k=0; k<level-4; k++) {
+                const fx = 70 + Math.random()*60;
+                const fy = topY + Math.random()*50;
+                const col = level > 8 ? '#fff' : '#ffeb3b';
+                svg += `<circle cx="${fx}" cy="${fy}" r="1.5" fill="${col}" opacity="0.8"/>`;
             }
         }
     }
     
-    // Уровень текстом
-    svg += `<text x="100" y="195" text-anchor="middle" fill="#fff" font-size="10" font-family="monospace">LVL ${level}</text>`;
+    // Level Badge
+    svg += `<text x="100" y="198" text-anchor="middle" fill="#fff" font-size="9" font-family="monospace" opacity="0.5">LVL ${level}</text>`;
     svg += `</svg>`;
     return svg;
 }
 
-// --- UI ---
+// === 5. UI RENDERING ===
 function renderTreeModal() {
     let ov = document.getElementById('treeOverlay');
     if (!ov) {
@@ -13512,44 +13589,58 @@ function renderTreeModal() {
         ov.className = 'modal-overlay';
         ov.id = 'treeOverlay';
         ov.innerHTML = `
-            <div class="modal" style="max-width: 500px; text-align: center;">
+            <div class="modal" style="max-width: 480px; text-align: center; border: 1px solid #4a90d9;">
                 <button class="modal-close" id="treeClose">✕</button>
-                <h2 style="color: #8fd0f5;">🌳 Дерево QFTM</h2>
-                <div id="treeVisual" style="width: 200px; height: 200px; margin: 0 auto 20px;"></div>
-                <div id="treeProgress" style="margin-bottom: 20px; color: #aaa; font-size: 0.9rem;"></div>
-                <div id="treeList" style="text-align: left; max-height: 300px; overflow-y: auto; background: #111; padding: 10px; border-radius: 10px;"></div>
+                <h2 style="color: #8fd0f5; margin-bottom: 10px;" id="treeTitle"></h2>
+                <div id="treeVisual" style="width: 180px; height: 180px; margin: 0 auto 15px; background: #000; border-radius: 50%; padding: 5px; border: 1px solid #333;"></div>
+                <div id="treeProgress" style="margin-bottom: 15px; color: #aaa; font-size: 0.9rem;"></div>
+                <div id="treeList" style="text-align: left; max-height: 250px; overflow-y: auto; background: #111; padding: 10px; border-radius: 10px; border: 1px solid #222;"></div>
             </div>
         `;
         document.body.appendChild(ov);
-        document.getElementById('treeClose').onclick = () => ov.classList.remove('open');
-        ov.onclick = (e) => { if(e.target === ov) ov.classList.remove('open'); };
+        
+        // Close logic
+        const closeFn = () => { 
+            ov.classList.remove('open'); 
+            document.body.style.overflow = ''; // Unlock scroll
+        };
+        document.getElementById('treeClose').onclick = closeFn;
+        ov.onclick = (e) => { if(e.target === ov) closeFn(); };
     }
+
+    // Update Texts based on current language
+    document.getElementById('treeTitle').textContent = ui('title');
 
     const lvl = getLevel();
     document.getElementById('treeVisual').innerHTML = treeSVG(lvl);
     
-    const nextAch = ACHIEVEMENTS[lvl]; // Следующее недостижимое
-    let progText = `Уровень: ${lvl} / 10`;
+    // Progress Text
+    const nextAch = I18N_TREE.ach[lvl];
+    let progText = `${ui('level')}: ${lvl} / 10`;
     if (nextAch) {
-        const lang = (g('lang') || 'en');
-        progText += `<br><span style="color:#ffd93d">Следующая цель:</span> ${nextAch.icon} ${nextAch.name[lang] || nextAch.name.en}`;
+        progText += `<br><span style="color:#ffd93d; font-weight:bold;">${ui('nextGoal')}:</span> ${nextAch.icon} ${nextAch.name[g('lang')||'en']}`;
+        progText += `<br><span style="font-size:0.8rem; color:#888;">${nextAch.desc[g('lang')||'en']}</span>`;
     } else {
-        progText += `<br><span style="color:#ffd700">🏆 Максимальный уровень достигнут!</span>`;
+        progText += `<br><span style="color:#ffd700; font-weight:bold;">${ui('maxLevel')}</span>`;
     }
     document.getElementById('treeProgress').innerHTML = progText;
 
+    // List
     let listHtml = '';
-    const lang = (g('lang') || 'en');
-    ACHIEVEMENTS.forEach((a, i) => {
+    const lang = g('lang') || 'en';
+    I18N_TREE.ach.forEach((a, i) => {
         const unlocked = a.check();
         const color = unlocked ? '#6bcb77' : '#555';
         const icon = unlocked ? a.icon : '🔒';
+        const statusTxt = unlocked ? ui('unlocked') : ui('locked');
+        
         listHtml += `
-            <div style="display:flex; align-items:center; gap:10px; padding:8px; border-bottom:1px solid #222; opacity:${unlocked?1:0.5}">
-                <span style="font-size:1.5rem">${icon}</span>
-                <div>
-                    <div style="font-weight:bold; color:${color}">${a.name[lang] || a.name.en}</div>
-                    <div style="font-size:0.75rem; color:#888">${unlocked ? 'Получено' : 'Закрыто'}</div>
+            <div style="display:flex; align-items:flex-start; gap:10px; padding:8px; border-bottom:1px solid #222; opacity:${unlocked?1:0.6}">
+                <span style="font-size:1.4rem; min-width:24px; text-align:center;">${icon}</span>
+                <div style="flex:1;">
+                    <div style="font-weight:bold; color:${color}; font-size:0.9rem;">${a.name[lang] || a.name.en}</div>
+                    <div style="font-size:0.75rem; color:#999; margin-top:2px;">${a.desc[lang] || a.desc.en}</div>
+                    <div style="font-size:0.65rem; color:${unlocked?'#4a90d9':'#444'}; margin-top:2px; text-transform:uppercase;">${statusTxt}</div>
                 </div>
             </div>
         `;
@@ -13557,60 +13648,99 @@ function renderTreeModal() {
     document.getElementById('treeList').innerHTML = listHtml;
 
     ov.classList.add('open');
-    document.body.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden'; // Lock scroll
 }
 
 function injectTreeButton() {
-    const anchor = document.getElementById('btnCat') || document.querySelector('.hdr-btn');
+    // Find anchor (Theme button or Rights button)
+    const anchor = document.getElementById('btnTheme') || document.getElementById('btnRights') || document.querySelector('.hdr-btn');
     if (!anchor || document.getElementById('btnTree')) return;
 
     const btn = document.createElement('button');
     btn.className = 'hdr-btn';
     btn.id = 'btnTree';
-    btn.innerHTML = '🌳 <span id="treeLvlBadge" style="font-size:0.7em; vertical-align:super;">0</span>';
-    btn.title = "Дерево достижений";
+    // Initial text
+    btn.innerHTML = `🌳 <span id="treeLvlBadge" style="font-size:0.7em; vertical-align:super; color:#ffd93d;">0</span>`;
+    btn.title = "Achievements";
+    
+    // Insert after anchor
     anchor.parentElement.insertBefore(btn, anchor.nextSibling);
     
     btn.onclick = renderTreeModal;
     
-    // Обновляем бейдж уровня
+    // Update badge periodically
     const updateBadge = () => {
         const b = document.getElementById('treeLvlBadge');
-        if(b) b.textContent = getLevel();
+        if(b) {
+            const lvl = getLevel();
+            b.textContent = lvl;
+            if(lvl === 10) b.style.color = '#ffd700'; // Gold for max
+        }
     };
     updateBadge();
-    setInterval(updateBadge, 5000); // Периодически проверяем прогресс
-}
-
-// Хук для сохранения данных о совместимости (чтобы засчитать достижение)
-const origCompat = window.renderCompat;
-if (typeof window.renderCompat === 'function') {
-    // Мы не можем легко переопределить функцию внутри IIFE, поэтому используем MutationObserver
-    // или просто проверяем наличие данных при загрузке.
-    // Но лучше добавить сохранение в localStorage прямо в момент расчета.
-}
-
-// Observer для отслеживания изменений в DOM (например, появление результата совместимости)
-const observer = new MutationObserver((mutations) => {
-    mutations.forEach((m) => {
-        if (m.addedNodes.length) {
-            // Если появился блок с результатом совместимости
-            const compatRes = document.querySelector('.compat-overall .qci');
-            if (compatRes && !g('compat_last_a')) {
-                const a = document.getElementById('compatAInput').value;
-                s('compat_last_a', a); // Сохраняем факт расчета
+    setInterval(updateBadge, 2000); // Check every 2s
+    
+    // Update on language change
+    const langSel = document.getElementById('languageSelect');
+    if(langSel) {
+        langSel.addEventListener('change', () => {
+            btn.innerHTML = `${ui('btn')} <span id="treeLvlBadge" style="font-size:0.7em; vertical-align:super; color:#ffd93d;">${getLevel()}</span>`;
+            // Re-render modal if open
+            if(document.getElementById('treeOverlay').classList.contains('open')) {
+                renderTreeModal();
             }
+        });
+    }
+}
+
+// === 6. SCROLL LOCK FIX (THE DOCTOR) ===
+// This runs globally to ensure body scroll is never stuck
+function initScrollDoctor() {
+    function checkScroll() {
+        // Find any open modals
+        const openModals = document.querySelectorAll('.modal-overlay.open, .sbov.open');
+        
+        // If NO modals are open, but body is locked -> UNLOCK IT
+        if (openModals.length === 0 && document.body.style.overflow === 'hidden') {
+            document.body.style.overflow = '';
+            // console.log('Scroll Doctor: Force unlocked');
+        }
+    }
+
+    // Check on click anywhere (catches missed close events)
+    document.addEventListener('click', function(e) {
+        // Small delay to allow close animations to start
+        setTimeout(checkScroll, 100);
+    });
+    
+    // Check on Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            setTimeout(checkScroll, 100);
         }
     });
-});
-observer.observe(document.body, { childList: true, subtree: true });
 
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', injectTreeButton);
-else injectTreeButton();
+    // Periodic check (failsafe)
+    setInterval(checkScroll, 1000);
+    
+    // Check on focus return
+    window.addEventListener('focus', checkScroll);
+}
+
+// === 7. INITIALIZATION ===
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        injectTreeButton();
+        initScrollDoctor();
+    });
+} else {
+    injectTreeButton();
+    initScrollDoctor();
+}
 
 })();
 </script>
-<!-- QFTM ACHIEVEMENTS & TREE END -->
+<!-- QFTM ACHIEVEMENTS, TREE & SCROLL FIX v2.0 END -->
 
 <!-- QFTM SHARE MOTIVATION START -->
 <script>
