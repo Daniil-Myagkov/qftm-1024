@@ -925,6 +925,27 @@ canvas {
   font-size: 0.78rem;
   padding: 8px 14px;
 }
+
+/* === ВЫДЕЛЕНИЕ КНОПОК ШАРИНГА (SHARE HOOKS) === */
+.cat-actions .btn-outline {
+    border-color: #4a90d9 !important; /* Ярко-синяя рамка */
+    color: #8fd0f5 !important; /* Голубой текст */
+    transition: all 0.2s ease;
+}
+
+.cat-actions .btn-outline:hover {
+    background: rgba(74, 144, 217, 0.15); /* Легкая подсветка фона при наведении */
+    box-shadow: 0 0 12px rgba(74, 144, 217, 0.3); /* Свечение */
+    transform: translateY(-1px); /* Кнопка чуть всплывает */
+}
+
+/* Особый акцент для кнопки "Поделиться" (последняя в ряду) */
+.cat-actions .btn-outline:last-child {
+    background: linear-gradient(135deg, rgba(74, 144, 217, 0.2), rgba(74, 144, 217, 0.05));
+    font-weight: 700;
+}
+/* ============================================== */
+  
 .cat-name-row {
   display: flex;
   align-items: center;
@@ -1759,6 +1780,38 @@ line-height: 1.5;
 text-align: center;
 animation: fadeInUp 0.3s ease;
 }
+/* ===== COMPAT TAB HIGHLIGHT (Non-intrusive) ===== */
+.tab-btn[data-tab="compat"] {
+    position: relative;
+    color: #ff6b9a !important; /* Розовато-красный текст */
+    font-weight: 800 !important;
+    background: linear-gradient(135deg, rgba(255, 107, 154, 0.1), rgba(255, 107, 154, 0.05));
+    border: 1px solid rgba(255, 107, 154, 0.3);
+    transition: all 0.3s ease;
+}
+
+.tab-btn[data-tab="compat"]:hover {
+    background: linear-gradient(135deg, rgba(255, 107, 154, 0.25), rgba(255, 107, 154, 0.1));
+    box-shadow: 0 0 15px rgba(255, 107, 154, 0.4);
+    transform: translateY(-1px);
+}
+
+/* Маленькая иконка сердца или искры рядом с текстом (опционально через JS, но здесь чисто CSS трюк) */
+.tab-btn[data-tab="compat"]::after {
+    content: '✨';
+    font-size: 0.8em;
+    margin-left: 4px;
+    vertical-align: middle;
+    opacity: 0.8;
+}
+
+/* Если вкладка активна, делаем её ярче */
+.tab-btn[data-tab="compat"].active {
+    background: linear-gradient(135deg, #ff6b9a, #ff4081) !important;
+    color: #fff !important;
+    box-shadow: 0 0 20px rgba(255, 64, 129, 0.6);
+    border-color: transparent;
+}
 </style>
 </head>
 <body>
@@ -2107,7 +2160,7 @@ animation: fadeInUp 0.3s ease;
 (function() {
   const AUTHOR = 'Daniil Vasilievich Myagkov';
   const AUTHOR_RU = 'Мягков Даниил Васильевич';
-  const VERSION = '8.0';
+  const VERSION = '8.1';
   const RIGHTS_YEAR = 'October 17, 2026';
 
   // ===== Storage with migration from old fftm1024_* keys =====
@@ -4408,6 +4461,18 @@ return key;
     const dark = 'hsl(' + col.hue + ',' + col.sat + '%,' + Math.max(8, col.light - 22) + '%)';
     const light = 'hsl(' + col.hue + ',' + Math.min(100, col.sat + 12) + '%,' + Math.min(92, col.light + 24) + '%)';
     const soft = 'hsl(' + col.hue + ',' + Math.max(20, col.sat - 28) + '%,' + Math.min(96, col.light + 36) + '%)';
+
+// === ВСТАВИТЬ ЭТОТ БЛОК СЮДА ===
+    const pTemp = parseTypeCode(code);
+    const famLetters = [
+        (EXTRA_LETTERS.indexOf(pTemp.e) < 2 ? 'I' : 'E'),
+        (OPEN_LETTERS.indexOf(pTemp.o) < 2 ? 'S' : 'N'),
+        (AGREE_LETTERS.indexOf(pTemp.a) < 2 ? 'T' : 'F'),
+        (CONS_LETTERS.indexOf(pTemp.c) < 2 ? 'P' : 'J')
+    ].join('');
+    // ==============================
+
+    
     const gid = 'g' + code.replace(/[^a-zA-Z0-9]/g, '');
     const safeName = escapeHtml(String(name).slice(0, 18));
     const nameText = safeName
@@ -4521,6 +4586,13 @@ mouth = '<path d="M90 103 Q100 106 110 103" stroke="' + dark + '" stroke-width="
       '</g>' +
       obj +
       '<text x="100" y="190" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="' + light + '" opacity=".92">' + code + '</text>' +
+
+// === ВСТАВИТЬ БЕЙДЖ СЕМЕЙСТВА ===
+'<rect x="136" y="6" width="58" height="16" rx="8" fill="#000" opacity="0.65"/>' +
+'<text x="165" y="17" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" font-weight="800" fill="#fff" letter-spacing="0.05em">QFTM · ' + famLetters + '</text>' +
+      
+      // === ВСТАВИТЬ ЭТУ СТРОКУ НИЖЕ ===
+'<text x="196" y="196" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="5.5" fill="#777" opacity="0.8">Created by Daniil Myagkov</text>' +
     '</svg>';
   }
 
@@ -4792,15 +4864,26 @@ async function exportCoupleCard() {
         const imgA = await svgToImage(catSVG(codeA, 440, nameA), 440);
         const imgB = await svgToImage(catSVG(codeB, 440, nameB), 440);
         
-        // Get Stacks from inputs or memory
-        const stackInputA = document.getElementById('edcStackA');
-        const stackInputB = document.getElementById('edcStackB');
-        const stackA = stackInputA ? stackInputA.value.trim() : '';
-        const stackB = stackInputB ? stackInputB.value.trim() : '';
+        // === ИСПРАВЛЕНИЕ ЧТЕНИЯ СТЕКА ===
+const stackInputA = document.getElementById('edcStackA');
+const stackInputB = document.getElementById('edcStackB');
+
+// 1. Пробуем взять из инпутов
+let stackA = stackInputA ? stackInputA.value.trim() : '';
+let stackB = stackInputB ? stackInputB.value.trim() : '';
+
+// 2. ЕСЛИ ПУСТО: Берем из памяти скрипта (для Партнера А - это текущий пользователь)
+if (!stackA && window.QFTM_EDC_STACK && Array.isArray(window.QFTM_EDC_STACK)) {
+    stackA = window.QFTM_EDC_STACK.join('/');
+}
+
+// Для Партнера B автоматического стека в памяти нет 
+// поэтому полагаемся только на инпут. Но если инпут скрыт, он должен был сохраниться в value.
+// Если value пуст - значит пользователь B не вводил стек вручную.
         
         // Determine canvas height based on content
         const W = 1000;
-        let H = 1000; // Base height
+        let H = 1200; // Base height
         
         // Extra space for stacks if they exist and are long
         if ((stackA || stackB) && (stackA.length > 30 || stackB.length > 30)) {
@@ -4863,26 +4946,52 @@ ctx.fillText(ui('compatVerdict') + ': ' + vText, W / 2, 730);
         
         
         
-        // Bars
-        let y = stackY + 180;
-        for (let i = 0; i < 5; i++) {
-            const s = res.uf[i];
-            ctx.textAlign = 'left';
-            ctx.fillStyle = '#bbbbbb';
-            ctx.font = '600 18px "Segoe UI", Inter, system-ui, sans-serif';
-            ctx.fillText('UF-' + (i + 1), 60, y);
-            
-            ctx.fillStyle = '#222222';
-            ctx.fillRect(140, y - 15, 690, 15);
-            
-            ctx.fillStyle = ufBarColor(s);
-            ctx.fillRect(140, y - 15, 690 * (Math.max(0, Math.min(100, s)) / 100), 15);
-            
-            ctx.textAlign = 'right';
-            ctx.fillStyle = '#ffffff';
-            ctx.fillText(s.toFixed(1), 940, y);
-            y += 36;
-        }
+        // === Bars with Plain Explanations ===
+let y = stackY + 180;
+const rowHeight = 56; // Увеличили высоту строки для текста
+
+// Подготовка коротких подсказок (берем из перевода и обрезаем, если слишком длинные)
+const hints = [];
+for(let k=1; k<=10; k++) {
+    let txt = ui('uf' + k + 'plain');
+    if(txt && txt.length > 60) txt = txt.substring(0, 57) + '...';
+    hints.push(txt || '');
+}
+
+// Рисуем UF-1 ... UF-5
+for (let i = 0; i < 5; i++) {
+    const s = res.uf[i];
+    
+    // 1. Название (UF-1) слева
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#bbbbbb';
+    ctx.font = '600 18px "Segoe UI", Inter, system-ui, sans-serif';
+    ctx.fillText('UF-' + (i + 1), 60, y);
+
+    // 2. Серая подложка полосы
+    ctx.fillStyle = '#222222';
+    ctx.fillRect(140, y - 15, 690, 15);
+
+    // 3. Цветная полоса результата
+    ctx.fillStyle = ufBarColor(s);
+    ctx.fillRect(140, y - 15, 690 * (Math.max(0, Math.min(100, s)) / 100), 15);
+
+    // 4. Число справа
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 18px "Segoe UI"'; // Жирный шрифт для цифр
+    ctx.fillText(s.toFixed(1), 940, y);
+
+    // 5. ТЕКСТ ПОЯСНЕНИЯ (мелким серым под баром)
+    if (hints[i]) {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#888888'; // Серый цвет
+        ctx.font = '500 12px "Segoe UI", Inter, sans-serif';
+        ctx.fillText(hints[i], 140, y + 16); // Рисуем ниже полоски
+    }
+    
+    y += rowHeight; // Сдвигаемся вниз на 56px
+}
         
         // UF-6 Bar (Fixed: No asterisk *)
         if (hasUf6) {
@@ -8435,7 +8544,7 @@ const st=document.createElement('style');
 st.textContent='.q7-hopt{flex:1;min-width:110px;text-align:center;background:#1c1c1c;border:1px solid #3a3a3a;color:#bbb;border-radius:10px;padding:8px 6px;font-size:0.74rem;cursor:pointer;transition:all .15s;}.q7-hopt:hover{border-color:#8fd0f5;color:#fff;}.q7-hopt.sel{background:#4a90d9;border-color:#4a90d9;color:#000;font-weight:800;box-shadow:0 0 12px rgba(74,144,217,.4);}.q7-legend{background:#101826;border:1px solid #4a90d944;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:0.74rem;color:#cfe2ff;line-height:1.7;}.q7-legend b{color:#fff;}.q7-ptabs{display:flex;gap:8px;margin:10px 0;}.q7-ptabs .btn{flex:1;}#q7TopScore{text-align:center;background:linear-gradient(135deg,#101826,#0f1a12);border:1px solid #4a90d9;border-radius:16px;padding:14px 16px;margin:0 0 14px;}#q7TopScore .q7ts-num{font-size:2.6rem;font-weight:900;letter-spacing:.04em;line-height:1.1;}#q7TopScore .q7ts-verdict{font-size:1rem;font-weight:800;margin-top:2px;}#q7TopScore .q7ts-chips{margin-top:6px;font-size:0.72rem;color:#9bb8d8;}.q7-edc-legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;background:#151228;border:1px solid #8b5cff44;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:0.72rem;color:#e6dcff;}.q7-edc-legend b{color:#c9b6ff;font-family:ui-monospace,monospace;}';
 document.head.appendChild(st);
 const TXT={
-title:{ru:'🧪 QFTM 8.0 · Расширенная совместимость',en:'🧪 QFTM 8.0 · Extended compatibility',es:'🧪 QFTM 8.0 · Compatibilidad extendida',fr:'🧪 QFTM 8.0 · Compatibilité étendue',zh:'🧪 QFTM 8.0 · 扩展兼容性'},
+title:{ru:'🧪 QFTM 8.1 · Расширенная совместимость',en:'🧪 QFTM 8.1 · Extended compatibility',es:'🧪 QFTM 8.1 · Compatibilidad extendida',fr:'🧪 QFTM 8.1 · Compatibilité étendue',zh:'🧪 QFTM 8.1 · 扩展兼容性'},
 note:{ru:'Экспериментальный слой поверх UF-1…UF-6. Каждый модуль = карточка с полосой 0–100 и вкладом в пунктах; всё пересчитывается сразу. Не клинический вердикт.',en:'Experimental layer above UF-1…UF-6. Each module = a 0–100 bar card with a point contribution; everything recalculates instantly. Not a clinical verdict.',es:'Capa experimental; cada módulo es una tarjeta con barra y aporte en puntos.',fr:'Couche expérimentale ; chaque module est une carte avec barre et apport en points.',zh:'实验层；每个模块为带条和分数贡献的卡片。'},
 partnerA:{ru:'Партнёр A',en:'Partner A',es:'Pareja A',fr:'Partenaire A',zh:'伴侣 A'},
 partnerB:{ru:'Партнёр B',en:'Partner B',es:'Pareja B',fr:'Partenaire B',zh:'伴侣 B'},
@@ -8448,7 +8557,7 @@ saved:{ru:'Сохранено локально на этом устройств�
 incomplete:{ru:'Отвечены не все пункты. Первый пустой:',en:'Not all items answered. First empty:',es:'Faltan respuestas:',fr:'Items manquants :',zh:'尚有未答：'},
 needBase:{ru:'Сначала рассчитай совместимость кнопкой выше.',en:'Calculate compatibility first using the button above.',es:'Calcula primero la compatibilidad.',fr:'Calcule d’abord la compatibilité.',zh:'请先计算兼容性。'},
 base:{ru:'Базовый QCI',en:'Base QCI',es:'QCI base',fr:'QCI de base',zh:'基础 QCI'},
-final:{ru:'Итог QFTM 8.0',en:'QFTM 8.0 final',es:'Resultado 8.0',fr:'Résultat 8.0',zh:'8.0 结果'},
+final:{ru:'Итог QFTM 8.1',en:'QFTM 8.1 final',es:'Resultado 8.1',fr:'Résultat 8.1',zh:'8.1 结果'},
 overallBase:{ru:'Общий синтез (QCI)',en:'Overall synthesis (QCI)',es:'Síntesis global (QCI)',fr:'Synthèse globale (QCI)',zh:'总体合成 (QCI)'},
 compatCardTitle:{ru:'Карточка совместимости',en:'Compatibility card',es:'Tarjeta de compatibilidad',fr:'Carte de compatibilité',zh:'兼容性卡片'},
 overallUf6:{ru:'Общий синтез (QCI) — с UF-6',en:'Overall synthesis (QCI) — with UF-6',es:'Síntesis (QCI) — con UF-6',fr:'Synthèse (QCI) — avec UF-6',zh:'总体合成（含 UF-6）'},
@@ -8947,7 +9056,7 @@ const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
 const ctx=canvas.getContext('2d');
 ctx.fillStyle='#0a0a0a';ctx.fillRect(0,0,W,H);
 ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='700 34px "Segoe UI",Inter,system-ui,sans-serif';
-ctx.fillText('QFTM-1024 • v8.0 · '+pick(TXT.compatCardTitle),W/2,56);
+ctx.fillText('QFTM-1024 • v8.1 · '+pick(TXT.compatCardTitle),W/2,56);
 ctx.drawImage(imgA,40,90,440,440);ctx.drawImage(imgB,520,90,440,440);
 ctx.font='700 26px "Segoe UI",Inter,system-ui,sans-serif';
 ctx.fillStyle='#8fd0f5';ctx.fillText((nameA?nameA+' • ':'')+codes.A,260,570);
@@ -8974,8 +9083,8 @@ else if(state.lop.A&&state.lop.B&&lopValid(state.lop.A))sub+=state.lop.A.code+'�
 if(R75&&R75.ark)sub+='  '+R75.ark.tA+'×'+R75.ark.tB;
 ctx.fillText(pick(TXT.base)+' '+R.base.toFixed(3)+(dl7.length?'  ·  '+dl7.join('  '):'')+(sub?'  ·  '+sub:''),W/2,y+10);
 ctx.fillStyle='#666';ctx.font='600 16px "Segoe UI",Inter,system-ui,sans-serif';
-ctx.fillText('© Daniil Vasilievich Myagkov • QFTM-1024 v8.0',W/2,H-24);
-canvas.toBlob(function(b){if(b)dl(b,'QFTM-8.0-couple-'+codes.A+'-'+codes.B+'.png');},'image/png');
+ctx.fillText('© Daniil Vasilievich Myagkov • QFTM-1024 v8.1',W/2,H-24);
+canvas.toBlob(function(b){if(b)dl(b,'QFTM-8.1-couple-'+codes.A+'-'+codes.B+'.png');},'image/png');
 }catch(e){alert('PNG error: '+e.message);}
 }
 function hookExport(){const old=document.getElementById('btnCompatExport');if(!old)return;
@@ -9974,7 +10083,7 @@ var T={
  ctr:{ru:'Вклад',en:'Contribution',es:'Aporte',fr:'Contribution',zh:'贡献'},
  pts:{ru:'пункта',en:'points',es:'puntos',fr:'points',zh:'分'},
  dlt:{ru:'Вклад в QCI',en:'Contribution to QCI',es:'Aporte al QCI',fr:'Apport au QCI',zh:'对QCI贡献'},
- fin:{ru:'Итог QFTM 8.0',en:'QFTM 8.0 final',es:'Resultado 8.0',fr:'Résultat 8.0',zh:'8.0结果'},
+ fin:{ru:'Итог QFTM 8.1',en:'QFTM 8.1 final',es:'Resultado 8.1',fr:'Résultat 8.1',zh:'8.1结果'},
  base:{ru:'Базовый QCI',en:'Base QCI',es:'QCI base',fr:'QCI de base',zh:'基础QCI'},
  pA:{ru:'Партнёр A',en:'Partner A',es:'Pareja A',fr:'Partenaire A',zh:'伴侣A'},
  pB:{ru:'Партнёр B',en:'Partner B',es:'Pareja B',fr:'Partenaire B',zh:'伴侣B'},
@@ -10021,7 +10130,7 @@ if(!cfg){
   W('q75_hab',cfg);
 }
 function saveCfg(){W('q75_hab',cfg);}
-function impOf(h){if(h.lock)return h.i;var v=cfg.imp[h.id];return cl(v==null?h.i:Number(v)||0,0,4);}
+function impOf(h){var v=cfg.imp[h.id]; return cl(v==null?h.i:Number(v)||0,0,4);}
 function ew(h){return h.w*WM[impOf(h)];}
 function vOf(h){var v=cfg.vals[h.id];return v?{a:Number(v.a)||0,b:Number(v.b)||0}:{a:h.k==='S'?1:0,b:h.k==='S'?1:0};}
 function hList(){
@@ -10193,15 +10302,28 @@ function drawHab(){
       h+='</select></td>';
     });
     h+='<td>';
-    if(x.lock)h+='<span style="color:#ff9f43;font-size:0.7rem;">🔒 '+e(t(T.lock))+'</span>';
-    else{h+='<select data-im="'+x.id+'" style="background:#111;color:#fff;border:1px solid #22d3ee66;border-radius:6px;padding:5px;">';
+    
       for(var i=0;i<5;i++)h+='<option value="'+i+'"'+(impOf(x)===i?' selected':'')+'>'+e(t(T['w'+i]))+'</option>';h+='</select>';}
     h+='</td></tr>';
   });
   h+='</table><div style="text-align:center;margin:12px 0;"><button class="btn" id="q75Add"'+(cfg.custom.length>=15?' disabled':'')+'>'+e(t(T.add))+' ('+cfg.custom.length+'/15)</button></div><div id="q75HabOut"></div>';
   b.innerHTML=h;
-  b.querySelectorAll('[data-vv]').forEach(function(sl){sl.onchange=function(){var id=this.getAttribute('data-vv'),sd=this.getAttribute('data-sd');if(!cfg.vals[id])cfg.vals[id]={a:0,b:0};cfg.vals[id][sd]=+this.value;saveCfg();habOut();};});
-  b.querySelectorAll('[data-im]').forEach(function(sl){sl.onchange=function(){cfg.imp[this.getAttribute('data-im')]=+this.value;saveCfg();habOut();};});
+ b.querySelectorAll('[data-vv]').forEach(function(sl){sl.onchange=function(){
+    habUpdating = true; // Включаем предохранитель
+    var id=this.getAttribute('data-vv'),sd=this.getAttribute('data-sd');
+    if(!cfg.vals[id])cfg.vals[id]={a:0,b:0};
+    cfg.vals[id][sd]=+this.value;
+    saveCfg(); 
+    habOut(); // Перерисовываем только таблицу привычек
+    setTimeout(function(){ habUpdating = false; }, 50); // Выключаем предохранитель через 50мс
+};});
+  b.querySelectorAll('[data-im]').forEach(function(sl){sl.onchange=function(){
+    habUpdating = true; // Включаем предохранитель
+    cfg.imp[this.getAttribute('data-im')]=+this.value;
+    saveCfg(); 
+    habOut(); // Перерисовываем только таблицу привычек
+    setTimeout(function(){ habUpdating = false; }, 50); // Выключаем предохранитель через 50мс
+};});
   b.querySelectorAll('[data-nm]').forEach(function(ip){ip.oninput=function(){var id=this.getAttribute('data-nm'),v=this.value;cfg.custom.forEach(function(c){if(c.id===id)c.name=v;});saveCfg();habOut();};});
   b.querySelectorAll('[data-kd]').forEach(function(sl){sl.onchange=function(){var id=this.getAttribute('data-kd'),k=this.value;cfg.custom.forEach(function(c){if(c.id===id)c.k=k;});cfg.vals[id]={a:k==='S'?1:0,b:k==='S'?1:0};saveCfg();drawHab();};});
   b.querySelectorAll('[data-dl]').forEach(function(bt){bt.onclick=function(){var id=this.getAttribute('data-dl');cfg.custom=cfg.custom.filter(function(c){return c.id!==id;});delete cfg.vals[id];delete cfg.imp[id];saveCfg();drawHab();};});
@@ -10229,8 +10351,10 @@ function card(id,name,score,delta,ref,gray){
   (gray?'':'<div class="uf-ref" style="color:#bcd6f5;margin-top:6px;">💡 '+e(t(T.dlt))+': <strong style="color:'+(delta>=0?'#6bcb77':'#ff6b6b')+'">'+sg(delta)+'</strong> '+e(t(T.pts))+'</div>')+'</div>';
 }
 var busy=false;
+var habUpdating = false;
 function pass(){
-  if(busy)return;busy=true;
+if(busy || habUpdating) return; // <--- ИЗМЕНИТЬ ЭТУ СТРОКУ (добавить || habUpdating)
+busy=true;
   try{
     inject();
     var R=window.QFTM7_RESULT;
@@ -12993,6 +13117,586 @@ else initUI();
 })();
 </script>
 <!-- QFTM 8.0.5 MULTIPLICATION TABLE GAME END -->
+
+<!-- QFTM AUTHOR GHOST RECORDS START -->
+<script>
+(function(){
+'use strict';
+
+// === 1. ДАННЫЕ АВТОРА ===
+const AUTHOR_NAME = "Daniil Myagkov";
+const AUTHOR_CAT = "INLP-Z";
+const AUTHOR_ICON = "⭐";
+
+// Твои рекорды
+const AUTHOR_RECORDS = {
+    schulte: { timeMs: 9107 }, // 9.107 сек
+    cm:      { score: 504 },   // Color Memory
+    cs:      { score: 1350 },  // Color Shape
+    mt:      { score: 460 }    // Multiplication Table
+};
+
+// Вспомогательная функция: создать запись автора
+function makeAuthorRecord(type, val) {
+    const base = {
+        name: AUTHOR_NAME + " " + AUTHOR_ICON,
+        cat: AUTHOR_CAT,
+        date: "2026-01-01T00:00:00.000Z", // Фиктивная дата "сотворения"
+        isAuthor: true // Метка, что это автор
+    };
+    if (type === 'schulte') {
+        base.timeMs = val;
+        base.size = 5; // Дефолтный размер для примера, но логика ниже это учтет
+    } else {
+        base.score = val;
+    }
+    return base;
+}
+
+// === 2. ЛОГИКА СЛИЯНИЯ РЕКОРДОВ ===
+// Эта функция берет массив рекордов пользователя, добавляет автора, сортирует и возвращает топ-10 (+11 если автор ниже)
+function mergeWithAuthor(userRecords, type, sortKey, isAsc) {
+    // 1. Создаем копию рекордов автора под нужный формат
+    // Для Шульте нам нужен размер. Если мы в общем топе, берем 5x5 как базу, или подстраиваемся?
+    // Лучше просто добавлять автора в каждый список.
+    
+    let authorRec = makeAuthorRecord(type, AUTHOR_RECORDS[type][sortKey]);
+    
+    // Для Шульте важно совпадение размера. 
+    // Если мы рендерим таблицу 5x5, автор должен быть 5x5.
+    // Мы перехватим вызовы ниже и передадим нужный размер.
+    
+    // 2. Объединяем
+    let combined = (userRecords || []).slice(); // Копия пользовательских
+    
+    // Проверяем, есть ли уже автор в списке (вдруг пользователь побил его и он там честно)
+    // Но мы хотим, чтобы автор был ВСЕГДА, даже если его нет в сохраненном JSON.
+    // Поэтому просто добавляем "виртуальную" запись.
+    combined.push(authorRec);
+
+    // 3. Сортировка
+    combined.sort(function(a, b) {
+        let va = a[sortKey] || 0;
+        let vb = b[sortKey] || 0;
+        return isAsc ? (va - vb) : (vb - va);
+    });
+
+    // 4. Логика "Топ-10 + Автор"
+    let top10 = combined.slice(0, 10);
+    let authorIndex = combined.findIndex(r => r.isAuthor);
+
+    // Если автор вошел в топ-10, он уже в массиве top10.
+    // Если автор ниже 10-го места (index >= 10), добавляем его как 11-й элемент.
+    if (authorIndex >= 10) {
+        top10.push(combined[authorIndex]);
+    }
+
+    return top10;
+}
+
+// === 3. ПЕРЕХВАТ ФУНКЦИЙ ОТРИСОВКИ (MONKEY PATCHING) ===
+
+// Ждем, пока DOM и основные скрипты загрузятся
+function patchLeaderboards() {
+    
+    // --- A. ШУЛЬТЕ ---
+    // Оригинал: renderSchulteLeaderboards()
+    // Нам нужно переопределить её, чтобы она использовала наши данные.
+    // Так как оригинальная функция использует глобальные переменные schulteRecords, schulteSize, schulteCat,
+    // мы создадим обертку.
+    
+    const originalSchulteRender = window.renderSchulteLeaderboards; // Может не быть в window, если в IIFE
+    
+    // Поскольку функции внутри IIFE, мы не можем их легко достать.
+    // НО! Мы можем перехватить момент обновления HTML.
+    // Лучший способ для замкнутого кода — использовать MutationObserver или переопределить localStorage? Нет, слишком сложно.
+    
+    // Альтернатива: Мы видим, что в коде используется `schulteRecords`.
+    // Но они внутри `(function(){ ... })`.
+    
+    // ЕДИНСТВЕННЫЙ НАДЕЖНЫЙ СПОСОБ без изменения исходника выше:
+    // Использовать setInterval/MutationObserver и подменять innerHTML списков, 
+    // ИЛИ (лучше) внедриться в прототип Array? Нет.
+    
+    // Давай посмотрим на код выше. Функции `renderSchulteLeaderboards` и `renderGameLeaderboards` 
+    // вызываются при обновлении.
+    // Мы можем переопределить `localStorage.getItem`, чтобы подсунуть фейковые данные?
+    // Это сработает! Когда код просит `qftm1024_schulte_records`, мы вернем реальные + авторские.
+    
+    const originalGetItem = Storage.prototype.getItem;
+    Storage.prototype.getItem = function(key) {
+        const val = originalGetItem.apply(this, arguments);
+        
+        try {
+            // --- SCHULTE ---
+            if (key === 'qftm1024_schulte_records') {
+                const real = val ? JSON.parse(val) : [];
+                // Добавляем автора для ВСЕХ размеров (3..12), чтобы он был везде
+                let augmented = real.slice();
+                for(let s=3; s<=12; s++) {
+                    let authRec = makeAuthorRecord('schulte', AUTHOR_RECORDS.schulte.timeMs);
+                    authRec.size = s; 
+                    // Добавляем только если его там еще нет (на всякий случай)
+                    // Но лучше добавлять всегда виртуально при чтении
+                    augmented.push(authRec);
+                }
+                return JSON.stringify(augmented);
+            }
+            
+            // --- COLOR MEMORY ---
+            if (key === 'qftm1024_cm_records') {
+                const real = val ? JSON.parse(val) : [];
+                let augmented = real.slice();
+                augmented.push(makeAuthorRecord('cm', AUTHOR_RECORDS.cm.score));
+                return JSON.stringify(augmented);
+            }
+
+            // --- COLOR SHAPE ---
+            if (key === 'qftm1024_cs_records') {
+                const real = val ? JSON.parse(val) : [];
+                let augmented = real.slice();
+                augmented.push(makeAuthorRecord('cs', AUTHOR_RECORDS.cs.score));
+                return JSON.stringify(augmented);
+            }
+
+            // --- MULTIPLICATION TABLE ---
+            if (key === 'qftm1024_mt_records') {
+                const real = val ? JSON.parse(val) : [];
+                let augmented = real.slice();
+                augmented.push(makeAuthorRecord('mt', AUTHOR_RECORDS.mt.score));
+                return JSON.stringify(augmented);
+            }
+            
+        } catch(e) { console.error("Ghost record error", e); }
+        
+        return val;
+    };
+
+    // --- B. ВИЗУАЛЬНОЕ ОФОРМЛЕНИЕ (CSS) ---
+    // Добавим стили, чтобы строка автора выделялась
+    const style = document.createElement('style');
+    style.textContent = `
+        /* Подсветка строки автора в лидербордах */
+        .lb-row:has(.lb-name:contains("Daniil Myagkov")) {
+            background: linear-gradient(90deg, rgba(255, 215, 0, 0.15), rgba(255, 215, 0, 0.05));
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+        /* Fallback для браузеров без :has (хотя современные поддерживают) */
+        .lb-author-row {
+            background: linear-gradient(90deg, rgba(255, 215, 0, 0.15), rgba(255, 215, 0, 0.05)) !important;
+            border: 1px solid rgba(255, 215, 0, 0.3) !important;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.1);
+        }
+        .lb-author-name {
+            color: #ffd700 !important;
+            font-weight: 900 !important;
+            text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+        }
+    `;
+    document.head.appendChild(style);
+
+    // --- C. ПОСТ-ОБРАБОТКА DOM (MutationObserver) ---
+    // Так как мы не можем легко изменить логику slice(0, 10) внутри чужого IIFE через getItem (потому что slice отрежет автора, если он 11-й),
+    // нам нужно вмешаться в отображение.
+    // Код выше делает: `records.slice(0, 10)`. Если автор 11-й, он исчезнет.
+    // Значит, метод с getItem недостаточен для "11-го места".
+    
+    // Нам нужен Observer, который будет следить за списками и дописывать автора, если его вырезали.
+    
+    const observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(m) {
+            if (m.addedNodes.length) {
+                processLists();
+            }
+        });
+    });
+
+    function processLists() {
+        // Находим все списки лидербордов
+        const lists = [
+            { id: 'schulteTopCatList', type: 'schulte', key: 'timeMs', asc: true, unit: ' s' },
+            { id: 'schulteTopGlobalList', type: 'schulte', key: 'timeMs', asc: true, unit: ' s' },
+            { id: 'cmTopCatList', type: 'cm', key: 'score', asc: false, unit: '' },
+            { id: 'cmTopGlobalList', type: 'cm', key: 'score', asc: false, unit: '' },
+            { id: 'csTopCatList', type: 'cs', key: 'score', asc: false, unit: '' },
+            { id: 'csTopGlobalList', type: 'cs', key: 'score', asc: false, unit: '' },
+            { id: 'mtTopCatList', type: 'mt', key: 'score', asc: false, unit: '' }, // ID из твоего последнего скрипта
+            { id: 'mtTopGlobalList', type: 'mt', key: 'score', asc: false, unit: '' }
+        ];
+
+        lists.forEach(function(cfg) {
+            const el = document.getElementById(cfg.id);
+            if (!el) return;
+
+            // Проверяем, есть ли автор в текущем HTML
+            if (el.innerHTML.indexOf(AUTHOR_NAME) !== -1) {
+                // Автор уже есть (в топ-10). Просто красим его.
+                highlightAuthor(el);
+                return;
+            }
+
+            // Автора нет. Значит он ниже топ-10.
+            // Нам нужно узнать текущий контекст (размер шульте или котик).
+            // Для Шульте Global: размер берем из селекта. Для Cat: из инпута.
+            // Это сложно универсализировать.
+            
+            // Упрощение: Мы просто добавляем автора В КОНЕЦ списка всегда, если его там нет.
+            // Но сначала проверим, не пустой ли список.
+            if (el.children.length === 0 || el.innerText.indexOf("No records") !== -1) return;
+
+            // Создаем HTML строку для автора
+            // Значение
+            let val = 0;
+            if (cfg.type === 'schulte') val = (AUTHOR_RECORDS.schulte.timeMs / 1000).toFixed(3) + ' s';
+            else val = AUTHOR_RECORDS[cfg.type].score;
+
+            // Цвет котика INLP-Z
+            // INLP-Z -> I(0), N(3), L(1), P(1), Z(2)
+            // Index = 0*64 + 3*16 + 1*4 + 1 = 48+4+1 = 53.
+            // Hue = 53/256 * 360 = 74.5 deg.
+            // Light for Z (idx 2) = 35%.
+            const authorColor = 'hsl(75, 82%, 45%)'; 
+            const authorGlow = 'hsl(75, 92%, 55%)';
+
+            const place = el.children.length + 1; // Следующий номер
+            
+            const authorHtml = `
+                <div class="lb-row lb-author-row">
+                    <span class="lb-place">${place}</span>
+                    <span class="lb-cat" style="color:${authorColor};text-shadow:0 0 8px ${authorGlow}">${AUTHOR_CAT}</span>
+                    <span class="lb-name lb-author-name">${AUTHOR_NAME} ${AUTHOR_ICON}</span>
+                    <span class="lb-time">${val}</span>
+                    <span class="lb-date">Author</span>
+                </div>
+            `;
+            
+            // Добавляем разделитель и автора
+            const divider = document.createElement('div');
+            divider.style.cssText = "height:1px; background:#333; margin:4px 0; opacity:0.5;";
+            el.appendChild(divider);
+            
+            const row = document.createElement('div');
+            row.innerHTML = authorHtml; // wrapper fix
+            el.appendChild(row.firstElementChild);
+        });
+    }
+
+    function highlightAuthor(container) {
+        const rows = container.querySelectorAll('.lb-row');
+        rows.forEach(row => {
+            if (row.innerText.indexOf(AUTHOR_NAME) !== -1) {
+                row.classList.add('lb-author-row');
+                const nameSpan = row.querySelector('.lb-name');
+                if (nameSpan) nameSpan.classList.add('lb-author-name');
+            }
+        });
+    }
+
+    // Запускаем наблюдение за панелями игр
+    const gamePanel = document.getElementById('panel-games');
+    const schultePanel = document.getElementById('panel-schulte');
+    
+    if (gamePanel) observer.observe(gamePanel, { childList: true, subtree: true });
+    if (schultePanel) observer.observe(schultePanel, { childList: true, subtree: true });
+    
+    // Первичный запуск
+    setTimeout(processLists, 1000);
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', patchLeaderboards);
+} else {
+    patchLeaderboards();
+}
+
+})();
+</script>
+<!-- QFTM AUTHOR GHOST RECORDS END -->
+
+<!-- QFTM ACHIEVEMENTS & TREE START -->
+<script>
+(function(){
+'use strict';
+const P = 'qftm1024_';
+function g(k){try{return localStorage.getItem(P+k);}catch(e){return null;}}
+function s(k,v){try{localStorage.setItem(P+k,v);}catch(e){}}
+function J(k,d){try{var v=g(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function W(k,v){try{localStorage.setItem(P+k,JSON.stringify(v));}catch(e){}}
+
+// --- КОНФИГУРАЦИЯ ДОСТИЖЕНИЙ ---
+const ACHIEVEMENTS = [
+    { id: 'seed', name: {ru:'Семя познания', en:'Seed of Knowledge'}, icon: '🌰', check: () => true },
+    { id: 'sprout', name: {ru:'Первый росток', en:'First Sprout'}, icon: '🌱', check: () => !!g('last_cat') },
+    { id: 'sapling', name: {ru:'Саженец Big Five', en:'Big Five Sapling'}, icon: '🌿', check: () => Object.keys(J('calendar', {})).length > 0 },
+    { id: 'young', name: {ru:'Молодое дерево', en:'Young Tree'}, icon: '🌳', check: () => J('schulte_records', []).length > 0 || J('cm_records', []).length > 0 },
+    { id: 'blooming', name: {ru:'Цветение', en:'Blooming'}, icon: '🌸', check: () => J('sb_records', []).length > 0 || J('mt_records', []).length > 0 }, // Игры
+    { id: 'fruit', name: {ru:'Плоды мудрости', en:'Fruits of Wisdom'}, icon: '🍎', check: () => g('lang') && g('theme') }, // Настройки
+    { id: 'mighty', name: {ru:'Могучий дуб', en:'Mighty Oak'}, icon: '🌳', check: () => { const r=J('schulte_records',[]); return r.some(x=>x.timeMs < 15000); } }, // Рекорд шульте
+    { id: 'union', name: {ru:'Древо Союза', en:'Tree of Union'}, icon: '❤️', check: () => !!g('compat_last_a') }, // Совместимость
+    { id: 'deep', name: {ru:'Глубокие корни', en:'Deep Roots'}, icon: '🧠', check: () => g('q7_att_answers') || g('q7_lop_answers') || g('arkl_data') }, // Доп тесты
+    { id: 'world', name: {ru:'Мировое Древо', en:'World Tree'}, icon: '🌍', check: () => g('calendar') && g('schulte_records') && g('last_cat') && g('compat_last_a') }
+];
+
+function getLevel() {
+    let lvl = 0;
+    ACHIEVEMENTS.forEach(a => { if(a.check()) lvl++; });
+    return Math.min(10, lvl); // 0 to 10
+}
+
+// --- ГЕНЕРАЦИЯ SVG ДЕРЕВА ---
+function treeSVG(level) {
+    // Цвета меняются от коричневого/зеленого к золотому/космическому
+    const hue = 100 + (level * 15); // Зеленый -> Бирюзовый -> Фиолетовый
+    const trunkCol = level > 7 ? '#ffd700' : '#5d4037';
+    const leafCol = `hsl(${hue}, 70%, ${40 + level*2}%)`;
+    const glow = level > 5 ? `filter="drop-shadow(0 0 10px ${leafCol})"` : '';
+    
+    let svg = `<svg viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">`;
+    svg += `<rect width="200" height="200" fill="#0a0a0a" rx="20"/>`;
+    
+    // Земля
+    svg += `<ellipse cx="100" cy="180" rx="60" ry="10" fill="#1a1a1a" />`;
+
+    if (level === 0) {
+        svg += `<circle cx="100" cy="175" r="5" fill="#8d6e63" />`; // Семя
+    } else if (level === 1) {
+        svg += `<path d="M100 180 Q100 160 100 150" stroke="#4caf50" stroke-width="3" fill="none"/>`;
+        svg += `<circle cx="100" cy="150" r="4" fill="#81c784" />`;
+    } else {
+        // Ствол (растет и утолщается)
+        const w = 2 + level;
+        const h = 40 + level * 8;
+        const topY = 180 - h;
+        svg += `<path d="M100 180 Q${100-w} ${180-h/2} 100 ${topY}" stroke="${trunkCol}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+        
+        // Ветки и листва (фрактальная логика упрощенная)
+        const branches = level;
+        for(let i=0; i<branches; i++) {
+            const by = topY + (i * 10);
+            const dir = i % 2 === 0 ? 1 : -1;
+            const len = 10 + (level * 2) + (Math.random()*10);
+            const bx = 100 + (dir * len);
+            
+            // Ветка
+            svg += `<path d="M100 ${by} Q${100 + (dir*len/2)} ${by-10} ${bx} ${by-15}" stroke="${trunkCol}" stroke-width="${w/2}" fill="none"/>`;
+            
+            // Листва (круги)
+            const r = 8 + level;
+            svg += `<circle cx="${bx}" cy="${by-15}" r="${r}" fill="${leafCol}" opacity="0.8" ${glow}/>`;
+        }
+        
+        // Верхушка
+        svg += `<circle cx="100" cy="${topY-10}" r="${10+level}" fill="${leafCol}" opacity="0.9" ${glow}/>`;
+        
+        // Плоды/Звезды для высоких уровней
+        if (level >= 6) {
+            for(let k=0; k<level-5; k++) {
+                const fx = 80 + Math.random()*40;
+                const fy = topY + Math.random()*40;
+                svg += `<circle cx="${fx}" cy="${fy}" r="2" fill="#ffeb3b" />`;
+            }
+        }
+    }
+    
+    // Уровень текстом
+    svg += `<text x="100" y="195" text-anchor="middle" fill="#fff" font-size="10" font-family="monospace">LVL ${level}</text>`;
+    svg += `</svg>`;
+    return svg;
+}
+
+// --- UI ---
+function renderTreeModal() {
+    let ov = document.getElementById('treeOverlay');
+    if (!ov) {
+        ov = document.createElement('div');
+        ov.className = 'modal-overlay';
+        ov.id = 'treeOverlay';
+        ov.innerHTML = `
+            <div class="modal" style="max-width: 500px; text-align: center;">
+                <button class="modal-close" id="treeClose">✕</button>
+                <h2 style="color: #8fd0f5;">🌳 Дерево QFTM</h2>
+                <div id="treeVisual" style="width: 200px; height: 200px; margin: 0 auto 20px;"></div>
+                <div id="treeProgress" style="margin-bottom: 20px; color: #aaa; font-size: 0.9rem;"></div>
+                <div id="treeList" style="text-align: left; max-height: 300px; overflow-y: auto; background: #111; padding: 10px; border-radius: 10px;"></div>
+            </div>
+        `;
+        document.body.appendChild(ov);
+        document.getElementById('treeClose').onclick = () => ov.classList.remove('open');
+        ov.onclick = (e) => { if(e.target === ov) ov.classList.remove('open'); };
+    }
+
+    const lvl = getLevel();
+    document.getElementById('treeVisual').innerHTML = treeSVG(lvl);
+    
+    const nextAch = ACHIEVEMENTS[lvl]; // Следующее недостижимое
+    let progText = `Уровень: ${lvl} / 10`;
+    if (nextAch) {
+        const lang = (g('lang') || 'en');
+        progText += `<br><span style="color:#ffd93d">Следующая цель:</span> ${nextAch.icon} ${nextAch.name[lang] || nextAch.name.en}`;
+    } else {
+        progText += `<br><span style="color:#ffd700">🏆 Максимальный уровень достигнут!</span>`;
+    }
+    document.getElementById('treeProgress').innerHTML = progText;
+
+    let listHtml = '';
+    const lang = (g('lang') || 'en');
+    ACHIEVEMENTS.forEach((a, i) => {
+        const unlocked = a.check();
+        const color = unlocked ? '#6bcb77' : '#555';
+        const icon = unlocked ? a.icon : '🔒';
+        listHtml += `
+            <div style="display:flex; align-items:center; gap:10px; padding:8px; border-bottom:1px solid #222; opacity:${unlocked?1:0.5}">
+                <span style="font-size:1.5rem">${icon}</span>
+                <div>
+                    <div style="font-weight:bold; color:${color}">${a.name[lang] || a.name.en}</div>
+                    <div style="font-size:0.75rem; color:#888">${unlocked ? 'Получено' : 'Закрыто'}</div>
+                </div>
+            </div>
+        `;
+    });
+    document.getElementById('treeList').innerHTML = listHtml;
+
+    ov.classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function injectTreeButton() {
+    const anchor = document.getElementById('btnCat') || document.querySelector('.hdr-btn');
+    if (!anchor || document.getElementById('btnTree')) return;
+
+    const btn = document.createElement('button');
+    btn.className = 'hdr-btn';
+    btn.id = 'btnTree';
+    btn.innerHTML = '🌳 <span id="treeLvlBadge" style="font-size:0.7em; vertical-align:super;">0</span>';
+    btn.title = "Дерево достижений";
+    anchor.parentElement.insertBefore(btn, anchor.nextSibling);
+    
+    btn.onclick = renderTreeModal;
+    
+    // Обновляем бейдж уровня
+    const updateBadge = () => {
+        const b = document.getElementById('treeLvlBadge');
+        if(b) b.textContent = getLevel();
+    };
+    updateBadge();
+    setInterval(updateBadge, 5000); // Периодически проверяем прогресс
+}
+
+// Хук для сохранения данных о совместимости (чтобы засчитать достижение)
+const origCompat = window.renderCompat;
+if (typeof window.renderCompat === 'function') {
+    // Мы не можем легко переопределить функцию внутри IIFE, поэтому используем MutationObserver
+    // или просто проверяем наличие данных при загрузке.
+    // Но лучше добавить сохранение в localStorage прямо в момент расчета.
+}
+
+// Observer для отслеживания изменений в DOM (например, появление результата совместимости)
+const observer = new MutationObserver((mutations) => {
+    mutations.forEach((m) => {
+        if (m.addedNodes.length) {
+            // Если появился блок с результатом совместимости
+            const compatRes = document.querySelector('.compat-overall .qci');
+            if (compatRes && !g('compat_last_a')) {
+                const a = document.getElementById('compatAInput').value;
+                s('compat_last_a', a); // Сохраняем факт расчета
+            }
+        }
+    });
+});
+observer.observe(document.body, { childList: true, subtree: true });
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', injectTreeButton);
+else injectTreeButton();
+
+})();
+</script>
+<!-- QFTM ACHIEVEMENTS & TREE END -->
+
+<!-- QFTM SHARE MOTIVATION START -->
+<script>
+(function(){
+'use strict';
+
+// Функция показа Toast уведомления
+function showShareToast(message) {
+    // Удаляем старый тост, если есть
+    let oldToast = document.getElementById('qftmShareToast');
+    if (oldToast) oldToast.remove();
+
+    const toast = document.createElement('div');
+    toast.id = 'qftmShareToast';
+    
+    // Стили тоста (плавающий, красивый, не блокирует клики)
+    toast.style.cssText = `
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%) translateY(20px);
+        background: linear-gradient(135deg, #1a1a2e, #16213e);
+        color: #fff;
+        padding: 14px 28px;
+        border-radius: 50px;
+        border: 1px solid #ff6b9a;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 15px rgba(255, 107, 154, 0.4);
+        z-index: 9999;
+        font-size: 0.95rem;
+        font-weight: 600;
+        opacity: 0;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        pointer-events: none; /* Чтобы можно было кликнуть сквозь него, если мешает */
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    `;
+    
+    toast.innerHTML = `<span style="font-size:1.2rem">💖</span> ${message}`;
+    document.body.appendChild(toast);
+
+    // Анимация появления
+    requestAnimationFrame(() => {
+        toast.style.opacity = '1';
+        toast.style.transform = 'translateX(-50%) translateY(0)';
+    });
+
+    // Автоматическое скрытие через 4 секунды
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(-50%) translateY(20px)';
+        setTimeout(() => toast.remove(), 400);
+    }, 4000);
+}
+
+// Логика перехвата клика по кнопке "Рассчитать"
+function initShareHooks() {
+    const btnCalc = document.getElementById('btnCompatCalc');
+    
+    if (btnCalc) {
+        btnCalc.addEventListener('click', function() {
+            // Небольшая задержка, чтобы интерфейс успел отрисоваться (появились котики и баллы)
+            setTimeout(() => {
+                // Проверяем, появился ли результат (блок с общим баллом QCI)
+                const resultBox = document.querySelector('.compat-overall .qci');
+                
+                if (resultBox) {
+                    // Показываем мотивирующее сообщение
+                    // Текст берем простой, но призывающий
+                    showShareToast("Результат готов! Скачай карточку пары 📥");
+                }
+            }, 600); // 600мс достаточно для рендера
+        });
+    }
+}
+
+// Запуск
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initShareHooks);
+} else {
+    initShareHooks();
+}
+
+})();
+</script>
+<!-- QFTM SHARE MOTIVATION END -->
   
 </body>
 </html>
