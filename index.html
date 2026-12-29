@@ -9965,7 +9965,7 @@ function injectUF10IntoResults(){
     
     var tsNum=document.querySelector('#q7TopScore .q7ts-num');
     if(tsNum){
-        var currentFinal=1;if(true){var R7=window.QFTM7_RESULT||{},Q75=window.QFTM75||{};var bse=NaN;if(typeof R7.withUf6==='number')bse=R7.withUf6;else if(typeof R7.base==='number')bse=R7.base;var qa=tsNum.getAttribute('data-base');if(isNaN(bse)){if(qa!==null&&!isNaN(parseFloat(qa)))bse=parseFloat(qa);else{bse=parseFloat(tsNum.textContent);tsNum.setAttribute('data-base',String(bse));}}else if(qa===null)tsNum.setAttribute('data-base',String(bse));var dsum=0;['att','hab','lop','ark'].forEach(function(k){if(Q75[k]&&typeof Q75[k].delta==='number')dsum+=Q75[k].delta;});var adjusted=Math.max(0,bse+dsum);
+        var currentFinal=1;if(true){var R7x=window.QFTM7_RESULT||{};var bse=(typeof R7x.withUf6==='number'&&R7x.withUf6!==null)?R7x.withUf6:(typeof R7x.base==='number'?R7x.base:NaN);var chx=document.querySelector('#q7TopScore .q7ts-chips');var dsx=0;if(chx){var mmx=chx.textContent.match(/UF-\d+\s*[+-]\d+(?:\.\d+)?/g)||[];mmx.forEach(function(x){var v=parseFloat(x.replace(/UF-\d+\s*/,''));if(!isNaN(v))dsx+=v;});}var adjusted=isNaN(bse)?currentFinal:bse+dsx;
             tsNum.textContent=adjusted.toFixed(3);
             var adjCol=adjusted>=93?'#ff00c8':adjusted>=84?'#a855f7':adjusted>=74?'#4d7cff':adjusted>=64?'#22d3ee':adjusted>=52?'#3ddc84':adjusted>=40?'#ffd93d':adjusted>=25?'#ff9f43':'#ff5c5c';
             tsNum.style.color=adjCol;
@@ -14141,11 +14141,41 @@ var T={
  l5t:{ru:'Урок 5 · 167 триллионов',en:'Lesson 5 · 167 trillion',es:'Lección 5',fr:'Leçon 5',zh:'第5课'}
 };
 var B={
- l1:{ru:'Код = 5 букв (DHCW-R). E(O,A,C,N). 4 варианта каждой = 1024 типа. Семьи MBTI (16) по первым буквам.',en:'Code = 5 letters. 4 options each = 1024 types. 16 MBTI families.',es:'Código = 5 letras. 1024 tipos.',fr:'Code = 5 lettres. 1024 types.',zh:'代码=5字母。1024类型。'},
- l2:{ru:'Кот = карта. Цвет=код. Фон=C(море/лес/дом/офис). Уши=E. Глаза=A. Морда=N. Предмет=O.',en:'Cat = map. Color=code. BG=C. Ears=E. Eyes=A. Face=N. Obj=O.',es:'Gato = mapa.',fr:'Chat = carte.',zh:'猫 = 地图。'},
- l3:{ru:'EDC-3: 11 приоритетов (SP, CH, SX...). Сравнение стеков дает бонусы.',en:'EDC-3: 11 priorities. Comparing stacks gives bonuses.',es:'EDC-3: 11 prioridades.',fr:'EDC-3 : 11 priorités.',zh:'EDC-3：11 优先级。'},
- l4:{ru:'UF-7 ATT (привязанность), UF-8 HAB (быт), UF-9 LOP (тепло), UF-10 ARKL (благодарность).',en:'UF-7 ATT, UF-8 HAB, UF-9 LOP, UF-10 ARKL.',es:'UF-7 ATT, UF-8 HAB...',fr:'UF-7 ATT...',zh:'UF-7 ATT...'},
- l5:{ru:'1024 × 39 млн × 16 × 64 × 4 ≈ 167 трлн комбинаций.',en:'1024 * 39M * 16 * 64 * 4 ≈ 167 trillion.',es:'167 billones.',fr:'167 billions.',zh:'167 万亿。'}
+ l1:{
+  ru:'Код типа — это <b>5 букв</b>, например <code>DHCW-R</code>. Каждая буква — одна из 4 зон шкалы Big Five (от 0 до 100):<br><br>1️⃣ <b>Экстраверсия (E)</b>: <code>I</code> (0–24) · <code>D</code> (25–49) · <code>A</code> (50–74) · <code>E</code> (75–100)<br>2️⃣ <b>Открытость (O)</b>: <code>S</code> (0–24) · <code>M</code> (25–49) · <code>H</code> (50–74) · <code>N</code> (75–100)<br>3️⃣ <b>Доброжелательность (A)</b>: <code>T</code> (0–24) · <code>L</code> (25–49) · <code>C</code> (50–74) · <code>F</code> (75–100)<br>4️⃣ <b>Добросовестность (C)</b>: <code>W</code> (0–24) · <code>P</code> (25–49) · <code>U</code> (50–74) · <code>J</code> (75–100)<br>5️⃣ <b>Нейротизм (N)</b> (после дефиса): <code>B</code> (0–24) · <code>R</code> (25–49) · <code>Z</code> (50–74) · <code>V</code> (75–100)<br><br>🔢 <b>Математика:</b> 4 × 4 × 4 × 4 × 4 = <b>1024 уникальных профиля</b>.<br>Первые 4 буквы образуют <b>16 семейств (MBTI)</b>: I/D→I, A/E→E; S/M→S, H/N→N; T/L→T, C/F→F; W/P→P, U/J→J. В каждом семействе ровно 64 типа.',
+  en:'A type code consists of <b>5 letters</b>, e.g., <code>DHCW-R</code>. Each letter represents one of 4 zones on a Big Five scale (0 to 100):<br><br>1️⃣ <b>Extraversion (E)</b>: <code>I</code> (0–24) · <code>D</code> (25–49) · <code>A</code> (50–74) · <code>E</code> (75–100)<br>2️⃣ <b>Openness (O)</b>: <code>S</code> · <code>M</code> · <code>H</code> · <code>N</code><br>3️⃣ <b>Agreeableness (A)</b>: <code>T</code> · <code>L</code> · <code>C</code> · <code>F</code><br>4️⃣ <b>Conscientiousness (C)</b>: <code>W</code> · <code>P</code> · <code>U</code> · <code>J</code><br>5️⃣ <b>Neuroticism (N)</b> (after dash): <code>B</code> · <code>R</code> · <code>Z</code> · <code>V</code><br><br>🔢 <b>Math:</b> 4 × 4 × 4 × 4 × 4 = <b>1024 unique profiles</b>.<br>The first 4 letters form <b>16 families (MBTI)</b>: I/D→I, A/E→E; S/M→S, H/N→N; T/L→T, C/F→F; W/P→P, U/J→J. Each family contains exactly 64 types.',
+  es:'El código tiene <b>5 letras</b> (ej. <code>DHCW-R</code>): E=<code>I D A E</code>, O=<code>S M H N</code>, A=<code>T L C F</code>, C=<code>W P U J</code>, N=<code>B R Z V</code> (zonas de 0–24 a 75–100).<br>🔢 4⁵ = <b>1024 tipos</b> agrupados en <b>16 familias MBTI</b> (64 tipos cada una).',
+  fr:'Le code comporte <b>5 lettres</b> (ex. <code>DHCW-R</code>) : E=<code>I D A E</code>, O=<code>S M H N</code>, A=<code>T L C F</code>, C=<code>W P U J</code>, N=<code>B R Z V</code> (zones de 0–24 à 75–100).<br>🔢 4⁵ = <b>1024 types</b> regroupés en <b>16 familles MBTI</b> (64 types chacune).',
+  zh:'类型代码由 <b>5 个字母</b>组成（如 <code>DHCW-R</code>）：E=<code>I D A E</code>、O=<code>S M H N</code>、A=<code>T L C F</code>、C=<code>W P U J</code>、N=<code>B R Z V</code>（区间 0–24 至 75–100）。<br>🔢 4⁵ = <b>1024 种类型</b>，归入 <b>16 个 MBTI 家族</b>（每族 64 型）。'
+ },
+ l2:{
+  ru:'Кот — это визуальная карта твоего профиля. Запомни соответствия:<br><br>🎨 <b>Цвет шерсти</b> = точный код типа (оттенок и светлота).<br>🏠 <b>Фон (Сцена)</b> = Добросовестность (C): <code>W</code>=море · <code>P</code>=лес · <code>U</code>=дом · <code>J</code>=офис.<br>👂 <b>Уши и хвост</b> = Экстраверсия (E): <code>I/D</code> — прижаты/спираль · <code>A/E</code> — стоят торчком/трубой.<br>👀 <b>Глаза</b> = Доброжелательность (A): <code>T/L</code> — узкие/спокойные · <code>C/F</code> — большие/сердечки.<br>😺 <b>Мордочка</b> = Нейротизм (N): <code>B/R</code> — улыбка/спокойствие · <code>Z/V</code> — тревога/гримаса.<br>🍎 <b>Предмет в лапах</b> = Открытость (O): <code>S</code>=монета · <code>M</code>=яблоко · <code>H</code>=книга · <code>N</code>=луна.<br><br>Сейчас проверим, как ты усвоил: 5 котов <b>без кода и подсказок</b> — угадай их семейство из 16 вариантов!',
+  en:'The cat is a visual map of your profile. Memorize the mappings:<br><br>🎨 <b>Fur color</b> = exact type code (hue and lightness).<br>🏠 <b>Background (Scene)</b> = Conscientiousness (C): <code>W</code>=sea · <code>P</code>=forest · <code>U</code>=home · <code>J</code>=office.<br>👂 <b>Ears and tail</b> = Extraversion (E): <code>I/D</code> flat/spiral · <code>A/E</code> up/trumpet.<br>👀 <b>Eyes</b> = Agreeableness (A): <code>T/L</code> narrow/calm · <code>C/F</code> big/hearts.<br>😺 <b>Face</b> = Neuroticism (N): <code>B/R</code> smile/calm · <code>Z/V</code> anxious/grimace.<br>🍎 <b>Object in paws</b> = Openness (O): <code>S</code>=coin · <code>M</code>=apple · <code>H</code>=book · <code>N</code>=moon.<br><br>Let\'s test your knowledge: 5 cats <b>with no code or hints</b> — guess their family out of 16 options!',
+  es:'El gato es un mapa visual de tu perfil:<br>🎨 color=código · 🏠 fondo=C (W mar/P bosque/U casa/J oficina) · 👂 orejas/cola=E (I/D pegadas, A/E erguidas) · 👀 ojos=A (T/L estrechos, C/F corazones) · 😺 cara=N (B/R sonrisa, Z/V ansiedad) · 🍎 objeto=O (S moneda/M manzana/H libro/N luna).<br>Ahora el test: 5 gatos <b>sin código</b> — ¡adivina la familia entre 16!',
+  fr:'Le chat est une carte visuelle de votre profil :<br>🎨 couleur=code · 🏠 fond=C (W mer/P forêt/U maison/J bureau) · 👂 oreilles/queue=E (I/D baissées, A/E dressées) · 👀 yeux=A (T/L fins, C/F cœurs) · 😺 visage=N (B/R sourire, Z/V anxiété) · 🍎 objet=O (S pièce/M pomme/H livre/N lune).<br>Testons : 5 chats <b>sans code</b> — devinez la famille parmi 16 !',
+  zh:'猫是你档案的视觉地图：<br>🎨 毛色=代码 · 🏠 背景=C（W海/P林/U家/J办公室）· 👂 耳/尾=E（I/D贴/卷，A/E立/直）· 👀 眼=A（T/L细，C/F爱心）· 😺 脸=N（B/R微笑，Z/V焦虑）· 🍎 物品=O（S硬币/M苹果/H书/N月亮）。<br>测试：5 只<b>无代码</b>的猫——从 16 个家族中猜！'
+ },
+ l3:{
+  ru:'EDC-3 (UF-6) — это <b>стек из 11 жизненных приоритетов</b>, показывающий, куда уходит твоя энергия:<br><br><code>SP</code>=Партнёр · <code>CH</code>=Дети · <code>SX</code>=Секс · <code>HO</code>=Дом · <code>PA</code>=Родители · <code>GR</code>=Рост · <code>BD</code>=Тело · <code>MN</code>=Деньги · <code>CA</code>=Карьера · <code>FR</code>=Друзья · <code>ST</code>=Статус.<br><br>В совместимости стеки пары сравниваются по 6 зонам важности. Если у обоих <code>SP</code> (Партнёр) стоит на 1-м месте — это даёт огромный бонус (+30 баллов). Если <code>CH</code> (Дети) в ядре у одного и в красной зоне у другого — это конфликт. Формула UF-6 корректирует базовый балл: <code>(QCI + 0.5·UF-6)/1.5</code>.',
+  en:'EDC-3 (UF-6) is an <b>11-item priority stack</b> showing where your energy goes:<br><br><code>SP</code>=Partner · <code>CH</code>=Children · <code>SX</code>=Sex · <code>HO</code>=Home · <code>PA</code>=Parents · <code>GR</code>=Growth · <code>BD</code>=Body · <code>MN</code>=Money · <code>CA</code>=Career · <code>FR</code>=Friends · <code>ST</code>=Status.<br><br>In compatibility, the couple\'s stacks are compared across 6 importance zones. If both have <code>SP</code> (Partner) at rank 1 — it gives a huge bonus (+30 points). If <code>CH</code> (Children) is in the core for one and in the red zone for the other — it\'s a conflict. The UF-6 formula adjusts the base score: <code>(QCI + 0.5·UF-6)/1.5</code>.',
+  es:'EDC-3 (UF-6): pila de <b>11 prioridades</b> (SP=Pareja, CH=Hijos, SX=Sexo, CA=Carrera...). Se comparan 6 zonas; si SP es el primero en ambos = +30 puntos. Fórmula final: (QCI+0.5·UF-6)/1.5.',
+  fr:'EDC-3 (UF-6) : pile de <b>11 priorités</b> (SP=Partenaire, CH=Enfants, SX=Sexe, CA=Carrière...). 6 zones comparées ; si SP est 1er chez les deux = +30 points. Formule finale : (QCI+0.5·UF-6)/1.5.',
+  zh:'EDC-3 (UF-6)：<b>11 项优先级堆栈</b>（SP=伴侣，CH=孩子，SX=性，CA=事业...）。比较 6 个区域；如果双方 SP 都是第一 = +30 分。最终公式：(QCI+0.5·UF-6)/1.5。'
+ },
+ l4:{
+  ru:'Четыре дополнительные формулы уточняют базовый индекс совместимости (QCI):<br><br>❤️ <b>UF-7 · ATT (Привязанность)</b> — 16 подтипов (SE/PR/DS/FE × уровни 1–4). Показывает, насколько надёжна ваша эмоциональная база.<br>🏠 <b>UF-8 · HAB (Быт)</b> — совпадение повседневных привычек (храп, алкоголь, уборка, финансы). Каждый фактор имеет вес важности от 0 до 4.<br>🔥 <b>UF-9 · LOP (Тепло)</b> — баланс тепла <i>к партнёру</i> против тепла к остальному миру (код вида <code>F-LA-1</code>).<br>🙏 <b>UF-10 · ARKL (Благодарность)</b> — 4 типа (ARL/RKL/KLP/LFC): умение пары ценить то, что есть, а не фокусироваться на недостатках.',
+  en:'Four additional formulas refine the base compatibility index (QCI):<br><br>❤️ <b>UF-7 · ATT (Attachment)</b> — 16 subtypes (SE/PR/DS/FE × levels 1–4). Shows how secure your emotional base is.<br>🏠 <b>UF-8 · HAB (Habits)</b> — matching daily habits (snoring, alcohol, tidiness, finances). Each factor has an importance weight from 0 to 4.<br>🔥 <b>UF-9 · LOP (Warmth)</b> — balance of warmth <i>to the partner</i> vs. warmth to the rest of the world (code like <code>F-LA-1</code>).<br>🙏 <b>UF-10 · ARKL (Gratitude)</b> — 4 types (ARL/RKL/KLP/LFC): the couple\'s ability to appreciate what they have rather than focusing on flaws.',
+  es:'Cuatro fórmulas adicionales ajustan el QCI base:<br>❤️ UF-7 ATT (apego, 16 subtipos) · 🏠 UF-8 HAB (hábitos diarios, peso 0-4) · 🔥 UF-9 LOP (calidez hacia la pareja vs. el mundo) · 🙏 UF-10 ARKL (gratitud, 4 tipos).',
+  fr:'Quatre formules supplémentaires ajustent le QCI de base :<br>❤️ UF-7 ATT (attachement, 16 sous-types) · 🏠 UF-8 HAB (habitudes quotidiennes, poids 0-4) · 🔥 UF-9 LOP (chaleur envers le partenaire vs. le monde) · 🙏 UF-10 ARKL (gratitude, 4 types).',
+  zh:'四个额外公式调整基础 QCI：<br>❤️ UF-7 ATT（依恋，16 亚型）· 🏠 UF-8 HAB（日常习惯，权重 0-4）· 🔥 UF-9 LOP（对伴侣 vs 对世界的温暖）· 🙏 UF-10 ARKL（感恩，4 种类型）。'
+ },
+ l5:{
+  ru:'Твоя полная запись личности (Full Stack) выглядит так:<br><code>DHCW-R * SP/HO/PA/SX/GR/BD/MN/CA/FR/ST/CH * SE-4 * F-LA-1 * KLP</code><br><br>Это 5 независимых слоёв:<br>1) Тип Big Five — <b>1024</b> варианта<br>2) Стек приоритетов EDC — <b>11! = 39 916 800</b> перестановок<br>3) Привязанность ATT — <b>16</b> подтипов<br>4) Тепло LOP — <b>64</b> подтипа<br>5) Благодарность ARKL — <b>4</b> типа<br><br>Перемножаем всё вместе: 1024 × 39 916 800 × 16 × 64 × 4 = <b>167 385 497 600 000</b>.<br>Это более <b>167 триллионов</b> уникальных комбинаций. Ты — абсолютно уникален, второго такого человека в истории не было и не будет.',
+  en:'Your full identity record (Full Stack) looks like this:<br><code>DHCW-R * SP/HO/PA/SX/GR/BD/MN/CA/FR/ST/CH * SE-4 * F-LA-1 * KLP</code><br><br>These are 5 independent layers:<br>1) Big Five Type — <b>1024</b> variants<br>2) EDC Priority Stack — <b>11! = 39,916,800</b> permutations<br>3) Attachment ATT — <b>16</b> subtypes<br>4) Warmth LOP — <b>64</b> subtypes<br>5) Gratitude ARKL — <b>4</b> types<br><br>Multiplying it all together: 1024 × 39,916,800 × 16 × 64 × 4 = <b>167,385,497,600,000</b>.<br>That is over <b>167 trillion</b> unique combinations. You are absolutely unique; there has never been and never will be another person exactly like you in history.',
+  es:'Registro completo de identidad:<br><code>DHCW-R * SP/HO/… * SE-4 * F-LA-1 * KLP</code><br>5 capas: Tipo (1024) × EDC (39 916 800) × ATT (16) × LOP (64) × ARKL (4) ≈ <b>167 385 497 600 000</b>. ¡Más de 167 billones de combinaciones únicas! Eres absolutamente único.',
+  fr:'Enregistrement complet d\'identité :<br><code>DHCW-R * SP/HO/… * SE-4 * F-LA-1 * KLP</code><br>5 couches : Type (1024) × EDC (39 916 800) × ATT (16) × LOP (64) × ARKL (4) ≈ <b>167 385 497 600 000</b>. Plus de 167 billions de combinaisons uniques ! Vous êtes absolument unique.',
+  zh:'完整的身份记录：<br><code>DHCW-R * SP/HO/… * SE-4 * F-LA-1 * KLP</code><br>5 层：类型 (1024) × EDC (39,916,800) × ATT (16) × LOP (64) × ARKL (4) ≈ <b>167,385,497,600,000</b>。超过 167 万亿种独特组合！你是绝对独一无二的。'
+ }
 };
 var Q3=[{q:{ru:'SP = Партнёр?',en:'SP = Partner?',es:'SP = Pareja?',fr:'SP = Partenaire ?',zh:'SP = 伴侣？'},a:true},{q:{ru:'CH = Карьера?',en:'CH = Career?',es:'CH = Carrera?',fr:'CH = Carrière ?',zh:'CH = 事业？'},a:false},{q:{ru:'SX = Секс?',en:'SX = Sex?',es:'SX = Sexo?',fr:'SX = Sexe ?',zh:'SX = 性？'},a:true}];
 var Q4=[{q:{ru:'UF-7 = Привязанность?',en:'UF-7 = Attachment?',es:'UF-7 = Apego?',fr:'UF-7 = Attachement ?',zh:'UF-7 = 依恋？'},a:true},{q:{ru:'UF-8 = IQ тест?',en:'UF-8 = IQ test?',es:'UF-8 = CI?',fr:'UF-8 = QI ?',zh:'UF-8 = 智商？'},a:false},{q:{ru:'UF-9 = Тепло к партнёру?',en:'UF-9 = Warmth to partner?',es:'UF-9 = Calidez?',fr:'UF-9 = Chaleur ?',zh:'UF-9 = 温暖？'},a:true},{q:{ru:'UF-10 = Благодарность?',en:'UF-10 = Gratitude?',es:'UF-10 = Gratitud?',fr:'UF-10 = Gratitude ?',zh:'UF-10 = 感恩？'},a:true}];
@@ -14478,6 +14508,37 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 <!-- QFTM 9.0 · STUDENT BACKGROUND END -->
+
+<!-- QFTM TOTAL SYNC FIX START -->
+<script>
+(function(){
+var VER={ru:['Столкновение стихий','Зона трения','Хрупкое равновесие','Тёплая норма','Чистая гармония','Глубокий резонанс','Редкое совпадение','Абсолютный резонанс','Выше шкалы','Ниже шкалы'],en:['Elemental Clash','Friction Zone','Fragile Equilibrium','Warm Norm','Clean Harmony','Deep Resonance','Rare Alignment','Absolute Resonance','Above scale','Below scale'],es:['Choque','Fricción','Equilibrio frágil','Norma cálida','Armonía','Resonancia','Alineación rara','Resonancia absoluta','Sobre escala','Bajo escala'],fr:['Choc','Friction','Équilibre fragile','Norme chaude','Harmonie','Résonance','Alignement rare','Résonance absolue','Hors échelle','Sous échelle'],zh:['冲突','摩擦','脆弱平衡','温暖常态','和谐','深度共鸣','罕见契合','绝对共鸣','超标','负值']};
+function lang(){try{return localStorage.getItem('qftm1024_lang')||'en';}catch(e){return 'en';}}
+function vI(x){return x>100?8:x<0?9:x>=93?7:x>=84?6:x>=74?5:x>=64?4:x>=52?3:x>=40?2:x>=25?1:0;}
+function col(x){return x>100?'#ff4ddc':x<0?'#7a0000':x>=93?'#ff00c8':x>=84?'#a855f7':x>=74?'#4d7cff':x>=64?'#22d3ee':x>=52?'#3ddc84':x>=40?'#ffd93d':x>=25?'#ff9f43':'#ff5c5c';}
+function fix(){
+  var R=window.QFTM7_RESULT;if(!R)return;
+  var base=(typeof R.withUf6==='number'&&R.withUf6!==null)?R.withUf6:(typeof R.base==='number'?R.base:NaN);
+  if(isNaN(base))return;
+  var ch=document.querySelector('#q7TopScore .q7ts-chips');var ds=0;
+  if(ch){var m=ch.textContent.match(/UF-\d+\s*[+-]\d+(?:\.\d+)?/g)||[];m.forEach(function(x){var v=parseFloat(x.replace(/UF-\d+\s*/,''));if(!isNaN(v))ds+=v;});}
+  var fin=base+ds;
+  var num=document.querySelector('#q7TopScore .q7ts-num');
+  var vd=document.querySelector('#q7TopScore .q7ts-verdict');
+  if(num){
+    if(Math.abs(parseFloat(num.textContent)-fin)>0.0005)num.textContent=fin.toFixed(3);
+    num.style.color=col(fin);num.style.textShadow='0 0 16px '+col(fin);
+  }
+  if(vd){
+    var vt=(VER[lang()]||VER.en)[vI(fin)];
+    if(vd.textContent!==vt)vd.textContent=vt;
+    vd.style.color=col(fin);
+  }
+}
+setInterval(fix,200);
+})();
+</script>
+<!-- QFTM TOTAL SYNC FIX END -->
   
 </body>
 </html>
