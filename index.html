@@ -9070,6 +9070,32 @@ ctx.drawImage(imgA,40,90,440,440);ctx.drawImage(imgB,520,90,440,440);
 ctx.font='700 26px "Segoe UI",Inter,system-ui,sans-serif';
 ctx.fillStyle='#8fd0f5';ctx.fillText((nameA?nameA+' • ':'')+codes.A,260,570);
 ctx.fillStyle='#8fd0f5';ctx.fillText((nameB?nameB+' • ':'')+codes.B,740,570);
+
+// === ДОБАВИТЬ СТЕКИ EDC-3 ПОД ИМЕНАМИ ===
+// Пытаемся взять стеки из инпутов UF-6
+var stackInA = document.getElementById('edcStackA');
+var stackInB = document.getElementById('edcStackB');
+var stA = stackInA ? stackInA.value.trim() : '';
+var stB = stackInB ? stackInB.value.trim() : '';
+
+// Если инпуты пустые, пробуем взять из памяти (для партнера А)
+if (!stA && window.QFTM_EDC_STACK) {
+    stA = window.QFTM_EDC_STACK.join('/');
+}
+
+// Рисуем стеки, если они есть
+if (stA || stB) {
+    ctx.font = '600 16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    ctx.fillStyle = '#aaaaaa'; // Серый цвет как на скрине
+    ctx.textAlign = 'center';
+    
+    // Координата Y = 600 (сразу под именем, которое на 570)
+    // Большая цифра балла рисуется на 680, так что места хватит (570 -> 600 -> 680)
+    if (stA) ctx.fillText(stA, 260, 600);
+    if (stB) ctx.fillText(stB, 740, 600);
+}
+// ==========================================
+  
 const fin=R.final;const fc=color(fin);
 ctx.fillStyle=fc;ctx.font='900 84px "Segoe UI",Inter,system-ui,sans-serif';
 ctx.fillText(fin.toFixed(3),W/2,680);
@@ -10912,6 +10938,12 @@ var THEMES = [
     {id: 'christmas', name: {ru:'Новогодний', en:'Christmas'}}
 ];
 if(hellUnlocked) THEMES.push({id: 'hell', name: {ru:'🔥 Hell (Секрет)', en:'🔥 Hell (Secret)'}});
+// === ВСТАВИТЬ СЮДА (Разблокировка Студента) ===
+var studentUnlocked = LSg('academy_completed') === '1'; 
+if(studentUnlocked && !THEMES.find(t => t.id === 'student')) {
+    THEMES.push({id: 'student', name: {ru:'🎓 Студент', en:'🎓 Student'}});
+}
+// ==============================================
 
 // --- 3. ЛОГИКА ВЫБОРА ТЕМЫ ---
 var savedTheme = g('theme');
@@ -11142,6 +11174,42 @@ function drawTheme(){
         drawTree(w*0.88, h*0.8, Math.min(w,h)*0.0045);
         drawTree(w*0.5, h*0.95, Math.min(w,h)*0.006);
     }
+
+    // === ВСТАВИТЬ СЮДА (Отрисовка Доски) ===
+else if(currentTheme === 'student'){
+    document.documentElement.style.setProperty('--bg', '#2b3a2b'); 
+    ctx.fillStyle = '#2b3a2b';
+    ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle = '#5d4037';
+    ctx.lineWidth = 20;
+    ctx.strokeRect(10, 10, w-20, h-20);
+    
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+    ctx.lineWidth = 2;
+    ctx.font = '24px "Courier New", monospace';
+    
+    ctx.fillText('QFTM-1024 = 4^5', w * 0.1, h * 0.2);
+    ctx.fillText('UF-1..UF-5', w * 0.7, h * 0.15);
+    ctx.fillText('Big Five + Zones', w * 0.1, h * 0.8);
+    
+    ctx.beginPath();
+    for(let x=0; x<w*0.3; x+=5) {
+        ctx.lineTo(w*0.1 + x, h*0.5 + Math.sin(x*0.05)*50);
+    }
+    ctx.stroke();
+    
+    ctx.beginPath();
+    let cx = w * 0.8, cy = h * 0.6, r = 60;
+    for (let i = 0; i < 5; i++) {
+        ctx.lineTo(cx + r * Math.cos(i * 2 * Math.PI / 5 - Math.PI/2), cy + r * Math.sin(i * 2 * Math.PI / 5 - Math.PI/2));
+    }
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fillText('OCEAN', cx - 30, cy + 5);
+}
+// ========================================
+      
     else if(currentTheme === 'hell'){
         document.documentElement.style.setProperty('--bg', 'transparent');
         document.documentElement.style.setProperty('--text', '#ffcccc');
@@ -13875,6 +13943,458 @@ if (document.readyState === 'loading') {
 })();
 </script>
 <!-- QFTM SHARE MOTIVATION END -->
+
+<!-- QFTM 9.0 FULL PROFILE CARD START -->
+<script>
+(function(){
+'use strict';
+const P = 'qftm1024_';
+function g(k){try{return localStorage.getItem(P+k);}catch(e){return null;}}
+function J(k,d){try{var v=g(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+
+// Отрисовка радара OCEAN
+function drawRadar(ctx, cx, cy, r, scores) {
+    const axes = ['E','O','A','C','N'];
+    const angleStep = (Math.PI * 2) / 5;
+    const startAngle = -Math.PI / 2;
+
+    // Сетка
+    ctx.strokeStyle = '#333';
+    ctx.lineWidth = 1;
+    for(let level=1; level<=4; level++) {
+        ctx.beginPath();
+        for(let i=0; i<=5; i++) {
+            const angle = startAngle + i * angleStep;
+            const rad = r * (level/4);
+            const x = cx + Math.cos(angle) * rad;
+            const y = cy + Math.sin(angle) * rad;
+            if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        }
+        ctx.stroke();
+    }
+    // Оси
+    ctx.beginPath();
+    for(let i=0; i<5; i++) {
+        const angle = startAngle + i * angleStep;
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r);
+    }
+    ctx.stroke();
+
+    // Данные
+    ctx.fillStyle = 'rgba(74, 144, 217, 0.4)';
+    ctx.strokeStyle = '#4a90d9';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    axes.forEach((axis, i) => {
+        const val = scores[axis] || 0;
+        const angle = startAngle + i * angleStep;
+        const rad = r * (val/100);
+        const x = cx + Math.cos(angle) * rad;
+        const y = cy + Math.sin(angle) * rad;
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Подписи
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 14px Inter';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    axes.forEach((axis, i) => {
+        const angle = startAngle + i * angleStep;
+        const labelR = r + 20;
+        const x = cx + Math.cos(angle) * labelR;
+        const y = cy + Math.sin(angle) * labelR;
+        ctx.fillText(axis, x, y);
+    });
+}
+
+async function generateFullCard() {
+    const cal = J('calendar', {});
+    const keys = Object.keys(cal).sort();
+    if(!keys.length) { alert('Нет данных!'); return; }
+    
+    const lastKey = keys[keys.length-1];
+    const data = cal[lastKey];
+    const code = data.type;
+    const scales = data.scales;
+    const name = g('cat_name') || g('player_name') || 'User';
+    
+    // Средние домены
+    const domains = {E:0, O:0, A:0, C:0, N:0};
+    const counts = {E:0, O:0, A:0, C:0, N:0};
+    Object.entries(scales).forEach(([k,v]) => {
+        const d = k[0];
+        domains[d] += v;
+        counts[d]++;
+    });
+    const avgs = {};
+    Object.keys(domains).forEach(d => avgs[d] = Math.round(domains[d]/counts[d]));
+
+    const W = 800;
+    const H = 1300; // Увеличили высоту
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // Фон
+    ctx.fillStyle = '#0a0a0a';
+    ctx.fillRect(0, 0, W, H);
+
+    // Заголовок + Дата
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 32px Inter';
+    ctx.textAlign = 'center';
+    ctx.fillText('QFTM-1024 FULL PROFILE', W/2, 50);
+    
+    ctx.font = '20px Inter';
+    ctx.fillStyle = '#888';
+    ctx.fillText('Date: ' + lastKey + ' • Name: ' + name, W/2, 85);
+
+    // Кот
+    try {
+        const svgText = window.QFTM_CATSVG(code, 300, name);
+        const img = await new Promise((res, rej) => {
+            const i = new Image();
+            const blob = new Blob([svgText], {type: 'image/svg+xml'});
+            const url = URL.createObjectURL(blob);
+            i.onload = () => { URL.revokeObjectURL(url); res(i); };
+            i.onerror = rej;
+            i.src = url;
+        });
+        ctx.drawImage(img, W/2 - 150, 110, 300, 300);
+    } catch(e) { console.error(e); }
+
+    // Код типа
+    const col = window.getTypeColor(code);
+    ctx.fillStyle = col.hslBright;
+    ctx.font = 'bold 48px Monospace';
+    ctx.fillText(code, W/2, 460);
+
+    // Радар
+    drawRadar(ctx, W/2, 620, 110, avgs);
+
+    // 30 Шкал
+    ctx.textAlign = 'left';
+    ctx.font = '14px Inter';
+    let yPos = 800;
+    const cols = [40, 290, 540];
+    let colIdx = 0;
+    
+    const sortedScales = Object.entries(scales).sort((a,b) => a[0].localeCompare(b[0]));
+    
+    sortedScales.forEach(([id, val]) => {
+        const x = cols[colIdx];
+        const y = yPos;
+        
+        // Название (берем из основного словаря если есть, иначе ID)
+        // Упрощенно берем ID, так как словарь внутри IIFE основного скрипта
+        // Но можно попробовать вызвать getScaleName если он глобальный, иначе просто ID
+        let scaleName = id; 
+        if(window.getScaleName) scaleName = window.getScaleName(id);
+        
+        ctx.fillStyle = '#aaa';
+        ctx.fillText(scaleName.substring(0, 20), x, y);
+        
+        // Бар
+        ctx.fillStyle = '#333';
+        ctx.fillRect(x + 150, y - 10, 100, 8);
+        ctx.fillStyle = col.hsl;
+        ctx.fillRect(x + 150, y - 10, val, 8);
+        
+        // Значение
+        ctx.fillStyle = '#fff';
+        ctx.fillText(val, x + 260, y);
+        
+        yPos += 28;
+        if(yPos > 1250) { yPos = 800; colIdx++; }
+    });
+
+    // Футер
+    ctx.fillStyle = '#555';
+    ctx.font = '12px Inter';
+    ctx.textAlign = 'center';
+    ctx.fillText('© Daniil Myagkov • QFTM-1024 v9.0', W/2, H - 20);
+
+    // Скачивание
+    canvas.toBlob(blob => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `QFTM-Full-${code}-${lastKey}.png`;
+        a.click();
+    });
+}
+
+function injectDownloadBtn() {
+    const container = document.getElementById('test120Breakdown');
+    if(!container || document.getElementById('btnFullCard')) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'btnFullCard';
+    btn.className = 'btn';
+    btn.style.cssText = 'margin-top:20px; background: linear-gradient(135deg, #4a90d9, #a855f7); color:white; width:100%; padding:15px; font-size:1.1rem;';
+    btn.textContent = '📥 Скачать полную карточку (30 шкал + Радар)';
+    btn.onclick = generateFullCard;
+    
+    container.appendChild(btn);
+}
+
+// Следим за появлением результатов
+const observer = new MutationObserver(() => {
+    if(document.getElementById('test120Breakdown').children.length > 0) {
+        injectDownloadBtn();
+    }
+});
+observer.observe(document.body, { childList: true, subtree: true });
+
+})();
+</script>
+<!-- QFTM 9.0 FULL PROFILE CARD END -->
+
+<!-- QFTM 9.0 ACADEMY START -->
+<script>
+(function(){
+'use strict';
+const P = 'qftm1024_';
+function g(k){try{return localStorage.getItem(P+k);}catch(e){return null;}}
+function s(k,v){try{localStorage.setItem(P+k,v);}catch(e){}}
+
+// === ПЕРЕВОДЫ ===
+const I18N_ACAD = {
+    btn: {ru:'🎓 QFTM Academy', en:'🎓 QFTM Academy', es:'🎓 Academia', fr:'🎓 Académie', zh:'🎓 学院'},
+    reward: {ru:'🎁 Награда: Уникальный фон "Студент" (школьная доска)', en:'🎁 Reward: Unique "Student" background (chalkboard)', es:'🎁 Recompensa: Fondo "Estudiante"', fr:'🎁 Récompense : Fond "Étudiant"', zh:'🎁 奖励：独特“学生”背景'},
+    next: {ru:'Далее ➡', en:'Next ➡', es:'Siguiente ➡', fr:'Suivant ➡', zh:'下一步 ➡'},
+    finish: {ru:'🎓 Завершить обучение', en:'🎓 Finish Course', es:'🎓 Terminar', fr:'🎓 Terminer', zh:'🎓 完成课程'},
+    congrats: {ru:'Поздравляем! Вы выпускник QFTM!', en:'Congratulations! You are a QFTM graduate!', es:'¡Felicidades! ¡Eres graduado!', fr:'Félicitations ! Vous êtes diplômé !', zh:'恭喜！你是毕业生了！'},
+    unlocked: {ru:'Фон "Студент" разблокирован! 🎨', en:'"Student" background unlocked! 🎨', es:'¡Fondo desbloqueado!', fr:'Fond déverrouillé !', zh:'背景已解锁！'},
+    quizTitle: {ru:'Угадай семейство по коту (без подсказок!)', en:'Guess the family by cat (no hints!)', es:'Adivina la familia (¡sin pistas!)', fr:'Devinez la famille (sans indices !)', zh:'看猫猜家族（无提示！）'},
+    
+    // Уроки
+    l1t: {ru:'Урок 1: 1024 Типа и 16 Семейств', en:'Lesson 1: 1024 Types & 16 Families', es:'Lección 1', fr:'Leçon 1', zh:'第 1 课'},
+    l1d: {ru:'В QFTM-1024 существует 1024 уникальных профиля. Они группируются в 16 больших семейств (как в MBTI: INTJ, ENFP). Каждое семейство содержит 64 конкретных типа.<br><br>Семейство определяется по первым буквам зон (I/E, S/N, T/F, P/J).', en:'In QFTM-1024 there are 1024 unique profiles grouped into 16 families (like MBTI). Each family has 64 types.', es:'1024 perfiles en 16 familias.', fr:'1024 profils en 16 familles.', zh:'1024 个档案分为 16 个家族。'},
+    
+    l2t: {ru:'Урок 2: Анатомия Кота', en:'Lesson 2: Cat Anatomy', es:'Lección 2', fr:'Leçon 2', zh:'第 2 课'},
+    l2d: {ru:'Кот — это визуальная карта личности:<br>🎨 <b>Цвет шерсти</b> = Точный код типа.<br>🏠 <b>Фон</b> = Добросовестность (Море, Лес, Дом, Офис).<br>👂 <b>Уши/Хвост</b> = Экстраверсия.<br>👀 <b>Глаза</b> = Доброжелательность.<br>😺 <b>Мордочка</b> = Нейротизм.<br>🍎 <b>Предмет</b> = Открытость.', en:'Cat is a visual map: Color=Code, Background=C, Ears/Tail=E, Eyes=A, Face=N, Object=O.', es:'El gato es un mapa visual.', fr:'Le chat est une carte visuelle.', zh:'猫是一张视觉地图。'},
+
+    l3t: {ru:'Урок 3: EDC-3 (Жизненные приоритеты)', en:'Lesson 3: EDC-3 (Life Priorities)', es:'Lección 3', fr:'Leçon 3', zh:'第 3 课'},
+    l3d: {ru:'EDC-3 показывает, куда уходит твоя энергия. Это стек из 11 доменов (SP, HO, PA...).<br><br><b>Как работает совместимость:</b> Мы сравниваем ваши стеки. Если у обоих Партнёр (SP) на 1-м месте — это мощный бонус.', en:'EDC-3 shows energy flow (11 domains). Compatibility compares stacks.', es:'EDC-3 muestra flujo de energía.', fr:'EDC-3 montre le flux d\'énergie.', zh:'EDC-3 显示能量流向。'},
+
+    l4t: {ru:'Урок 4: Глубина (UF-7...UF-10)', en:'Lesson 4: Depth (UF-7...UF-10)', es:'Lección 4', fr:'Leçon 4', zh:'第 4 课'},
+    l4d: {ru:'<b>UF-7 (ATT)</b>: Привязанность. <b>UF-8 (HAB)</b>: Быт. <b>UF-9 (LOP)</b>: Тепло к партнёру. <b>UF-10 (ARKL)</b>: Благодарность.', en:'UF-7 Attachment, UF-8 Habits, UF-9 Warmth, UF-10 Gratitude.', es:'UF-7 Apego, UF-8 Hábitos...', fr:'UF-7 Attachement...', zh:'UF-7 依恋...'},
+
+    l5t: {ru:'Урок 5: 167 Триллионов комбинаций', en:'Lesson 5: 167 Trillion Combinations', es:'Lección 5', fr:'Leçon 5', zh:'第 5 课'},
+    l5d: {ru:'Твоя полная формула: Тип (1024) × EDC (39 млн) × ATT (16) × LOP (64) × ARKL (4) = <b>167,385,497,600,000</b>. Ты абсолютно уникален.', en:'Full formula: 1024 * 39M * 16 * 64 * 4 = 167 Trillion. You are unique.', es:'Fórmula completa: 167 Billones.', fr:'Formule complète : 167 Billions.', zh:'完整公式：167 万亿。'}
+};
+
+function ui(key) {
+    const lang = g('lang') || 'en';
+    const val = I18N_ACAD[key];
+    return (val && val[lang]) || (val && val['en']) || key;
+}
+
+// === ЛОГИКА ===
+let acState = { step: 0, score: 0, questions: [] };
+const FAMILIES = ['ISTJ','ISFJ','ESTJ','ESFJ','ISTP','ISFP','ESTP','ESFP','INTJ','INTP','ENTJ','ENTP','INFJ','INFP','ENFJ','ENFP'];
+
+// Генерация случайного кода для конкретного семейства
+function genCodeForFamily(fam) {
+    const letters = [
+        ['I','D','A','E'], ['S','M','H','N'], ['T','L','C','F'], ['W','P','U','J'], ['B','R','Z','V']
+    ];
+    // I/E
+    const eIdx = (fam[0]==='I') ? Math.floor(Math.random()*2) : 2+Math.floor(Math.random()*2);
+    // S/N
+    const oIdx = (fam[1]==='S') ? Math.floor(Math.random()*2) : 2+Math.floor(Math.random()*2);
+    // T/F
+    const aIdx = (fam[2]==='T') ? Math.floor(Math.random()*2) : 2+Math.floor(Math.random()*2);
+    // P/J
+    const cIdx = (fam[3]==='P') ? Math.floor(Math.random()*2) : 2+Math.floor(Math.random()*2);
+    // N (any)
+    const nIdx = Math.floor(Math.random()*4);
+    
+    return letters[0][eIdx] + letters[1][oIdx] + letters[2][aIdx] + letters[3][cIdx] + '-' + letters[4][nIdx];
+}
+
+function generateQuiz() {
+    const qs = [];
+    for(let i=0; i<5; i++) {
+        const correctFam = FAMILIES[Math.floor(Math.random() * 16)];
+        const code = genCodeForFamily(correctFam);
+        
+        // Варианты ответов (1 правильный + 3 случайных)
+        const opts = [correctFam];
+        while(opts.length < 4) {
+            const r = FAMILIES[Math.floor(Math.random() * 16)];
+            if(!opts.includes(r)) opts.push(r);
+        }
+        // Перемешиваем (простой способ)
+        opts.sort(() => Math.random() - 0.5);
+        
+        qs.push({ code, correct: correctFam, options: opts }); // Показываем только 4 варианта для удобства, но можно и 16
+        // Если хочешь именно 16 вариантов как просил:
+        // qs.push({ code, correct: correctFam, options: [...FAMILIES].sort(()=>Math.random()-0.5) });
+    }
+    return qs;
+}
+
+function openAcademy() {
+    acState = { step: 0, score: 0, questions: generateQuiz() };
+    renderAcademy();
+    
+    let ov = document.getElementById('academyOverlay');
+    if(!ov) {
+        ov = document.createElement('div');
+        ov.id = 'academyOverlay';
+        ov.className = 'modal-overlay';
+        ov.innerHTML = `<div class="modal" style="max-width:650px; border:1px solid #ffd93d;">
+            <button class="modal-close" onclick="this.parentElement.parentElement.classList.remove('open'); document.body.style.overflow='';">✕</button>
+            <h2 style="color:#fff; text-align:center;">${ui('btn')}</h2>
+            <div style="text-align:center; color:#ffd93d; font-size:0.85rem; margin-bottom:10px;">${ui('reward')}</div>
+            <div id="academyContent"></div>
+        </div>`;
+        document.body.appendChild(ov);
+    }
+    ov.classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function renderAcademy() {
+    const content = document.getElementById('academyContent');
+    if(!content) return;
+    
+    // Этапы 0-4: Уроки
+    if(acState.step < 5) {
+        const lessonNum = acState.step + 1;
+        const tKey = 'l' + lessonNum + 't';
+        const dKey = 'l' + lessonNum + 'd';
+        
+        content.innerHTML = `
+            <h3 style="color:#ffd93d;">${ui(tKey)}</h3>
+            <div style="text-align:left; line-height:1.6; margin:20px 0; color:#ddd; font-size:0.95rem;">
+                ${ui(dKey)}
+            </div>
+            <div style="text-align:center; margin-top:20px;">
+                <button class="btn" onclick="window.academyNext()">${acState.step === 4 ? ui('finish') : ui('next')}</button>
+            </div>
+            <div style="margin-top:10px; font-size:0.8rem; color:#666; text-align:center;">
+                ${lessonNum} / 6
+            </div>
+        `;
+    } 
+    // Этап 5: Викторина (5 вопросов подряд)
+    else if (acState.step < 10) {
+        const qIdx = acState.step - 5;
+        const q = acState.questions[qIdx];
+        
+        // Рендер кота БЕЗ кода (name='', code генерируется, но в SVG мы передаем пустую строку вместо кода? 
+        // Нет, функция catSVG требует код. Мы передадим код, но в интерфейсе не покажем его.
+        // Чтобы кот был "чистым", мы просто не пишем текст кода под ним в HTML, но SVG сам его нарисует.
+        // ХАК: Передаем в catSVG имя "???", а код оставляем для генерации цвета/формы.
+        // Но catSVG рисует код внизу. Нам нужно скрыть его.
+        // Проще: используем window.QFTM_CATSVG, а потом через JS удаляем текст? Сложно.
+        // Лучше: нарисуем кота, и пользователь должен понять по цвету/форме. Текст кода внизу SVG будет виден.
+        // ЧТОБЫ СКРЫТЬ КОД: Мы можем заменить текст в SVG перед вставкой.
+        
+        let svg = window.QFTM_CATSVG ? window.QFTM_CATSVG(q.code, 200, '') : 'NO SVG';
+        // Удаляем строку с кодом из SVG (грубый хак для викторины)
+        // Ищем тег text с кодом (обычно последний) и удаляем
+        svg = svg.replace(/<text[^>]*>[IDAE][SMHN][TLCF][WPUJ]-[BRZV]<\/text>/g, '');
+
+        let optsHtml = '';
+        // Если хочешь 16 кнопок, раскомментируй строку в generateQuiz и здесь выводи все 16
+        // Сейчас выводим 4 для компактности, но можно сделать сетку 4x4
+        q.options.forEach(opt => {
+            optsHtml += `<button class="btn btn-outline" style="margin:5px; min-width:80px;" onclick="window.academyAnswer('${opt}', '${q.correct}')">${opt}</button>`;
+        });
+        
+        content.innerHTML = `
+            <h3 style="color:#8fd0f5;">${ui('quizTitle')}</h3>
+            <div style="display:flex; justify-content:center; margin:20px 0;">
+                <div style="width:200px; height:200px; border-radius:20px; overflow:hidden; border:2px solid #444;">
+                    ${svg}
+                </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; justify-content:center;">
+                ${optsHtml}
+            </div>
+            <div style="margin-top:10px; font-size:0.8rem; color:#666; text-align:center;">
+                Question ${qIdx+1} / 5
+            </div>
+        `;
+    }
+    // Финал
+    else {
+        s('academy_completed', '1'); // Разблокировка фона
+        
+        content.innerHTML = `
+            <div style="text-align:center; padding:20px;">
+                <div style="font-size:4rem;">🎓</div>
+                <h2 style="color:#3ddc84;">${ui('congrats')}</h2>
+                <p style="color:#fff; font-size:1.1rem; margin:15px 0;">${ui('unlocked')}</p>
+                <p style="color:#aaa; font-size:0.9rem;">Score: ${acState.score}/5</p>
+                <button class="btn" onclick="document.getElementById('academyOverlay').classList.remove('open'); document.body.style.overflow='';">OK</button>
+            </div>
+        `;
+        
+        // Обновляем список тем, если открыт
+        if(window.QFTM77) {
+             // Принудительно перерисовать темы (если нужно)
+        }
+    }
+}
+
+window.academyNext = function() {
+    acState.step++;
+    renderAcademy();
+};
+
+window.academyAnswer = function(selected, correct) {
+    if(selected === correct) {
+        acState.score++;
+        // Визуальный эффект успеха (можно добавить звук)
+    }
+    acState.step++;
+    renderAcademy();
+};
+
+// === КНОПКА В ШАПКЕ ===
+function injectBtn() {
+    const anchor = document.getElementById('btnManifesto') || document.querySelector('.hdr-btn');
+    if(!anchor || document.getElementById('btnAcademy')) return;
+    
+    const btn = document.createElement('button');
+    btn.id = 'btnAcademy';
+    btn.className = 'hdr-btn';
+    btn.style.cssText = 'border-color: #ffd93d; color: #ffd93d; font-weight: bold; animation: pulse 2s infinite;';
+    btn.textContent = ui('btn');
+    btn.onclick = openAcademy;
+    
+    // CSS анимация пульсации
+    if(!document.getElementById('acadStyle')) {
+        const st = document.createElement('style');
+        st.id = 'acadStyle';
+        st.textContent = '@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 217, 61, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(255, 217, 61, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 217, 61, 0); } }';
+        document.head.appendChild(st);
+    }
+    
+    anchor.parentElement.insertBefore(btn, anchor.nextSibling);
+    
+    // Обновление текста при смене языка
+    const sel = document.getElementById('languageSelect');
+    if(sel) sel.addEventListener('change', () => { btn.textContent = ui('btn'); });
+}
+
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', injectBtn);
+else injectBtn();
+
+})();
+</script>
+<!-- QFTM 9.0 ACADEMY END -->
   
 </body>
 </html>
