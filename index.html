@@ -9965,7 +9965,9 @@ function injectUF10IntoResults(){
     
     var tsNum=document.querySelector('#q7TopScore .q7ts-num');
     if(tsNum){
-        var currentFinal=1;if(true){var R7x=window.QFTM7_RESULT||{};var bse=(typeof R7x.withUf6==='number'&&R7x.withUf6!==null)?R7x.withUf6:(typeof R7x.base==='number'?R7x.base:NaN);var chx=document.querySelector('#q7TopScore .q7ts-chips');var dsx=0;if(chx){var mmx=chx.textContent.match(/UF-\d+\s*[+-]\d+(?:\.\d+)?/g)||[];mmx.forEach(function(x){var v=parseFloat(x.replace(/UF-\d+\s*/,''));if(!isNaN(v))dsx+=v;});}var adjusted=isNaN(bse)?currentFinal:bse+dsx;
+        var currentFinal=parseFloat(tsNum.textContent);
+        if(!isNaN(currentFinal)){
+            var adjusted=currentFinal+delta;
             tsNum.textContent=adjusted.toFixed(3);
             var adjCol=adjusted>=93?'#ff00c8':adjusted>=84?'#a855f7':adjusted>=74?'#4d7cff':adjusted>=64?'#22d3ee':adjusted>=52?'#3ddc84':adjusted>=40?'#ffd93d':adjusted>=25?'#ff9f43':'#ff5c5c';
             tsNum.style.color=adjCol;
@@ -13874,238 +13876,28 @@ if (document.readyState === 'loading') {
 </script>
 <!-- QFTM SHARE MOTIVATION END -->
 
-<!-- QFTM 9.0 · EDC STACK ON COUPLE PNG START -->
-<script>
-(function(){
-var proto=CanvasRenderingContext2D.prototype, orig=proto.fillText;
-function stack(isA){
-  var el=document.getElementById(isA?'edcStackA':'edcStackB');
-  var v=el&&el.value?el.value.trim():'';
-  if(!v&&isA){
-    if(window.QFTM_EDC_STACK&&window.QFTM_EDC_STACK.length===11)v=window.QFTM_EDC_STACK.join('/');
-    else{try{var s=JSON.parse(localStorage.getItem('qftm1024_edc2_stack')||'null');if(s&&s.length===11)v=s.join('/');}catch(e){}}
-  }
-  if(!v)return '';
-  var p=String(v).toUpperCase().split(/[\/\s,]+/).filter(Boolean);
-  return p.length===11?p.join('/'):v;
-}
-proto.fillText=function(text,x,y){
-  var r=orig.apply(this,arguments);
-  try{
-    // Если рисуется имя партнера (координаты из exportCard7/exportCoupleCard)
-    if(this.canvas&&this.canvas.width===1000&&y===570&&(x===260||x===740)){
-      var st=stack(x===260);
-      if(st){
-        this.save();
-        this.font='600 16px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
-        this.fillStyle='#aaaaaa';
-        this.textAlign='center';
-        orig.call(this,st,x,600); // Рисуем стек ниже имени
-        this.restore();
-      }
-    }
-  }catch(e){}
-  return r;
-};
-})();
-</script>
-<!-- QFTM 9.0 · EDC STACK END -->
-
-  <!-- QFTM 9.0 · GUESS THE CAT START -->
+<!-- QFTM 9.1 · ACADEMY (end-file, self-contained) START -->
 <style>
-.gtc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
-.gtc-opt{aspect-ratio:1;background:#141414;border:2px solid #333;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font:800 1.05rem ui-monospace,monospace}
-.gtc-opt:hover{border-color:#8fd0f5}
-.gtc-opt.ok{border-color:#3ddc84;background:#12291a;color:#3ddc84}
-.gtc-opt.bad{border-color:#ff5c5c;background:#2a1414;color:#ff5c5c}
-.gtc-hud{display:flex;justify-content:space-between;background:#101826;border:1px solid #4a90d9;border-radius:10px;padding:10px 16px;font-weight:800;color:#fff;margin-bottom:12px}
-.gtc-time{color:#ff5c5c;font-family:monospace;font-size:1.2rem}
-.gtc-score{color:#ffd93d}
-.gtc-cat{width:210px;height:210px;margin:0 auto;border-radius:20px;overflow:hidden;border:2px solid #4a90d9;background:#000}
-.gtc-cat svg{width:100%;height:100%;display:block}
-.gtc-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border-bottom:1px solid #222;color:#ddd;font-size:.9rem}
-.gtc-mini{width:30px;height:30px;border-radius:8px;overflow:hidden;background:#000}
-.gtc-mini svg{width:100%;height:100%}
-.gtc-in{width:100%;padding:9px 12px;margin-bottom:8px;background:#000;color:#fff;border:1px solid #444;border-radius:8px}
-</style>
-<script>
-(function(){
-'use strict';
-var P='qftm1024_';
-function g(k){try{return localStorage.getItem(P+k);}catch(e){return null;}}
-function s(k,v){try{localStorage.setItem(P+k,v);}catch(e){}}
-function J(k,d){try{var v=g(k);return v?JSON.parse(v):d;}catch(e){return d;}}
-function L(){var l=g('lang');return (l&&['ru','en','es','fr','zh'].indexOf(l)>=0)?l:'en';}
-var TXT={
- tab:{ru:'🐱 Угадай кота',en:'🐱 Guess the Cat',es:'🐱 Adivina',fr:'🐱 Devine',zh:'🐱 猜猫'},
- title:{ru:'🐱 Guess the Cat',en:'🐱 Guess the Cat',es:'🐱 Guess the Cat',fr:'🐱 Guess the Cat',zh:'🐱 Guess the Cat'},
- desc:{ru:'Определи семейство (MBTI) по внешности кота. 16 вариантов.',en:'Identify MBTI family by looks. 16 options.',es:'Identifica familia MBTI. 16 opciones.',fr:'Identifiez famille MBTI. 16 options.',zh:'看外观猜 MBTI 家族。16 选项。'},
- train:{ru:'▶ Тренировка',en:'▶ Training',es:'▶ Entrenar',fr:'▶ Entraînement',zh:'▶ 训练'},
- hard:{ru:'💀 Хардкор · 60 с',en:'💀 Hardcore · 60 s',es:'💀 Hardcore',fr:'💀 Hardcore',zh:'💀 硬核'},
- rules:{ru:'+300 верно · −600 ошибка',en:'+300 correct · −600 wrong',es:'+300 bien · −600 mal',fr:'+300 juste · −600 faux',zh:'对+300 · 错-600'},
- name:{ru:'Имя',en:'Name',es:'Nombre',fr:'Nom',zh:'名字'},
- code:{ru:'Код кота (INLP-Z)',en:'Cat code',es:'Código',fr:'Code',zh:'代码'},
- start:{ru:'🚀 Старт',en:'🚀 Start',es:'🚀 Inicio',fr:'🚀 Démarrer',zh:'🚀 开始'},
- badcode:{ru:'Неверный код (напр. INLP-Z)',en:'Invalid code',es:'Código inválido',fr:'Code invalide',zh:'无效代码'},
- score:{ru:'Очки',en:'Score',es:'Puntos',fr:'Score',zh:'分'},
- time:{ru:'Время',en:'Time',es:'Tiempo',fr:'Temps',zh:'时间'},
- over:{ru:'⏱ Время!',en:'⏱ Time up!',es:'⏱ ¡Tiempo!',fr:'⏱ Fini !',zh:'⏱ 时间到'},
- saved:{ru:'Сохранено в топ',en:'Saved to top',es:'Guardado',fr:'Enregistré',zh:'已保存'},
- top:{ru:'🏆 Топ-10',en:'🏆 Top 10',es:'🏆 Top 10',fr:'🏆 Top 10',zh:'🏆 Top 10'},
- menu:{ru:'☰ Меню',en:'☰ Menu',es:'☰ Menú',fr:'☰ Menu',zh:'☰ 菜单'},
- again:{ru:'🔁 Ещё',en:'🔁 Again',es:'🔁 Otra',fr:'🔁 Encore',zh:'🔁 再来'}
-};
-function t(k){var o=TXT[k];return (o&&o[L()])||(o&&o.en)||k;}
-var FAM=['ISTJ','ISFJ','ESTJ','ESFJ','ISTP','ISFP','ESTP','ESFP','INTJ','INTP','ENTJ','ENTP','INFJ','INFP','ENFJ','ENFP'];
-var LET=[['I','D','A','E'],['S','M','H','N'],['T','L','C','F'],['W','P','U','J'],['B','R','Z','V']];
-function validCode(c){return /^[IDAE][SMHN][TLCF][WPUJ]-[BRZV]$/.test(String(c||'').toUpperCase());}
-function famOf(c){return (LET[0].indexOf(c[0])<2?'I':'E')+(LET[1].indexOf(c[1])<2?'S':'N')+(LET[2].indexOf(c[2])<2?'T':'F')+(LET[3].indexOf(c[3])<2?'P':'J');}
-function rndCode(){function r(a){return a[Math.floor(Math.random()*4)];}return r(LET[0])+r(LET[1])+r(LET[2])+r(LET[3])+'-'+r(LET[4]);}
-function cleanCat(code,size){
-  var f=window.QFTM_CATSVG||window.catSVG;
-  if(!f)return '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#fff">🐱</div>';
-  var svg=f(code,size||200,'');
-  svg=svg.replace(/<text[\s\S]*?<\/text>/g,''); // Скрыть текст
-  return svg;
-}
-function catColor(code){
-  if(window.getTypeColor){try{return window.getTypeColor(code);}catch(e){}}
-  return {hslBright:'#fff'};
-}
-var st={mode:'train',active:false,lock:false,score:0,time:60,timer:null,q:null,name:'',cat:''};
-function area(){return document.getElementById('gtcArea');}
-function stop(){st.active=false;st.lock=false;if(st.timer){clearInterval(st.timer);st.timer=null;}}
-function topHTML(){
-  var list=J('gtc_records',[]).slice(0,10);
-  var h='<div style="margin-top:18px;text-align:left"><h3 style="color:#fff;margin:0 0 8px">'+t('top')+'</h3>';
-  if(!list.length)return h+'<div style="color:#777">—</div></div>';
-  list.forEach(function(r,i){
-    var c=catColor(r.cat);
-    h+='<div class="gtc-row"><span style="width:26px;color:#888;font-weight:800">'+(i+1)+'</span><span class="gtc-mini">'+cleanCat(r.cat,30)+'</span><span style="font:800 .85rem monospace;color:'+c.hslBright+'">'+r.cat+'</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+r.name+'</span><span style="color:#ffd93d;font-weight:800">'+r.score+'</span></div>';
-  });
-  return h+'</div>';
-}
-function menu(){
-  stop();
-  area().innerHTML='<div style="text-align:center;padding:10px"><h2 style="color:#8fd0f5;margin:4px 0 8px">'+t('title')+'</h2>'+
-   '<p style="color:#aaa;margin:0 0 6px">'+t('desc')+'</p><p style="color:#ffd93d;font-size:.85rem;margin:0 0 16px">'+t('rules')+'</p>'+
-   '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" id="gtcTrain">'+t('train')+'</button><button class="btn btn-danger" id="gtcHard">'+t('hard')+'</button></div>'+
-   '<div id="gtcForm" style="display:none;max-width:340px;margin:16px auto 0;text-align:left"><input class="gtc-in" id="gtcName" maxlength="24" placeholder="'+t('name')+'" value="'+(g('player_name')||'')+'"><input class="gtc-in" id="gtcCat" maxlength="6" placeholder="'+t('code')+'" value="'+(g('last_cat')||'')+'" style="text-transform:uppercase"><button class="btn" id="gtcGo" style="width:100%">'+t('start')+'</button></div>'+
-   topHTML()+'</div>';
-  document.getElementById('gtcTrain').onclick=function(){st.mode='train';begin();};
-  document.getElementById('gtcHard').onclick=function(){document.getElementById('gtcForm').style.display='block';};
-  document.getElementById('gtcGo').onclick=function(){
-    var nm=document.getElementById('gtcName').value.trim();
-    var cd=document.getElementById('gtcCat').value.trim().toUpperCase();
-    if(!nm){alert(t('name')+'?');return;}
-    if(!validCode(cd)){alert(t('badcode'));return;}
-    st.name=nm;st.cat=cd;st.mode='hard';s('player_name',nm);begin();
-  };
-}
-function begin(){
-  stop();st.active=true;st.score=0;st.time=60;
-  if(st.mode==='hard'){
-    st.timer=setInterval(function(){
-      st.time--;var el=document.getElementById('gtcTime');if(el)el.textContent=st.time;
-      if(st.time<=0)end();
-    },1000);
-  }
-  question();
-}
-function question(){
-  if(!st.active)return;
-  st.lock=false;
-  var code=rndCode();var corr=famOf(code);
-  var opts=FAM.slice().sort(function(){return Math.random()-.5;});
-  st.q={code:code,corr:corr};
-  var h='<div class="gtc-hud"><span>'+t('score')+': <span class="gtc-score" id="gtcScore">'+st.score+'</span></span>'+
-    (st.mode==='hard'?'<span>'+t('time')+': <span class="gtc-time" id="gtcTime">'+st.time+'</span></span>':'<span style="color:#8fd0f5">'+t('train')+'</span>')+'</div>'+
-    '<div class="gtc-cat">'+cleanCat(code,210)+'</div><div class="gtc-grid">';
-  opts.forEach(function(o){h+='<button class="gtc-opt" data-f="'+o+'">'+o+'</button>';});
-  h+='</div>';
-  area().innerHTML=h;
-  area().querySelectorAll('.gtc-opt').forEach(function(b){
-    b.onclick=function(){
-      if(!st.active||st.lock)return;st.lock=true;
-      var sel=b.getAttribute('data-f');var ok=sel===st.q.corr;
-      area().querySelectorAll('.gtc-opt').forEach(function(x){x.disabled=true;});
-      if(ok){b.classList.add('ok');st.score+=300;}
-      else{
-        b.classList.add('bad');st.score=Math.max(0,st.score-600);
-        var cb=area().querySelector('[data-f="'+st.q.corr+'"]');if(cb)cb.classList.add('ok');
-      }
-      var sc=document.getElementById('gtcScore');if(sc)sc.textContent=st.score;
-      setTimeout(function(){if(st.active)question();},ok?420:850);
-    };
-  });
-}
-function end(){
-  var wasHard=st.mode==='hard';var score=st.score;var nm=st.name,cd=st.cat;
-  stop();
-  if(wasHard&&nm&&validCode(cd)){
-    var list=J('gtc_records',[]);
-    list.push({name:nm,cat:cd,score:score,date:new Date().toISOString()});
-    list.sort(function(a,b){return b.score-a.score;});
-    s('gtc_records',JSON.stringify(list.slice(0,50)));
-  }
-  var h='<div style="text-align:center;padding:14px"><h2 style="color:#ff5c5c;margin:0 0 6px">'+t('over')+'</h2>'+
-    '<div style="font:800 2.2rem monospace;color:#ffd93d;margin:6px 0">'+score+'</div>';
-  if(wasHard){h+='<div class="gtc-cat" style="width:150px;height:150px;margin:10px auto">'+cleanCat(cd,150)+'</div><div style="color:#3ddc84;font-size:.9rem">'+t('saved')+'</div>';}
-  h+='<div style="display:flex;gap:10px;justify-content:center;margin-top:16px"><button class="btn" id="gtcAgain">'+t('again')+'</button><button class="btn btn-outline" id="gtcMenu">'+t('menu')+'</button></div>'+topHTML()+'</div>';
-  area().innerHTML=h;
-  document.getElementById('gtcAgain').onclick=function(){st.mode=wasHard?'hard':'train';begin();};
-  document.getElementById('gtcMenu').onclick=menu;
-}
-function init(){
-  var sub=document.querySelector('.games-subtabs');var panel=document.getElementById('panel-games');
-  if(!sub||!panel||document.getElementById('btnGTC'))return;
-  var b=document.createElement('button');b.className='gsub';b.id='btnGTC';b.setAttribute('data-game','gtc');b.textContent=t('tab');
-  sub.appendChild(b);
-  var sec=document.createElement('div');sec.className='game-section';sec.id='game-gtc';sec.innerHTML='<div id="gtcArea"></div>';
-  panel.appendChild(sec);
-  b.onclick=function(){
-    document.querySelectorAll('.gsub').forEach(function(x){x.classList.remove('active');});
-    document.querySelectorAll('.game-section').forEach(function(x){x.classList.remove('active');});
-    b.classList.add('active');sec.classList.add('active');menu();
-  };
-  var sel=document.getElementById('languageSelect');
-  if(sel)sel.addEventListener('change',function(){b.textContent=t('tab');if(sec.classList.contains('active'))menu();});
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-})();
-</script>
-<!-- QFTM 9.0 · GUESS THE CAT END -->
-
-  <!-- QFTM 9.0 · ACADEMY START -->
-<style>
-.acd-wrap{max-width:680px}
-.acd-reward{background:linear-gradient(135deg,rgba(255,217,61,.14),rgba(168,85,247,.12));border:1px solid rgba(255,217,61,.5);color:#ffd93d;border-radius:10px;padding:8px 12px;font-size:.85rem;text-align:center;margin-bottom:12px}
-.acd-body{color:#ddd;line-height:1.65;font-size:.95rem;text-align:left}
-.acd-body b{color:#fff}.acd-body code{background:#000;border:1px solid #333;border-radius:6px;padding:1px 6px;color:#8fd0f5}
-.acd-zone{background:#141414;border:1px solid #2c2c2c;border-radius:12px;padding:14px;margin-top:14px}
-.acd-cols{display:flex;gap:16px;flex-wrap:wrap}
-.acd-col{flex:1;min-width:140px;display:flex;flex-direction:column;gap:8px}
-.acd-card{background:#1d1d1d;border:2px solid #4a90d9;border-radius:10px;padding:10px;text-align:center;font:800 .95rem monospace;color:#fff;cursor:grab;user-select:none}
-.acd-card.sel{border-color:#ffd93d;box-shadow:0 0 12px rgba(255,217,61,.5)}
-.acd-card.done{border-color:#3ddc84;color:#3ddc84;cursor:default;opacity:.85}
-.acd-card.err{border-color:#ff5c5c}
-.acd-drop{border:2px dashed #444;border-radius:10px;padding:10px;min-height:44px;display:flex;align-items:center;justify-content:center;color:#888;font:800 .95rem monospace}
-.acd-drop.over{border-color:#8fd0f5;background:rgba(143,208,245,.08)}
-.acd-drop.done{border-style:solid;border-color:#3ddc84;color:#3ddc84;background:#12291a}
-.acd-yn{display:flex;gap:12px;justify-content:center;margin-top:14px}
-.acd-yn button{padding:10px 26px;border-radius:24px;border:2px solid #444;background:#1a1a1a;color:#fff;font-weight:800;cursor:pointer}
-.acd-yn button.y:hover{border-color:#3ddc84;color:#3ddc84}
-.acd-yn button.n:hover{border-color:#ff5c5c;color:#ff5c5c}
-.acd-yn button.ok{border-color:#3ddc84;background:#12291a;color:#3ddc84}
-.acd-yn button.bad{border-color:#ff5c5c;background:#2a1414;color:#ff5c5c}
+.acd-wrap{max-width:700px}
+.acd-sub{background:linear-gradient(135deg,rgba(255,217,61,.14),rgba(168,85,247,.12));border:1px solid rgba(255,217,61,.5);color:#ffd93d;border-radius:10px;padding:8px 12px;font-size:.85rem;text-align:center;margin-bottom:12px}
+.acd-progress{height:6px;background:#222;border-radius:3px;margin:4px 0 14px;overflow:hidden}
+.acd-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd93d,#a855f7);transition:width .3s}
+.acd-t{color:#ffd93d;margin:0 0 10px;font-size:1.05rem}
+.acd-body{color:#ddd;line-height:1.7;font-size:.95rem;text-align:left}
+.acd-body b{color:#fff}
+.acd-body code{background:#000;border:1px solid #333;border-radius:6px;padding:1px 6px;color:#8fd0f5;font-size:.85em}
+.acd-nav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.acd-step{color:#666;font-size:.8rem;text-align:center;margin-top:10px}
+.acd-qno{color:#888;font-size:.85rem;text-align:center;margin-bottom:8px}
 .acd-qcat{width:200px;height:200px;margin:0 auto 12px;border-radius:18px;overflow:hidden;border:2px solid #4a90d9;background:#000}
 .acd-qcat svg{width:100%;height:100%;display:block}
 .acd-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.acd-opts button{padding:9px 4px;border-radius:9px;border:2px solid #333;background:#141414;color:#fff;font:800 .9rem monospace;cursor:pointer}
+.acd-opts button{padding:9px 4px;border-radius:9px;border:2px solid #333;background:#141414;color:#fff;font:800 .9rem ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
 .acd-opts button:hover{border-color:#8fd0f5}
-.acd-opts button.ok{border-color:#3ddc84;background:#12291a;color:#3ddc84}
+.acd-opts button.ok{border-color:#3ddc84;background:#12291a;color:#3ddc84;box-shadow:0 0 12px rgba(61,220,132,.5)}
 .acd-opts button.bad{border-color:#ff5c5c;background:#2a1414;color:#ff5c5c}
-.acd-count{color:#ffd93d;font:800 1rem monospace;text-align:center;margin-top:10px;min-height:22px}
+.acd-opts button:disabled{cursor:default}
+.acd-count{min-height:26px;margin-top:10px;text-align:center;color:#ffd93d;font-weight:700}
 #btnAcademy{border-color:#ffd93d!important;color:#ffd93d!important;font-weight:800;box-shadow:0 0 14px rgba(255,217,61,.28)}
 </style>
 <script>
@@ -14115,229 +13907,206 @@ var P='qftm1024_';
 function g(k){try{return localStorage.getItem(P+k);}catch(e){return null;}}
 function s(k,v){try{localStorage.setItem(P+k,v);}catch(e){}}
 function L(){var l=g('lang');return (l&&['ru','en','es','fr','zh'].indexOf(l)>=0)?l:'en';}
-function pick(o){return o[L()]||o.en;}
+function pick(o){return (o&&(o[L()]||o.en))||'';}
+
 var T={
- btn:{ru:'🎓 QFTM Academy',en:'🎓 QFTM Academy',es:'🎓 Academia',fr:'🎓 Académie',zh:'🎓 学院'},
- reward:{ru:'🎁 Пройди курс — откроется фон «Студент»',en:'🎁 Finish course to unlock “Student” BG',es:'🎁 Termina para desbloquear fondo',fr:'🎁 Terminez pour débloquer le fond',zh:'🎁 完成课程解锁背景'},
+ btn:{ru:'🎓 QFTM Academy',en:'🎓 QFTM Academy',es:'🎓 Academia QFTM',fr:'🎓 Académie QFTM',zh:'🎓 QFTM 学院'},
+ course:{ru:'5 коротких уроков + тест из 5 котов. Всё подробно и по шагам.',en:'5 short lessons + a 5-cat test. Step by step, in detail.',es:'5 lecciones cortas + test de 5 gatos, paso a paso.',fr:'5 leçons courtes + test de 5 chats, pas à pas.',zh:'5 节短课 + 5 只猫测试，逐步详解。'},
  next:{ru:'Далее ➡',en:'Next ➡',es:'Siguiente ➡',fr:'Suivant ➡',zh:'下一步 ➡'},
- toquiz:{ru:'🧪 К тесту',en:'🧪 To test',es:'🧪 Al test',fr:'🧪 Au test',zh:'🧪 去测试'},
- cont:{ru:'Продолжить ➡',en:'Continue ➡',es:'Continuar ➡',fr:'Continuer ➡',zh:'继续 ➡'},
- yes:{ru:'ДА',en:'YES',es:'SÍ',fr:'OUI',zh:'是'},
- no:{ru:'НЕТ',en:'NO',es:'NO',fr:'NON',zh:'否'},
- correct:{ru:'✅ Верно!',en:'✅ Correct!',es:'✅ ¡Correcto!',fr:'✅ Correct !',zh:'✅ 正确！'},
- wrongIs:{ru:'❌ Неверно. Ответ:',en:'❌ Wrong. Answer:',es:'❌ Incorrecto:',fr:'❌ Faux :',zh:'❌ 错误：'},
- dragHint:{ru:'Сопоставь 4 типа с семействами (перетащи или кликни):',en:'Match 4 types to families (drag or click):',es:'Empareja 4 tipos:',fr:'Associez 4 types :',zh:'匹配 4 个类型：'},
- quizT:{ru:'🧪 Тест: Угадай семейство (5 вопросов)',en:'🧪 Quiz: Guess family (5 questions)',es:'🧪 Test: Familia (5 preguntas)',fr:'🧪 Quiz : Famille (5 questions)',zh:'🧪 测验：猜家族（5题）'},
+ toQuiz:{ru:'🧪 Понятно! К тесту с котами',en:'🧪 Got it! To the cat test',es:'🧪 ¡Entendido! Al test',fr:'🧪 Compris ! Au test',zh:'🧪 明白了！去测试'},
+ lessonOf:{ru:'Урок',en:'Lesson',es:'Lección',fr:'Leçon',zh:'课'},
+ quizT:{ru:'🧪 Тест: какое это семейство? (16 вариантов, без подсказок)',en:'🧪 Test: which family is this cat? (16 options, no hints)',es:'🧪 Test: ¿qué familia es? (16 opciones, sin pistas)',fr:'🧪 Test : quelle famille ? (16 options, sans indices)',zh:'🧪 测试：这是哪个家族？（16 选项，无提示）'},
  qOf:{ru:'Вопрос',en:'Question',es:'Pregunta',fr:'Question',zh:'题目'},
- result:{ru:'Результат:',en:'Result:',es:'Resultado:',fr:'Résultat :',zh:'结果：'},
- gradT:{ru:'🎓 Поздравляем! Ты выпускник QFTM',en:'🎓 Congrats! QFTM Graduate',es:'🎓 ¡Felicidades!',fr:'🎓 Félicitations !',zh:'🎓 恭喜毕业！'},
- gradD:{ru:'Фон «Студент» разблокирован.',en:'“Student” background unlocked.',es:'Fondo desbloqueado.',fr:'Fond débloqué.',zh:'背景已解锁。'},
- apply:{ru:'🎨 Включить фон «Студент»',en:'🎨 Apply “Student” BG',es:'🎨 Aplicar fondo',fr:'🎨 Activer le fond',zh:'🎨 启用背景'},
- close:{ru:'Закрыть',en:'Close',es:'Cerrar',fr:'Fermer',zh:'关闭'},
- l1t:{ru:'Урок 1 · Код: 1024 типа',en:'Lesson 1 · Code: 1024 types',es:'Lección 1',fr:'Leçon 1',zh:'第1课'},
- l2t:{ru:'Урок 2 · Анатомия кота',en:'Lesson 2 · Cat anatomy',es:'Lección 2',fr:'Leçon 2',zh:'第2课'},
- l3t:{ru:'Урок 3 · UF-6 / EDC-3',en:'Lesson 3 · UF-6 / EDC-3',es:'Lección 3',fr:'Leçon 3',zh:'第3课'},
- l4t:{ru:'Урок 4 · UF-7…UF-10',en:'Lesson 4 · UF-7…UF-10',es:'Lección 4',fr:'Leçon 4',zh:'第4课'},
- l5t:{ru:'Урок 5 · 167 триллионов',en:'Lesson 5 · 167 trillion',es:'Lección 5',fr:'Leçon 5',zh:'第5课'}
+ ok:{ru:'✅ Верно!',en:'✅ Correct!',es:'✅ ¡Correcto!',fr:'✅ Correct !',zh:'✅ 正确！'},
+ bad:{ru:'❌ Ошибка. Правильный ответ:',en:'❌ Wrong. Correct answer:',es:'❌ Error. Respuesta correcta:',fr:'❌ Erreur. Bonne réponse :',zh:'❌ 错误。正确答案：'},
+ res:{ru:'Результат теста:',en:'Test result:',es:'Resultado del test:',fr:'Résultat du test :',zh:'测试成绩：'},
+ retry:{ru:'🔁 Пройти тест ещё раз',en:'🔁 Retry the test',es:'🔁 Reintentar el test',fr:'🔁 Réessayer le test',zh:'🔁 重做测试'},
+ cont:{ru:'Продолжить обучение ➡',en:'Continue the course ➡',es:'Continuar el curso ➡',fr:'Continuer le cours ➡',zh:'继续课程 ➡'},
+ gradT:{ru:'🎓 Поздравляем! Ты выпускник QFTM-1024',en:'🎓 Congratulations! You are a QFTM-1024 graduate',es:'🎓 ¡Felicidades! Eres graduado de QFTM-1024',fr:'🎓 Félicitations ! Vous êtes diplômé QFTM-1024',zh:'🎓 恭喜！你已成为 QFTM-1024 毕业生'},
+ gradD:{ru:'Курс пройден полностью. Твой результат сохранён.',en:'Course fully completed. Your score is saved.',es:'Curso completado. Tu puntuación queda guardada.',fr:'Cours terminé. Votre score est enregistré.',zh:'课程全部完成，成绩已保存。'},
+ close:{ru:'Закрыть',en:'Close',es:'Cerrar',fr:'Fermer',zh:'关闭'}
 };
-var B={
+
+var LES={
  l1:{
-  ru:'Код типа — это <b>5 букв</b>, например <code>DHCW-R</code>. Каждая буква — одна из 4 зон шкалы Big Five (от 0 до 100):<br><br>1️⃣ <b>Экстраверсия (E)</b>: <code>I</code> (0–24) · <code>D</code> (25–49) · <code>A</code> (50–74) · <code>E</code> (75–100)<br>2️⃣ <b>Открытость (O)</b>: <code>S</code> (0–24) · <code>M</code> (25–49) · <code>H</code> (50–74) · <code>N</code> (75–100)<br>3️⃣ <b>Доброжелательность (A)</b>: <code>T</code> (0–24) · <code>L</code> (25–49) · <code>C</code> (50–74) · <code>F</code> (75–100)<br>4️⃣ <b>Добросовестность (C)</b>: <code>W</code> (0–24) · <code>P</code> (25–49) · <code>U</code> (50–74) · <code>J</code> (75–100)<br>5️⃣ <b>Нейротизм (N)</b> (после дефиса): <code>B</code> (0–24) · <code>R</code> (25–49) · <code>Z</code> (50–74) · <code>V</code> (75–100)<br><br>🔢 <b>Математика:</b> 4 × 4 × 4 × 4 × 4 = <b>1024 уникальных профиля</b>.<br>Первые 4 буквы образуют <b>16 семейств (MBTI)</b>: I/D→I, A/E→E; S/M→S, H/N→N; T/L→T, C/F→F; W/P→P, U/J→J. В каждом семействе ровно 64 типа.',
-  en:'A type code consists of <b>5 letters</b>, e.g., <code>DHCW-R</code>. Each letter represents one of 4 zones on a Big Five scale (0 to 100):<br><br>1️⃣ <b>Extraversion (E)</b>: <code>I</code> (0–24) · <code>D</code> (25–49) · <code>A</code> (50–74) · <code>E</code> (75–100)<br>2️⃣ <b>Openness (O)</b>: <code>S</code> · <code>M</code> · <code>H</code> · <code>N</code><br>3️⃣ <b>Agreeableness (A)</b>: <code>T</code> · <code>L</code> · <code>C</code> · <code>F</code><br>4️⃣ <b>Conscientiousness (C)</b>: <code>W</code> · <code>P</code> · <code>U</code> · <code>J</code><br>5️⃣ <b>Neuroticism (N)</b> (after dash): <code>B</code> · <code>R</code> · <code>Z</code> · <code>V</code><br><br>🔢 <b>Math:</b> 4 × 4 × 4 × 4 × 4 = <b>1024 unique profiles</b>.<br>The first 4 letters form <b>16 families (MBTI)</b>: I/D→I, A/E→E; S/M→S, H/N→N; T/L→T, C/F→F; W/P→P, U/J→J. Each family contains exactly 64 types.',
-  es:'El código tiene <b>5 letras</b> (ej. <code>DHCW-R</code>): E=<code>I D A E</code>, O=<code>S M H N</code>, A=<code>T L C F</code>, C=<code>W P U J</code>, N=<code>B R Z V</code> (zonas de 0–24 a 75–100).<br>🔢 4⁵ = <b>1024 tipos</b> agrupados en <b>16 familias MBTI</b> (64 tipos cada una).',
-  fr:'Le code comporte <b>5 lettres</b> (ex. <code>DHCW-R</code>) : E=<code>I D A E</code>, O=<code>S M H N</code>, A=<code>T L C F</code>, C=<code>W P U J</code>, N=<code>B R Z V</code> (zones de 0–24 à 75–100).<br>🔢 4⁵ = <b>1024 types</b> regroupés en <b>16 familles MBTI</b> (64 types chacune).',
-  zh:'类型代码由 <b>5 个字母</b>组成（如 <code>DHCW-R</code>）：E=<code>I D A E</code>、O=<code>S M H N</code>、A=<code>T L C F</code>、C=<code>W P U J</code>、N=<code>B R Z V</code>（区间 0–24 至 75–100）。<br>🔢 4⁵ = <b>1024 种类型</b>，归入 <b>16 个 MBTI 家族</b>（每族 64 型）。'
+  t:{ru:'Урок 1 · Как читается код: 1024 типа и 16 семейств',en:'Lesson 1 · Reading the code: 1024 types & 16 families',es:'Lección 1 · El código: 1024 tipos y 16 familias',fr:'Leçon 1 · Lire le code : 1024 types et 16 familles',zh:'第 1 课 · 代码读法：1024 类型与 16 家族'},
+  d:{
+   ru:'Код типа состоит из <b>5 букв</b>: 4 буквы зон + 1 буква нейротизма после дефиса. Пример: <code>DHCW-R</code>.<br><br>Каждая шкала Big Five (0–100) делится на <b>4 зоны</b>: 0–24, 25–49, 50–74, 75–100.<br><br>1️⃣ <b>Экстраверсия (E)</b>: <code>I</code> (0–24) · <code>D</code> (25–49) · <code>A</code> (50–74) · <code>E</code> (75–100)<br>2️⃣ <b>Открытость (O)</b>: <code>S</code> · <code>M</code> · <code>H</code> · <code>N</code><br>3️⃣ <b>Доброжелательность (A)</b>: <code>T</code> · <code>L</code> · <code>C</code> · <code>F</code><br>4️⃣ <b>Добросовестность (C)</b>: <code>W</code> · <code>P</code> · <code>U</code> · <code>J</code><br>5️⃣ <b>Нейротизм (N)</b>: <code>B</code> · <code>R</code> · <code>Z</code> · <code>V</code><br><br>🔢 Комбинаций: 4×4×4×4×4 = <b>1024 типа</b>.<br><br>👪 <b>Семейство (MBTI)</b> получается из первых 4 букв: <code>I/D→I</code>, <code>A/E→E</code>; <code>S/M→S</code>, <code>H/N→N</code>; <code>T/L→T</code>, <code>C/F→F</code>; <code>W/P→P</code>, <code>U/J→J</code>. Пример: <code>DHCW</code> → I+N+F+P = <b>INFP</b>. Всего <b>16 семейств</b>, в каждом по 64 типа (1024 ÷ 16).',
+   en:'A type code has <b>5 letters</b>: 4 zone letters + 1 neuroticism letter after the dash. Example: <code>DHCW-R</code>.<br><br>Each Big Five scale (0–100) is split into <b>4 zones</b>: 0–24, 25–49, 50–74, 75–100.<br><br>1️⃣ <b>Extraversion (E)</b>: <code>I</code> (0–24) · <code>D</code> (25–49) · <code>A</code> (50–74) · <code>E</code> (75–100)<br>2️⃣ <b>Openness (O)</b>: <code>S</code> · <code>M</code> · <code>H</code> · <code>N</code><br>3️⃣ <b>Agreeableness (A)</b>: <code>T</code> · <code>L</code> · <code>C</code> · <code>F</code><br>4️⃣ <b>Conscientiousness (C)</b>: <code>W</code> · <code>P</code> · <code>U</code> · <code>J</code><br>5️⃣ <b>Neuroticism (N)</b>: <code>B</code> · <code>R</code> · <code>Z</code> · <code>V</code><br><br>🔢 4×4×4×4×4 = <b>1024 types</b>.<br><br>👪 The <b>family (MBTI)</b> comes from the first 4 letters: <code>I/D→I</code>, <code>A/E→E</code>; <code>S/M→S</code>, <code>H/N→N</code>; <code>T/L→T</code>, <code>C/F→F</code>; <code>W/P→P</code>, <code>U/J→J</code>. Example: <code>DHCW</code> → <b>INFP</b>. 16 families × 64 types = 1024.',
+   es:'El código tiene <b>5 letras</b> (ej. <code>DHCW-R</code>): 4 zonas + neuroticismo tras el guion. Cada escala (0–100) se divide en 4 zonas: 0–24, 25–49, 50–74, 75–100.<br>E=<code>I D A E</code> · O=<code>S M H N</code> · A=<code>T L C F</code> · C=<code>W P U J</code> · N=<code>B R Z V</code>.<br>🔢 4⁵ = <b>1024 tipos</b>. 👪 Familia: I/D→I, A/E→E; S/M→S, H/N→N; T/L→T, C/F→F; W/P→P, U/J→J. Ej.: <code>DHCW</code> → <b>INFP</b>. 16 familias × 64 tipos = 1024.',
+   fr:'Le code comporte <b>5 lettres</b> (ex. <code>DHCW-R</code>) : 4 zones + névrosisme après le tiret. Chaque échelle (0–100) a 4 zones : 0–24, 25–49, 50–74, 75–100.<br>E=<code>I D A E</code> · O=<code>S M H N</code> · A=<code>T L C F</code> · C=<code>W P U J</code> · N=<code>B R Z V</code>.<br>🔢 4⁵ = <b>1024 types</b>. 👪 Famille : I/D→I, A/E→E ; S/M→S, H/N→N ; T/L→T, C/F→F ; W/P→P, U/J→J. Ex. : <code>DHCW</code> → <b>INFP</b>. 16 familles × 64 types.',
+   zh:'类型代码由 <b>5 个字母</b>组成（如 <code>DHCW-R</code>）：4 个区域字母 + 连字符后 1 个神经质字母。每个量表 (0–100) 分 4 区：0–24、25–49、50–74、75–100。<br>E=<code>I D A E</code> · O=<code>S M H N</code> · A=<code>T L C F</code> · C=<code>W P U J</code> · N=<code>B R Z V</code>。<br>🔢 4⁵ = <b>1024 类型</b>。👪 家族：I/D→I、A/E→E；S/M→S、H/N→N；T/L→T、C/F→F；W/P→P、U/J→J。例：<code>DHCW</code> → <b>INFP</b>。16 家族 × 64 类型。'
+  }
  },
  l2:{
-  ru:'Кот — это визуальная карта твоего профиля. Запомни соответствия:<br><br>🎨 <b>Цвет шерсти</b> = точный код типа (оттенок и светлота).<br>🏠 <b>Фон (Сцена)</b> = Добросовестность (C): <code>W</code>=море · <code>P</code>=лес · <code>U</code>=дом · <code>J</code>=офис.<br>👂 <b>Уши и хвост</b> = Экстраверсия (E): <code>I/D</code> — прижаты/спираль · <code>A/E</code> — стоят торчком/трубой.<br>👀 <b>Глаза</b> = Доброжелательность (A): <code>T/L</code> — узкие/спокойные · <code>C/F</code> — большие/сердечки.<br>😺 <b>Мордочка</b> = Нейротизм (N): <code>B/R</code> — улыбка/спокойствие · <code>Z/V</code> — тревога/гримаса.<br>🍎 <b>Предмет в лапах</b> = Открытость (O): <code>S</code>=монета · <code>M</code>=яблоко · <code>H</code>=книга · <code>N</code>=луна.<br><br>Сейчас проверим, как ты усвоил: 5 котов <b>без кода и подсказок</b> — угадай их семейство из 16 вариантов!',
-  en:'The cat is a visual map of your profile. Memorize the mappings:<br><br>🎨 <b>Fur color</b> = exact type code (hue and lightness).<br>🏠 <b>Background (Scene)</b> = Conscientiousness (C): <code>W</code>=sea · <code>P</code>=forest · <code>U</code>=home · <code>J</code>=office.<br>👂 <b>Ears and tail</b> = Extraversion (E): <code>I/D</code> flat/spiral · <code>A/E</code> up/trumpet.<br>👀 <b>Eyes</b> = Agreeableness (A): <code>T/L</code> narrow/calm · <code>C/F</code> big/hearts.<br>😺 <b>Face</b> = Neuroticism (N): <code>B/R</code> smile/calm · <code>Z/V</code> anxious/grimace.<br>🍎 <b>Object in paws</b> = Openness (O): <code>S</code>=coin · <code>M</code>=apple · <code>H</code>=book · <code>N</code>=moon.<br><br>Let\'s test your knowledge: 5 cats <b>with no code or hints</b> — guess their family out of 16 options!',
-  es:'El gato es un mapa visual de tu perfil:<br>🎨 color=código · 🏠 fondo=C (W mar/P bosque/U casa/J oficina) · 👂 orejas/cola=E (I/D pegadas, A/E erguidas) · 👀 ojos=A (T/L estrechos, C/F corazones) · 😺 cara=N (B/R sonrisa, Z/V ansiedad) · 🍎 objeto=O (S moneda/M manzana/H libro/N luna).<br>Ahora el test: 5 gatos <b>sin código</b> — ¡adivina la familia entre 16!',
-  fr:'Le chat est une carte visuelle de votre profil :<br>🎨 couleur=code · 🏠 fond=C (W mer/P forêt/U maison/J bureau) · 👂 oreilles/queue=E (I/D baissées, A/E dressées) · 👀 yeux=A (T/L fins, C/F cœurs) · 😺 visage=N (B/R sourire, Z/V anxiété) · 🍎 objet=O (S pièce/M pomme/H livre/N lune).<br>Testons : 5 chats <b>sans code</b> — devinez la famille parmi 16 !',
-  zh:'猫是你档案的视觉地图：<br>🎨 毛色=代码 · 🏠 背景=C（W海/P林/U家/J办公室）· 👂 耳/尾=E（I/D贴/卷，A/E立/直）· 👀 眼=A（T/L细，C/F爱心）· 😺 脸=N（B/R微笑，Z/V焦虑）· 🍎 物品=O（S硬币/M苹果/H书/N月亮）。<br>测试：5 只<b>无代码</b>的猫——从 16 个家族中猜！'
+  t:{ru:'Урок 2 · Анатомия кота: какая деталь что значит',en:'Lesson 2 · Cat anatomy: which detail means what',es:'Lección 2 · Anatomía del gato',fr:'Leçon 2 · Anatomie du chat',zh:'第 2 课 · 猫的解剖学'},
+  d:{
+   ru:'Кот — это визуальная карта профиля. Ровно <b>6 признаков</b>:<br><br>🎨 <b>Цвет шерсти</b> = точный код типа (оттенок = номер типа из 1024, светлота = нейротизм).<br>🏠 <b>Фон-сцена</b> = Добросовестность (C): <code>W</code> море · <code>P</code> лес · <code>U</code> дом · <code>J</code> офис.<br>👂 <b>Уши и хвост</b> = Экстраверсия (E): <code>I/D</code> уши прижаты + хвост-спираль · <code>A/E</code> уши торчком + хвост трубой.<br>👀 <b>Глаза</b> = Доброжелательность (A): <code>T/L</code> узкий прищур · <code>C/F</code> круглые глаза / сердечки.<br>😺 <b>Рот и брови</b> = Нейротизм (N): <code>B/R</code> спокойная улыбка · <code>Z/V</code> тревожная гримаса.<br>🍎 <b>Предмет рядом</b> = Открытость (O): <code>S</code> монета · <code>M</code> яблоко · <code>H</code> книга · <code>N</code> луна.<br><br>💡 В тесте кот показан <b>без кода и без подписей</b> — читай только визуал: фон → C, уши → E, глаза → A, рот → N, предмет → O. Это и есть семейство.',
+   en:'The cat is a visual map of the profile. Exactly <b>6 features</b>:<br><br>🎨 <b>Fur color</b> = exact type code (hue = type number out of 1024, lightness = neuroticism).<br>🏠 <b>Background scene</b> = Conscientiousness (C): <code>W</code> sea · <code>P</code> forest · <code>U</code> home · <code>J</code> office.<br>👂 <b>Ears & tail</b> = Extraversion (E): <code>I/D</code> flat ears + spiral tail · <code>A/E</code> upright ears + trumpet tail.<br>👀 <b>Eyes</b> = Agreeableness (A): <code>T/L</code> narrow squint · <code>C/F</code> round / heart eyes.<br>😺 <b>Mouth & brows</b> = Neuroticism (N): <code>B/R</code> calm smile · <code>Z/V</code> anxious grimace.<br>🍎 <b>Object nearby</b> = Openness (O): <code>S</code> coin · <code>M</code> apple · <code>H</code> book · <code>N</code> moon.<br><br>💡 In the test the cat is shown <b>without code or labels</b> — read visuals only: background→C, ears→E, eyes→A, mouth→N, object→O. That gives you the family.',
+   es:'El gato es un mapa visual con <b>6 rasgos</b>: 🎨 color=código exacto · 🏠 fondo=C (<code>W</code> mar, <code>P</code> bosque, <code>U</code> casa, <code>J</code> oficina) · 👂 orejas/cola=E (<code>I/D</code> bajas/espiral, <code>A/E</code> erguidas) · 👀 ojos=A (<code>T/L</code> estrechos, <code>C/F</code> corazones) · 😺 boca=N (<code>B/R</code> sonrisa, <code>Z/V</code> ansiedad) · 🍎 objeto=O (<code>S</code> moneda, <code>M</code> manzana, <code>H</code> libro, <code>N</code> luna).<br>💡 En el test el gato sale <b>sin código</b>: fondo→C, orejas→E, ojos→A, boca→N, objeto→O.',
+   fr:'Le chat est une carte visuelle à <b>6 traits</b> : 🎨 couleur=code exact · 🏠 fond=C (<code>W</code> mer, <code>P</code> forêt, <code>U</code> maison, <code>J</code> bureau) · 👂 oreilles/queue=E (<code>I/D</code> basses/spirale, <code>A/E</code> dressées) · 👀 yeux=A (<code>T/L</code> plissés, <code>C/F</code> cœurs) · 😺 bouche=N (<code>B/R</code> sourire, <code>Z/V</code> anxieux) · 🍎 objet=O (<code>S</code> pièce, <code>M</code> pomme, <code>H</code> livre, <code>N</code> lune).<br>💡 Au test le chat est <b>sans code</b> : fond→C, oreilles→E, yeux→A, bouche→N, objet→O.',
+   zh:'猫是视觉地图，共 <b>6 个特征</b>：🎨 毛色=精确代码 · 🏠 背景=C（<code>W</code>海、<code>P</code>林、<code>U</code>家、<code>J</code>办公室）· 👂 耳/尾=E（<code>I/D</code>垂耳/螺旋尾、<code>A/E</code>立耳）· 👀 眼=A（<code>T/L</code>细眼、<code>C/F</code>爱心眼）· 😺 嘴=N（<code>B/R</code>微笑、<code>Z/V</code>焦虑）· 🍎 物品=O（<code>S</code>硬币、<code>M</code>苹果、<code>H</code>书、<code>N</code>月亮）。<br>💡 测试中猫<b>无代码</b>：背景→C、耳→E、眼→A、嘴→N、物品→O。'
+  }
  },
  l3:{
-  ru:'EDC-3 (UF-6) — это <b>стек из 11 жизненных приоритетов</b>, показывающий, куда уходит твоя энергия:<br><br><code>SP</code>=Партнёр · <code>CH</code>=Дети · <code>SX</code>=Секс · <code>HO</code>=Дом · <code>PA</code>=Родители · <code>GR</code>=Рост · <code>BD</code>=Тело · <code>MN</code>=Деньги · <code>CA</code>=Карьера · <code>FR</code>=Друзья · <code>ST</code>=Статус.<br><br>В совместимости стеки пары сравниваются по 6 зонам важности. Если у обоих <code>SP</code> (Партнёр) стоит на 1-м месте — это даёт огромный бонус (+30 баллов). Если <code>CH</code> (Дети) в ядре у одного и в красной зоне у другого — это конфликт. Формула UF-6 корректирует базовый балл: <code>(QCI + 0.5·UF-6)/1.5</code>.',
-  en:'EDC-3 (UF-6) is an <b>11-item priority stack</b> showing where your energy goes:<br><br><code>SP</code>=Partner · <code>CH</code>=Children · <code>SX</code>=Sex · <code>HO</code>=Home · <code>PA</code>=Parents · <code>GR</code>=Growth · <code>BD</code>=Body · <code>MN</code>=Money · <code>CA</code>=Career · <code>FR</code>=Friends · <code>ST</code>=Status.<br><br>In compatibility, the couple\'s stacks are compared across 6 importance zones. If both have <code>SP</code> (Partner) at rank 1 — it gives a huge bonus (+30 points). If <code>CH</code> (Children) is in the core for one and in the red zone for the other — it\'s a conflict. The UF-6 formula adjusts the base score: <code>(QCI + 0.5·UF-6)/1.5</code>.',
-  es:'EDC-3 (UF-6): pila de <b>11 prioridades</b> (SP=Pareja, CH=Hijos, SX=Sexo, CA=Carrera...). Se comparan 6 zonas; si SP es el primero en ambos = +30 puntos. Fórmula final: (QCI+0.5·UF-6)/1.5.',
-  fr:'EDC-3 (UF-6) : pile de <b>11 priorités</b> (SP=Partenaire, CH=Enfants, SX=Sexe, CA=Carrière...). 6 zones comparées ; si SP est 1er chez les deux = +30 points. Formule finale : (QCI+0.5·UF-6)/1.5.',
-  zh:'EDC-3 (UF-6)：<b>11 项优先级堆栈</b>（SP=伴侣，CH=孩子，SX=性，CA=事业...）。比较 6 个区域；如果双方 SP 都是第一 = +30 分。最终公式：(QCI+0.5·UF-6)/1.5。'
+  t:{ru:'Урок 3 · UF-6 / EDC-3: стек жизненных приоритетов',en:'Lesson 3 · UF-6 / EDC-3: the life-priority stack',es:'Lección 3 · UF-6 / EDC-3: prioridades vitales',fr:'Leçon 3 · UF-6 / EDC-3 : priorités de vie',zh:'第 3 课 · UF-6 / EDC-3：生活优先级堆栈'},
+  d:{
+   ru:'EDC-3 — это <b>стек из 11 приоритетов</b>: куда реально уходит твоя энергия.<br><code>SP</code> партнёр · <code>SX</code> секс · <code>HO</code> дом · <code>PA</code> родители · <code>GR</code> рост · <code>BD</code> тело · <code>MN</code> деньги · <code>CA</code> карьера · <code>FR</code> друзья · <code>ST</code> статус · <code>CH</code> дети.<br><br>Порядок = важность: места 1–3 — «ядро», места 9–11 — «красная зона». В паре стеки сравниваются по 6 зонам совпадения.<br>✅ Если оба ставят <code>SP</code> на 1-е место — бонус <b>+30</b>. Приоритет <code>CH</code> (дети) учитывается с весом ×2.<br>🧮 Итог совместимости с UF-6: <code>(QCI + 0.5 × UF-6) ÷ 1.5</code>.',
+   en:'EDC-3 is an <b>11-item priority stack</b>: where your energy really goes.<br><code>SP</code> partner · <code>SX</code> sex · <code>HO</code> home · <code>PA</code> parents · <code>GR</code> growth · <code>BD</code> body · <code>MN</code> money · <code>CA</code> career · <code>FR</code> friends · <code>ST</code> status · <code>CH</code> children.<br><br>Order = importance: ranks 1–3 are the “core”, ranks 9–11 the “red zone”. Couple stacks are compared across 6 match zones.<br>✅ Both putting <code>SP</code> first gives <b>+30</b>. <code>CH</code> (children) weighs ×2.<br>🧮 Compatibility with UF-6: <code>(QCI + 0.5 × UF-6) ÷ 1.5</code>.',
+   es:'EDC-3 es una <b>pila de 11 prioridades</b>: <code>SP</code> pareja, <code>SX</code> sexo, <code>HO</code> hogar, <code>PA</code> padres, <code>GR</code> crecimiento, <code>BD</code> cuerpo, <code>MN</code> dinero, <code>CA</code> carrera, <code>FR</code> amigos, <code>ST</code> estatus, <code>CH</code> hijos. Lugares 1–3 = núcleo; 9–11 = zona roja. SP primero en ambos = +30; CH ×2. Final: (QCI + 0.5×UF-6) ÷ 1.5.',
+   fr:'EDC-3 est une <b>pile de 11 priorités</b> : <code>SP</code> partenaire, <code>SX</code> sexe, <code>HO</code> maison, <code>PA</code> parents, <code>GR</code> croissance, <code>BD</code> corps, <code>MN</code> argent, <code>CA</code> carrière, <code>FR</code> amis, <code>ST</code> statut, <code>CH</code> enfants. Rangs 1–3 = noyau ; 9–11 = zone rouge. SP 1er chez les deux = +30 ; CH ×2. Final : (QCI + 0.5×UF-6) ÷ 1.5.',
+   zh:'EDC-3 是 <b>11 项优先级堆栈</b>：<code>SP</code>伴侣、<code>SX</code>性、<code>HO</code>家、<code>PA</code>父母、<code>GR</code>成长、<code>BD</code>身体、<code>MN</code>金钱、<code>CA</code>事业、<code>FR</code>朋友、<code>ST</code>地位、<code>CH</code>孩子。第 1–3 位=核心，9–11 位=红区。双方 SP 第一=+30；CH 权重×2。最终：(QCI + 0.5×UF-6) ÷ 1.5。'
+  }
  },
  l4:{
-  ru:'Четыре дополнительные формулы уточняют базовый индекс совместимости (QCI):<br><br>❤️ <b>UF-7 · ATT (Привязанность)</b> — 16 подтипов (SE/PR/DS/FE × уровни 1–4). Показывает, насколько надёжна ваша эмоциональная база.<br>🏠 <b>UF-8 · HAB (Быт)</b> — совпадение повседневных привычек (храп, алкоголь, уборка, финансы). Каждый фактор имеет вес важности от 0 до 4.<br>🔥 <b>UF-9 · LOP (Тепло)</b> — баланс тепла <i>к партнёру</i> против тепла к остальному миру (код вида <code>F-LA-1</code>).<br>🙏 <b>UF-10 · ARKL (Благодарность)</b> — 4 типа (ARL/RKL/KLP/LFC): умение пары ценить то, что есть, а не фокусироваться на недостатках.',
-  en:'Four additional formulas refine the base compatibility index (QCI):<br><br>❤️ <b>UF-7 · ATT (Attachment)</b> — 16 subtypes (SE/PR/DS/FE × levels 1–4). Shows how secure your emotional base is.<br>🏠 <b>UF-8 · HAB (Habits)</b> — matching daily habits (snoring, alcohol, tidiness, finances). Each factor has an importance weight from 0 to 4.<br>🔥 <b>UF-9 · LOP (Warmth)</b> — balance of warmth <i>to the partner</i> vs. warmth to the rest of the world (code like <code>F-LA-1</code>).<br>🙏 <b>UF-10 · ARKL (Gratitude)</b> — 4 types (ARL/RKL/KLP/LFC): the couple\'s ability to appreciate what they have rather than focusing on flaws.',
-  es:'Cuatro fórmulas adicionales ajustan el QCI base:<br>❤️ UF-7 ATT (apego, 16 subtipos) · 🏠 UF-8 HAB (hábitos diarios, peso 0-4) · 🔥 UF-9 LOP (calidez hacia la pareja vs. el mundo) · 🙏 UF-10 ARKL (gratitud, 4 tipos).',
-  fr:'Quatre formules supplémentaires ajustent le QCI de base :<br>❤️ UF-7 ATT (attachement, 16 sous-types) · 🏠 UF-8 HAB (habitudes quotidiennes, poids 0-4) · 🔥 UF-9 LOP (chaleur envers le partenaire vs. le monde) · 🙏 UF-10 ARKL (gratitude, 4 types).',
-  zh:'四个额外公式调整基础 QCI：<br>❤️ UF-7 ATT（依恋，16 亚型）· 🏠 UF-8 HAB（日常习惯，权重 0-4）· 🔥 UF-9 LOP（对伴侣 vs 对世界的温暖）· 🙏 UF-10 ARKL（感恩，4 种类型）。'
+  t:{ru:'Урок 4 · UF-7…UF-10: глубина отношений',en:'Lesson 4 · UF-7…UF-10: relationship depth',es:'Lección 4 · UF-7…UF-10: profundidad',fr:'Leçon 4 · UF-7…UF-10 : profondeur',zh:'第 4 课 · UF-7…UF-10：关系深度'},
+  d:{
+   ru:'Четыре формулы уточняют базовый QCI (каждая даёт дельту ±очки):<br><br>❤️ <b>UF-7 · ATT</b> — привязанность: 4 стиля (SE надёжный, PR тревожный, DS избегающий, FE страхующий) × 4 уровня = <b>16 подтипов</b> (напр. <code>SE-4</code>).<br>🏠 <b>UF-8 · HAB</b> — быт: привычки пары (храп, алкоголь, уборка, деньги…), у каждой важность 0–4; совпадения = бонус, конфликты = штраф.<br>🔥 <b>UF-9 · LOP</b> — тепло <i>именно к партнёру</i> против тепла к миру: код вида <code>F-LA-1</code> (источник + адресат + уровень).<br>🙏 <b>UF-10 · ARKL</b> — индекс благодарности: 4 типа (<code>ARL</code>, <code>RKL</code>, <code>KLP</code>, <code>LFC</code>) — умение ценить то, что есть.',
+   en:'Four formulas refine the base QCI (each adds a ±delta):<br><br>❤️ <b>UF-7 · ATT</b> — attachment: 4 styles (SE secure, PR preoccupied, DS dismissing, FE fearful) × 4 levels = <b>16 subtypes</b> (e.g. <code>SE-4</code>).<br>🏠 <b>UF-8 · HAB</b> — daily life: couple habits (snoring, alcohol, tidiness, money…), each with importance 0–4; matches = bonus, clashes = penalty.<br>🔥 <b>UF-9 · LOP</b> — warmth <i>to the partner</i> vs to the world: code like <code>F-LA-1</code> (source + target + level).<br>🙏 <b>UF-10 · ARKL</b> — gratitude index: 4 types (<code>ARL</code>, <code>RKL</code>, <code>KLP</code>, <code>LFC</code>).',
+   es:'Cuatro fórmulas ajustan el QCI base: ❤️ UF-7 ATT = apego (16 subtipos, ej. <code>SE-4</code>) · 🏠 UF-8 HAB = hábitos (importancia 0–4) · 🔥 UF-9 LOP = calidez hacia la pareja (<code>F-LA-1</code>) · 🙏 UF-10 ARKL = gratitud (<code>ARL/RKL/KLP/LFC</code>).',
+   fr:'Quatre formules affinent le QCI : ❤️ UF-7 ATT = attachement (16 sous-types, ex. <code>SE-4</code>) · 🏠 UF-8 HAB = habitudes (importance 0–4) · 🔥 UF-9 LOP = chaleur vers le partenaire (<code>F-LA-1</code>) · 🙏 UF-10 ARKL = gratitude (<code>ARL/RKL/KLP/LFC</code>).',
+   zh:'四个公式修正基础 QCI：❤️ UF-7 ATT=依恋（16 亚型，如 <code>SE-4</code>）· 🏠 UF-8 HAB=生活习惯（重要性 0–4）· 🔥 UF-9 LOP=对伴侣的温暖（<code>F-LA-1</code>）· 🙏 UF-10 ARKL=感恩（<code>ARL/RKL/KLP/LFC</code>）。'
+  }
  },
  l5:{
-  ru:'Твоя полная запись личности (Full Stack) выглядит так:<br><code>DHCW-R * SP/HO/PA/SX/GR/BD/MN/CA/FR/ST/CH * SE-4 * F-LA-1 * KLP</code><br><br>Это 5 независимых слоёв:<br>1) Тип Big Five — <b>1024</b> варианта<br>2) Стек приоритетов EDC — <b>11! = 39 916 800</b> перестановок<br>3) Привязанность ATT — <b>16</b> подтипов<br>4) Тепло LOP — <b>64</b> подтипа<br>5) Благодарность ARKL — <b>4</b> типа<br><br>Перемножаем всё вместе: 1024 × 39 916 800 × 16 × 64 × 4 = <b>167 385 497 600 000</b>.<br>Это более <b>167 триллионов</b> уникальных комбинаций. Ты — абсолютно уникален, второго такого человека в истории не было и не будет.',
-  en:'Your full identity record (Full Stack) looks like this:<br><code>DHCW-R * SP/HO/PA/SX/GR/BD/MN/CA/FR/ST/CH * SE-4 * F-LA-1 * KLP</code><br><br>These are 5 independent layers:<br>1) Big Five Type — <b>1024</b> variants<br>2) EDC Priority Stack — <b>11! = 39,916,800</b> permutations<br>3) Attachment ATT — <b>16</b> subtypes<br>4) Warmth LOP — <b>64</b> subtypes<br>5) Gratitude ARKL — <b>4</b> types<br><br>Multiplying it all together: 1024 × 39,916,800 × 16 × 64 × 4 = <b>167,385,497,600,000</b>.<br>That is over <b>167 trillion</b> unique combinations. You are absolutely unique; there has never been and never will be another person exactly like you in history.',
-  es:'Registro completo de identidad:<br><code>DHCW-R * SP/HO/… * SE-4 * F-LA-1 * KLP</code><br>5 capas: Tipo (1024) × EDC (39 916 800) × ATT (16) × LOP (64) × ARKL (4) ≈ <b>167 385 497 600 000</b>. ¡Más de 167 billones de combinaciones únicas! Eres absolutamente único.',
-  fr:'Enregistrement complet d\'identité :<br><code>DHCW-R * SP/HO/… * SE-4 * F-LA-1 * KLP</code><br>5 couches : Type (1024) × EDC (39 916 800) × ATT (16) × LOP (64) × ARKL (4) ≈ <b>167 385 497 600 000</b>. Plus de 167 billions de combinaisons uniques ! Vous êtes absolument unique.',
-  zh:'完整的身份记录：<br><code>DHCW-R * SP/HO/… * SE-4 * F-LA-1 * KLP</code><br>5 层：类型 (1024) × EDC (39,916,800) × ATT (16) × LOP (64) × ARKL (4) ≈ <b>167,385,497,600,000</b>。超过 167 万亿种独特组合！你是绝对独一无二的。'
+  t:{ru:'Урок 5 · Полный стек личности: 167 триллионов',en:'Lesson 5 · The full identity stack: 167 trillion',es:'Lección 5 · La pila completa: 167 billones',fr:'Leçon 5 · La pile complète : 167 billions',zh:'第 5 课 · 完整身份堆栈：167 万亿'},
+  d:{
+   ru:'Полная запись личности состоит из <b>5 слоёв</b>:<br><code>DHCW-R * SP/HO/PA/SX/GR/BD/MN/CA/FR/ST/CH * SE-4 * F-LA-1 * KLP</code><br><br>1) Тип Big Five — <b>1024</b> варианта.<br>2) Стек EDC — все перестановки 11 приоритетов: <b>11! = 39 916 800</b>.<br>3) ATT — <b>16</b> подтипов.<br>4) LOP — <b>64</b> подтипа.<br>5) ARKL — <b>4</b> типа.<br><br>🧮 1024 × 39 916 800 × 16 × 64 × 4 = <b>167 385 497 600 000</b> — более <b>167 триллионов</b> уникальных комбинаций. Ровно одна из них — ты.',
+   en:'A full identity record has <b>5 layers</b>:<br><code>DHCW-R * SP/HO/PA/SX/GR/BD/MN/CA/FR/ST/CH * SE-4 * F-LA-1 * KLP</code><br><br>1) Big Five type — <b>1024</b> variants.<br>2) EDC stack — all permutations of 11 priorities: <b>11! = 39,916,800</b>.<br>3) ATT — <b>16</b> subtypes.<br>4) LOP — <b>64</b> subtypes.<br>5) ARKL — <b>4</b> types.<br><br>🧮 1024 × 39,916,800 × 16 × 64 × 4 = <b>167,385,497,600,000</b> — over <b>167 trillion</b> unique combinations. Exactly one of them is you.',
+   es:'Registro completo = <b>5 capas</b>: <code>DHCW-R * SP/HO/… * SE-4 * F-LA-1 * KLP</code>. 1024 × 39 916 800 (11!) × 16 × 64 × 4 = <b>167 385 497 600 000</b>: más de 167 billones de combinaciones. Una sola eres tú.',
+   fr:'Enregistrement complet = <b>5 couches</b> : <code>DHCW-R * SP/HO/… * SE-4 * F-LA-1 * KLP</code>. 1024 × 39 916 800 (11!) × 16 × 64 × 4 = <b>167 385 497 600 000</b> : plus de 167 billions de combinaisons. Une seule, c’est vous.',
+   zh:'完整记录 = <b>5 层</b>：<code>DHCW-R * SP/HO/… * SE-4 * F-LA-1 * KLP</code>。1024 × 39 916 800 (11!) × 16 × 64 × 4 = <b>167 385 497 600 000</b>——超过 167 万亿种组合，其中只有一个是你。'
+  }
  }
 };
-var Q3=[{q:{ru:'SP = Партнёр?',en:'SP = Partner?',es:'SP = Pareja?',fr:'SP = Partenaire ?',zh:'SP = 伴侣？'},a:true},{q:{ru:'CH = Карьера?',en:'CH = Career?',es:'CH = Carrera?',fr:'CH = Carrière ?',zh:'CH = 事业？'},a:false},{q:{ru:'SX = Секс?',en:'SX = Sex?',es:'SX = Sexo?',fr:'SX = Sexe ?',zh:'SX = 性？'},a:true}];
-var Q4=[{q:{ru:'UF-7 = Привязанность?',en:'UF-7 = Attachment?',es:'UF-7 = Apego?',fr:'UF-7 = Attachement ?',zh:'UF-7 = 依恋？'},a:true},{q:{ru:'UF-8 = IQ тест?',en:'UF-8 = IQ test?',es:'UF-8 = CI?',fr:'UF-8 = QI ?',zh:'UF-8 = 智商？'},a:false},{q:{ru:'UF-9 = Тепло к партнёру?',en:'UF-9 = Warmth to partner?',es:'UF-9 = Calidez?',fr:'UF-9 = Chaleur ?',zh:'UF-9 = 温暖？'},a:true},{q:{ru:'UF-10 = Благодарность?',en:'UF-10 = Gratitude?',es:'UF-10 = Gratitud?',fr:'UF-10 = Gratitude ?',zh:'UF-10 = 感恩？'},a:true}];
+
 var FAM=['ISTJ','ISFJ','ESTJ','ESFJ','ISTP','ISFP','ESTP','ESFP','INTJ','INTP','ENTJ','ENTP','INFJ','INFP','ENFJ','ENFP'];
 var LET=[['I','D','A','E'],['S','M','H','N'],['T','L','C','F'],['W','P','U','J'],['B','R','Z','V']];
-function famOf(c){return (LET[0].indexOf(c[0])<2?'I':'E')+(LET[1].indexOf(c[1])<2?'S':'N')+(LET[2].indexOf(c[2])<2?'T':'F')+(LET[3].indexOf(c[3])<2?'P':'J');}
 function codeFor(f){function r(n){return Math.floor(Math.random()*n);}return LET[0][(f[0]==='I'?0:2)+r(2)]+LET[1][(f[1]==='S'?0:2)+r(2)]+LET[2][(f[2]==='T'?0:2)+r(2)]+LET[3][(f[3]==='P'?0:2)+r(2)]+'-'+LET[4][r(4)];}
-function cleanCat(code,size){var f=window.QFTM_CATSVG||window.catSVG;if(!f)return '🐱';var svg=f(code,size||200,'');svg=svg.replace(/<text[\s\S]*?<\/text>/g,'');return svg;}
-var STEPS=['l1','drag','l2','quiz','l3','yn3','l4','yn4','l5','final'];
-var st={i:0,quiz:[],qi:0,score:0,lock:false,timers:[]};
+function cleanCat(code,size){
+  var f=window.QFTM_CATSVG;
+  if(!f)return '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:3rem">🐱</div>';
+  var svg=f(code,size||200,'');
+  svg=svg.replace(/<text[\s\S]*?<\/text>/g,'');
+  svg=svg.replace(/<rect[^>]*\by="6"[^>]*\/>/g,'');
+  return svg;
+}
+var STEPS=['l1','l2','quiz','l3','l4','l5','final'];
+var st={i:0,qs:[],qi:0,score:0,lock:false,timers:[]};
 function later(fn,ms){var id=setTimeout(fn,ms);st.timers.push(id);return id;}
-function clearTimers(){st.timers.forEach(clearTimeout);st.timers=[];}
-function ov(){return document.getElementById('acdOverlay');}
-function close(){clearTimers();var o=ov();if(o)o.classList.remove('open');document.body.style.overflow='';}
-function open(){
-  clearTimers();st={i:0,quiz:[],qi:0,score:0,lock:false,timers:[]};
-  for(var i=0;i<5;i++){var f=FAM[Math.floor(Math.random()*16)];st.quiz.push({code:codeFor(f),corr:f});}
-  var o=ov();
-  if(!o){
-    o=document.createElement('div');o.id='acdOverlay';o.className='modal-overlay';
-    o.innerHTML='<div class="modal acd-wrap" style="border:1px solid #ffd93d"><button class="modal-close" id="acdX">✕</button><h2 style="color:#fff;text-align:center;margin:0 0 8px">'+pick(T.btn)+'</h2><div class="acd-reward">'+pick(T.reward)+'</div><div id="acdBody"></div></div>';
-    document.body.appendChild(o);
-    document.getElementById('acdX').onclick=close;
-    o.addEventListener('click',function(e){if(e.target===o)close();});
-  }
-  o.classList.add('open');document.body.style.overflow='hidden';render();
+function clearT(){for(var i=0;i<st.timers.length;i++){clearTimeout(st.timers[i]);}st.timers=[];}
+function ov(){return document.getElementById('acdOv');}
+function body(){var o=ov();return o?o.querySelector('#acdBody'):null;}
+function makeQs(){var qs=[];for(var i=0;i<5;i++){var f=FAM[Math.floor(Math.random()*16)];qs.push({code:codeFor(f),corr:f});}return qs;}
+function ensureOv(){
+  if(ov())return;
+  var d=document.createElement('div');d.id='acdOv';d.className='modal-overlay';
+  d.innerHTML='<div class="modal acd-wrap" style="border:1px solid #ffd93d"><button class="modal-close" id="acdX">✕</button><h2 style="color:#fff;text-align:center;margin:0 0 6px" id="acdH"></h2><div class="acd-sub" id="acdSub"></div><div class="acd-progress"><i id="acdBar"></i></div><div id="acdBody"></div></div>';
+  document.body.appendChild(d);
+  d.querySelector('#acdX').onclick=close;
+  d.addEventListener('click',function(e){if(e.target===d)close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&d.classList.contains('open'))close();});
 }
-function body(){return document.getElementById('acdBody');}
-function lesson(key,titleKey,nextLabel,fn){
-  body().innerHTML='<h3 style="color:#ffd93d;margin:0 0 10px">'+pick(T[titleKey])+'</h3><div class="acd-body">'+pick(B[key])+'</div><div style="text-align:center;margin-top:18px"><button class="btn" id="acdNext">'+nextLabel+'</button></div>';
-  document.getElementById('acdNext').onclick=fn;
-}
-function next(){st.i++;render();}
+function open(){clearT();st.i=0;st.qi=0;st.score=0;st.lock=false;st.qs=makeQs();ensureOv();ov().classList.add('open');document.body.style.overflow='hidden';render();}
+function close(){clearT();var o=ov();if(o)o.classList.remove('open');document.body.style.overflow='';}
+function bar(){var o=ov();if(!o)return;var b=o.querySelector('#acdBar');if(b)b.style.width=Math.round(st.i/(STEPS.length-1)*100)+'%';}
+function lessonIdx(step){return {l1:1,l2:2,l3:3,l4:4,l5:5}[step]||0;}
 function render(){
-  st.lock=false;var step=STEPS[st.i];
-  if(step==='l1')lesson('l1','l1t',pick(T.next),next);
-  else if(step==='drag')renderDrag();
-  else if(step==='l2')lesson('l2','l2t',pick(T.toquiz),next);
-  else if(step==='quiz')renderQuiz();
-  else if(step==='l3')lesson('l3','l3t',pick(T.next),next);
-  else if(step==='yn3')renderYN(Q3);
-  else if(step==='l4')lesson('l4','l4t',pick(T.next),next);
-  else if(step==='yn4')renderYN(Q4);
-  else if(step==='l5')lesson('l5','l5t',pick(T.cont),next);
-  else renderFinal();
+  var b=body();if(!b)return;bar();st.lock=false;
+  var o=ov();o.querySelector('#acdH').textContent=pick(T.btn);o.querySelector('#acdSub').textContent=pick(T.course);
+  var step=STEPS[st.i];
+  if(step==='quiz'){renderQuiz(b);return;}
+  if(step==='final'){renderFinal(b);return;}
+  var les=LES[step];
+  b.innerHTML='<h3 class="acd-t">'+pick(les.t)+'</h3><div class="acd-body">'+pick(les.d)+'</div>'+
+    '<div class="acd-nav"><button class="btn" id="acdNext">'+(step==='l2'?pick(T.toQuiz):pick(T.next))+'</button></div>'+
+    '<div class="acd-step">'+pick(T.lessonOf)+' '+lessonIdx(step)+' / 5</div>';
+  b.querySelector('#acdNext').onclick=function(){st.i++;render();};
 }
-function renderDrag(){
-  var pairs=[{c:'INFJ-Z',f:'INFJ'},{c:'ENFJ-B',f:'ENFJ'},{c:'INFP-R',f:'INFP'},{c:'ENTJ-V',f:'ENTJ'}];
-  var src=pairs.slice().sort(function(){return Math.random()-.5;});
-  var tgt=pairs.slice().sort(function(){return Math.random()-.5;});
-  var h='<div class="acd-body">'+pick(T.dragHint)+'</div><div class="acd-zone"><div class="acd-cols"><div class="acd-col" id="acdSrc">';
-  src.forEach(function(p){h+='<div class="acd-card" draggable="true" data-c="'+p.c+'" data-f="'+p.f+'">'+p.c+'</div>';});
-  h+='</div><div class="acd-col" id="acdTgt">';
-  tgt.forEach(function(p){h+='<div class="acd-drop" data-f="'+p.f+'">'+p.f+'</div>';});
-  h+='</div></div></div><div style="text-align:center;margin-top:14px"><button class="btn" id="acdNext" style="display:none">'+pick(T.next)+'</button></div>';
-  body().innerHTML=h;
-  var sel=null,dragged=null,done=0;
-  function tryMatch(card,zone){
-    if(!card||zone.classList.contains('done'))return;
-    if(card.getAttribute('data-f')===zone.getAttribute('data-f')){
-      zone.classList.add('done');zone.textContent=card.getAttribute('data-c');
-      card.classList.add('done');card.classList.remove('sel');card.setAttribute('draggable','false');
-      done++;if(done===4)document.getElementById('acdNext').style.display='inline-block';
-    }else{card.classList.add('err');later(function(){card.classList.remove('err');},350);}
-    sel=null;
-  }
-  body().querySelectorAll('.acd-card').forEach(function(c){
-    c.addEventListener('dragstart',function(){dragged=c;});
-    c.addEventListener('click',function(){if(c.classList.contains('done'))return;body().querySelectorAll('.acd-card').forEach(function(x){x.classList.remove('sel');});sel=c;c.classList.add('sel');});
-  });
-  body().querySelectorAll('.acd-drop').forEach(function(z){
-    z.addEventListener('dragover',function(e){e.preventDefault();z.classList.add('over');});
-    z.addEventListener('dragleave',function(){z.classList.remove('over');});
-    z.addEventListener('drop',function(e){e.preventDefault();z.classList.remove('over');tryMatch(dragged,z);dragged=null;});
-    z.addEventListener('click',function(){if(sel)tryMatch(sel,z);});
-  });
-  document.getElementById('acdNext').onclick=next;
-}
-function renderQuiz(){
+function renderQuiz(b){
   if(st.qi>=5){
-    body().innerHTML='<h3 style="color:#8fd0f5;text-align:center">'+pick(T.result)+' <span style="color:#ffd93d;font-size:1.6rem">'+st.score+'/5</span></h3><div style="text-align:center;margin-top:16px"><button class="btn" id="acdNext">'+pick(T.cont)+'</button></div>';
-    document.getElementById('acdNext').onclick=next;return;
+    b.innerHTML='<h3 class="acd-t" style="color:#8fd0f5;text-align:center">'+pick(T.res)+' <span style="color:#ffd93d;font-size:1.4rem">'+st.score+' / 5</span></h3>'+
+      '<div class="acd-nav"><button class="btn btn-outline" id="acdRetry">'+pick(T.retry)+'</button><button class="btn" id="acdCont">'+pick(T.cont)+'</button></div>';
+    b.querySelector('#acdRetry').onclick=function(){st.qs=makeQs();st.qi=0;st.score=0;renderQuiz(body());};
+    b.querySelector('#acdCont').onclick=function(){st.i++;render();};
+    return;
   }
-  var q=st.quiz[st.qi];
-  var opts=FAM.slice().sort(function(){return Math.random()-.5;});
-  var h='<h3 style="color:#8fd0f5;margin:0 0 10px">'+pick(T.quizT)+'</h3><div style="color:#888;font-size:.85rem;text-align:center;margin-bottom:8px">'+pick(T.qOf)+' '+(st.qi+1)+'/5</div><div class="acd-qcat">'+cleanCat(q.code,200)+'</div><div class="acd-opts">';
-  opts.forEach(function(o){h+='<button data-f="'+o+'">'+o+'</button>';});
+  var q=st.qs[st.qi];
+  var opts=FAM.slice().sort(function(){return Math.random()-0.5;});
+  var h='<h3 class="acd-t" style="color:#8fd0f5;text-align:center">'+pick(T.quizT)+'</h3>'+
+    '<div class="acd-qno">'+pick(T.qOf)+' '+(st.qi+1)+' / 5</div>'+
+    '<div class="acd-qcat">'+cleanCat(q.code,200)+'</div><div class="acd-opts">';
+  for(var i=0;i<opts.length;i++)h+='<button data-f="'+opts[i]+'">'+opts[i]+'</button>';
   h+='</div><div class="acd-count" id="acdCount"></div>';
-  body().innerHTML=h;
-  body().querySelectorAll('.acd-opts button').forEach(function(b){
-    b.onclick=function(){
+  b.innerHTML=h;
+  var btns=b.querySelectorAll('.acd-opts button');
+  for(var j=0;j<btns.length;j++){(function(btn){
+    btn.onclick=function(){
       if(st.lock)return;st.lock=true;
-      var sel=b.getAttribute('data-f');var ok=sel===q.corr;
-      body().querySelectorAll('.acd-opts button').forEach(function(x){x.disabled=true;});
-      var cb=body().querySelector('[data-f="'+q.corr+'"]');
-      if(ok){b.classList.add('ok');st.score++;}
-      else{b.classList.add('bad');if(cb)cb.classList.add('ok');}
-      var left=4;var cEl=document.getElementById('acdCount');
-      cEl.innerHTML=(ok?pick(T.correct):pick(T.wrongIs)+' <b style="color:#3ddc84">'+q.corr+'</b>')+' · '+left+'…';
-      var iv=setInterval(function(){left--;if(cEl)cEl.innerHTML=(ok?pick(T.correct):pick(T.wrongIs)+' <b style="color:#3ddc84">'+q.corr+'</b>')+' · '+Math.max(left,0)+'…';if(left<=0){clearInterval(iv);st.qi++;st.lock=false;renderQuiz();}},1000);
-      st.timers.push(iv);
+      var sel=btn.getAttribute('data-f');var ok=(sel===q.corr);
+      for(var k=0;k<btns.length;k++)btns[k].disabled=true;
+      var cb=b.querySelector('[data-f="'+q.corr+'"]');
+      var c=document.getElementById('acdCount');
+      if(ok){
+        btn.classList.add('ok');st.score++;
+        if(c)c.textContent=pick(T.ok);
+        later(function(){st.qi++;st.lock=false;renderQuiz(body());},900);
+      }else{
+        btn.classList.add('bad');if(cb)cb.classList.add('ok');
+        var left=4;
+        if(c)c.innerHTML=pick(T.bad)+' <b style="color:#3ddc84">'+q.corr+'</b> · '+left;
+        var iv=setInterval(function(){
+          left--;
+          var cc=document.getElementById('acdCount');
+          if(cc)cc.innerHTML=pick(T.bad)+' <b style="color:#3ddc84">'+q.corr+'</b> · '+Math.max(left,0);
+          if(left<=0){clearInterval(iv);st.qi++;st.lock=false;renderQuiz(body());}
+        },1000);
+        st.timers.push(iv);
+      }
     };
-  });
+  })(btns[j]);}
 }
-function renderYN(set){
-  var idx=0;
-  function show(){
-    if(idx>=set.length){next();return;}
-    var q=set[idx];
-    body().innerHTML='<div class="acd-body" style="text-align:center;font-size:1.05rem;color:#fff">'+pick(q.q)+'</div><div class="acd-yn"><button class="y" data-v="1">'+pick(T.yes)+'</button><button class="n" data-v="0">'+pick(T.no)+'</button></div><div class="acd-count" id="acdCount"></div>';
-    body().querySelectorAll('.acd-yn button').forEach(function(b){
-      b.onclick=function(){
-        if(st.lock)return;st.lock=true;
-        var v=b.getAttribute('data-v')==='1';var ok=v===q.a;
-        body().querySelectorAll('.acd-yn button').forEach(function(x){x.disabled=true;});
-        b.classList.add(ok?'ok':'bad');
-        if(!ok){var right=body().querySelector(q.a?'[data-v="1"]':'[data-v="0"]');if(right)right.classList.add('ok');}
-        document.getElementById('acdCount').innerHTML=ok?pick(T.correct):pick(T.wrongIs)+' <b style="color:#3ddc84">'+(q.a?pick(T.yes):pick(T.no))+'</b>';
-        later(function(){idx++;st.lock=false;show();},1400);
-      };
-    });
-  }
-  show();
-}
-function renderFinal(){
+function renderFinal(b){
   s('academy_completed','1');
-  body().innerHTML='<div style="text-align:center;padding:10px 0"><div style="font-size:3.6rem">🎓</div><h2 style="color:#3ddc84;margin:6px 0">'+pick(T.gradT)+'</h2><p style="color:#ddd">'+pick(T.gradD)+'</p><p style="color:#ffd93d;font-weight:800">'+pick(T.result)+' '+st.score+'/5</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px"><button class="btn" id="acdApply">'+pick(T.apply)+'</button><button class="btn btn-outline" id="acdClose">'+pick(T.close)+'</button></div></div>';
-  
-  // === ИСПРАВЛЕННАЯ КНОПКА (РАБОТАЕТ С БЛОКОМ ФОНА) ===
-  document.getElementById('acdApply').onclick=function(){
-      try{localStorage.setItem('qftm1024_student_bg','1');}catch(e){}
-      if(window.QFTM_STUDENT_BG) window.QFTM_STUDENT_BG.refresh();
-      close();
-      alert("Фон применен!");
-  };
-  document.getElementById('acdClose').onclick=close;
+  var best=parseInt(g('academy_best')||'0',10);
+  if(st.score>best)s('academy_best',String(st.score));
+  b.innerHTML='<div style="text-align:center;padding:8px 0"><div style="font-size:3.4rem">🎓</div>'+
+    '<h3 class="acd-t" style="color:#3ddc84">'+pick(T.gradT)+'</h3>'+
+    '<p style="color:#ddd">'+pick(T.gradD)+'</p>'+
+    '<p style="color:#ffd93d;font-weight:800">'+pick(T.res)+' '+st.score+' / 5</p>'+
+    '<div class="acd-nav"><button class="btn" id="acdClose">'+pick(T.close)+'</button></div></div>';
+  b.querySelector('#acdClose').onclick=close;
 }
 function inject(){
-  var anchor=document.getElementById('btnManifesto')||document.querySelector('.hdr-btn');
-  if(anchor&&!document.getElementById('btnAcademy')){
-    var b=document.createElement('button');b.id='btnAcademy';b.className='hdr-btn';b.textContent=pick(T.btn);b.onclick=open;
-    anchor.parentElement.insertBefore(b,anchor.nextSibling);
+  if(!document.getElementById('btnAcademy')){
+    var anchor=document.getElementById('btnTheme')||document.getElementById('btnTree')||document.querySelector('.hdr-btn');
+    if(anchor&&anchor.parentElement){
+      var b=document.createElement('button');b.id='btnAcademy';b.className='hdr-btn';b.textContent=pick(T.btn);b.onclick=open;
+      anchor.parentElement.insertBefore(b,anchor.nextSibling);
+    }
   }
   var res=document.getElementById('test120Breakdown');
   if(res&&res.children.length&&!document.getElementById('btnAcadTop')){
     var t2=document.createElement('button');t2.id='btnAcadTop';t2.className='btn';
-    t2.style.cssText='width:100%;margin:0 0 14px;background:#1a1a1a;border:2px solid #ffd93d;color:#ffd93d;font-weight:800;padding:12px;';
-    t2.textContent=pick(T.btn);
-    t2.onclick=open;
+    t2.style.cssText='width:100%;margin:0 0 14px;background:#1a1a1a;border:2px solid #ffd93d;color:#ffd93d;font-weight:800;padding:12px;box-shadow:0 0 16px rgba(255,217,61,.25)';
+    t2.textContent=pick(T.btn);t2.onclick=open;
     res.insertBefore(t2,res.firstChild);
   }
 }
 var mo=new MutationObserver(function(){inject();});
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){inject();mo.observe(document.body,{childList:true,subtree:true});});
-else{inject();mo.observe(document.body,{childList:true,subtree:true});}
+function boot(){inject();mo.observe(document.body,{childList:true,subtree:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 var sel=document.getElementById('languageSelect');
-if(sel)sel.addEventListener('change',function(){var b=document.getElementById('btnAcademy');if(b)b.textContent=pick(T.btn);var o=ov();if(o&&o.classList.contains('open'))render();});
+if(sel)sel.addEventListener('change',function(){
+  var b=document.getElementById('btnAcademy');if(b)b.textContent=pick(T.btn);
+  var t2=document.getElementById('btnAcadTop');if(t2)t2.textContent=pick(T.btn);
+  var o=ov();if(o&&o.classList.contains('open')&&STEPS[st.i]!=='quiz')render();
+});
 })();
 </script>
-<!-- QFTM 9.0 · ACADEMY END -->
+<!-- QFTM 9.1 · ACADEMY END -->
 
-  <!-- QFTM 9.0 · FULL PROFILE CARD START -->
+  <!-- QFTM 9.1 · FULL PROFILE CARD (end-file, self-contained) START -->
 <script>
 (function(){
 'use strict';
@@ -14345,92 +14114,92 @@ var P='qftm1024_';
 function g(k){try{return localStorage.getItem(P+k);}catch(e){return null;}}
 function J(k,d){try{var v=g(k);return v?JSON.parse(v):d;}catch(e){return d;}}
 function L(){var l=g('lang');return (l&&['ru','en','es','fr','zh'].indexOf(l)>=0)?l:'en';}
-function pick(o){return o[L()]||o.en;}
+function pick(o){return (o&&(o[L()]||o.en))||'';}
 var T={
- btn:{ru:'📥 Скачать полную карточку (30 шкал + радар)',en:'📥 Download full card (30 scales + radar)',es:'📥 Descargar tarjeta completa',fr:'📥 Télécharger la carte complète',zh:'📥 下载完整卡片'},
- name:{ru:'Имя на карточке',en:'Name on card',es:'Nombre',fr:'Nom',zh:'名字'},
+ btn:{ru:'📥 Скачать полную карточку (30 шкал + радар OCEAN)',en:'📥 Download full card (30 scales + OCEAN radar)',es:'📥 Descargar tarjeta completa (30 escalas + radar)',fr:'📥 Télécharger la carte complète (30 échelles + radar)',zh:'📥 下载完整卡片（30 量表 + 雷达图）'},
+ name:{ru:'Имя на карточке',en:'Name on card',es:'Nombre en la tarjeta',fr:'Nom sur la carte',zh:'卡片上的名字'},
  date:{ru:'Дата',en:'Date',es:'Fecha',fr:'Date',zh:'日期'},
- nodata:{ru:'Сначала пройди тест.',en:'Take the test first.',es:'Haz el test primero.',fr:'Passez le test d’abord.',zh:'请先测试。'},
- title:{ru:'QFTM-1024 · ПОЛНЫЙ ПРОФИЛЬ',en:'QFTM-1024 · FULL PROFILE',es:'QFTM-1024 · PERFIL',fr:'QFTM-1024 · PROFIL',zh:'QFTM-1024 · 档案'}
+ nodata:{ru:'Сначала пройди тест — нет данных профиля.',en:'Take the test first — no profile data yet.',es:'Primero haz el test: no hay datos.',fr:'Passez d’abord le test : pas de données.',zh:'请先完成测试——暂无档案数据。'},
+ title:{ru:'QFTM-1024 · ПОЛНЫЙ ПРОФИЛЬ',en:'QFTM-1024 · FULL PROFILE',es:'QFTM-1024 · PERFIL COMPLETO',fr:'QFTM-1024 · PROFIL COMPLET',zh:'QFTM-1024 · 完整档案'}
 };
 var NAMES={
- E:['Дружелюбность','Общительность','Самоуверенность','Активность','Поиск ощущений','Жизнерадостность'],
- O:['Воображение','Худож. интересы','Эмоциональность','Авантюризм','Интеллект','Либерализм'],
- A:['Доверие','Моральность','Альтруизм','Сотрудничество','Скромность','Сочувствие'],
- C:['Самоэффективность','Аккуратность','Ответственность','Стремление к цели','Самодисциплина','Осторожность'],
- N:['Тревога','Гнев','Депрессивность','Самосознание','Несдержанность','Уязвимость']
+ E:[['Дружелюбность','Friendliness','Amabilidad','Amabilité','友好'],['Общительность','Gregariousness','Sociabilidad','Grégarité','合群'],['Самоуверенность','Assertiveness','Asertividad','Assertivité','自信'],['Активность','Activity','Actividad','Activité','活跃'],['Поиск ощущений','Excitement-Seeking','Búsqueda de emoción','Recherche de sensations','寻求刺激'],['Жизнерадостность','Cheerfulness','Alegría','Gaieté','开朗']],
+ O:[['Воображение','Imagination','Imaginación','Imagination','想象力'],['Худож. интересы','Artistic interests','Interés artístico','Intérêt artistique','艺术兴趣'],['Эмоциональность','Emotionality','Emocionalidad','Émotivité','情绪性'],['Авантюризм','Adventurousness','Aventurismo','Aventure','冒险性'],['Интеллект','Intellect','Intelecto','Intellect','智性'],['Либерализм','Liberalism','Liberalismo','Libéralisme','自由主义']],
+ A:[['Доверие','Trust','Confianza','Confiance','信任'],['Моральность','Morality','Moralidad','Moralité','道德'],['Альтруизм','Altruism','Altruismo','Altruisme','利他'],['Сотрудничество','Cooperation','Cooperación','Coopération','合作'],['Скромность','Modesty','Modestia','Modestie','谦逊'],['Сочувствие','Sympathy','Simpatía','Sympathie','同情']],
+ C:[['Самоэффективность','Self-efficacy','Autoeficacia','Auto-efficacité','自我效能'],['Аккуратность','Orderliness','Orden','Ordre','条理性'],['Ответственность','Dutifulness','Responsabilidad','Devoir','尽责'],['Стремление к цели','Achievement-striving','Logro','Accomplissement','成就追求'],['Самодисциплина','Self-discipline','Autodisciplina','Autodiscipline','自律'],['Осторожность','Cautiousness','Cautela','Prudence','谨慎']],
+ N:[['Тревога','Anxiety','Ansiedad','Anxiété','焦虑'],['Гнев','Anger','Ira','Colère','愤怒'],['Депрессивность','Depression','Depresión','Dépression','抑郁'],['Самосознание','Self-consciousness','Autoconciencia','Conscience de soi','自我意识'],['Несдержанность','Immoderation','Inmoderación','Immodération','放纵'],['Уязвимость','Vulnerability','Vulnerabilidad','Vulnérabilité','脆弱']]
 };
-// English fallback names
-var NAMES_EN={
- E:['Friendliness','Gregariousness','Assertiveness','Activity','Excitement-Seeking','Cheerfulness'],
- O:['Imagination','Artistic Interests','Emotionality','Adventurousness','Intellect','Liberalism'],
- A:['Trust','Morality','Altruism','Cooperation','Modesty','Sympathy'],
- C:['Self-Efficacy','Orderliness','Dutifulness','Achievement-Striving','Self-Discipline','Cautiousness'],
- N:['Anxiety','Anger','Depression','Self-Consciousness','Immoderation','Vulnerability']
-};
+var LI={ru:0,en:1,es:2,fr:3,zh:4};
 var DCOL={E:'#3ddc84',O:'#ff4fd8',A:'#ff9f43',C:'#4d7cff',N:'#ffd93d'};
+var LET=[['I','D','A','E'],['S','M','H','N'],['T','L','C','F'],['W','P','U','J'],['B','R','Z','V']];
+function typeCol(code){
+  try{if(window.getTypeColor)return window.getTypeColor(code);}catch(e){}
+  var i=0;for(var k=0;k<4;k++){var idx=LET[k].indexOf(code.charAt(k));if(idx<0)idx=0;i=i*4+idx;}
+  var n=LET[4].indexOf(code.charAt(5));if(n<0)n=0;
+  var h=Math.round(i/256*360);
+  return {hsl:'hsl('+h+',82%,45%)',hslBright:'hsl('+h+',92%,'+(68-n*6)+'%)'};
+}
 function latestProfile(){
   var cal=J('calendar',{});var keys=Object.keys(cal).sort();
   if(!keys.length)return null;
-  var k=keys[keys.length-1];var d=cal[k];
+  var d=cal[keys[keys.length-1]];
   if(!d||!d.type||!d.scales)return null;
-  return {date:k,type:d.type,scales:d.scales};
+  return {date:keys[keys.length-1],type:d.type,scales:d.scales};
 }
 function radar(ctx,cx,cy,r,vals,color){
-  var axes=['E','O','A','C','N'];var step=Math.PI*2/5;var start=-Math.PI/2;
+  var axes=['E','O','A','C','N'];var step=Math.PI*2/5;var start=-Math.PI/2;var i,a,rr,x,y;
   ctx.save();
   ctx.strokeStyle='#333';ctx.lineWidth=1;
-  for(var lv=1;lv<=4;lv++){ctx.beginPath();for(var i=0;i<=5;i++){var a=start+i*step;var rr=r*lv/4;var x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}
-  ctx.beginPath();for(var i2=0;i2<5;i2++){var a2=start+i2*step;ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a2)*r,cy+Math.sin(a2)*r);}ctx.stroke();
-  ctx.beginPath();axes.forEach(function(ax,i){var v=Math.max(0,Math.min(100,vals[ax]||0));var a=start+i*step;var rr=r*v/100;var x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.closePath();
-  ctx.fillStyle=color+'55';ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke();
-  axes.forEach(function(ax,i){var v=Math.max(0,Math.min(100,vals[ax]||0));var a=start+i*step;var rr=r*v/100;ctx.beginPath();ctx.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,4,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();});
-  ctx.fillStyle='#fff';ctx.font='800 16px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  axes.forEach(function(ax,i){var a=start+i*step;var lr=r+26;var x=cx+Math.cos(a)*lr,y=cy+Math.sin(a)*lr;ctx.fillStyle=DCOL[ax];ctx.fillText(ax,x,y-8);ctx.fillStyle='#aaa';ctx.font='700 12px sans-serif';ctx.fillText(Math.round(vals[ax]||0),x,y+9);ctx.font='800 16px sans-serif';});
+  for(var lv=1;lv<=4;lv++){ctx.beginPath();for(i=0;i<=5;i++){a=start+i*step;rr=r*lv/4;x=cx+Math.cos(a)*rr;y=cy+Math.sin(a)*rr;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();}
+  ctx.beginPath();for(i=0;i<5;i++){a=start+i*step;ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);}ctx.stroke();
+  ctx.beginPath();
+  axes.forEach(function(ax,idx){var v=Math.max(0,Math.min(100,vals[ax]||0));var an=start+idx*step;var rd=r*v/100;var px=cx+Math.cos(an)*rd,py=cy+Math.sin(an)*rd;if(idx===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});
+  ctx.closePath();ctx.fillStyle=color.replace(')',',0.35)').replace('hsl(','hsla(');ctx.fill();
+  ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke();
+  axes.forEach(function(ax,idx){var v=Math.max(0,Math.min(100,vals[ax]||0));var an=start+idx*step;var rd=r*v/100;ctx.beginPath();ctx.arc(cx+Math.cos(an)*rd,cy+Math.sin(an)*rd,4,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();});
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  axes.forEach(function(ax,idx){var an=start+idx*step;var lr=r+28;var px=cx+Math.cos(an)*lr,py=cy+Math.sin(an)*lr;ctx.fillStyle=DCOL[ax];ctx.font='800 16px "Segoe UI",Inter,sans-serif';ctx.fillText(ax,px,py-8);ctx.fillStyle='#aaa';ctx.font='700 12px "Segoe UI",Inter,sans-serif';ctx.fillText(String(Math.round(vals[ax]||0)),px,py+9);});
   ctx.restore();
 }
-function svgToImg(svg){return new Promise(function(res,rej){var i=new Image();var b=new Blob([svg],{type:'image/svg+xml'});var u=URL.createObjectURL(b);i.onload=function(){URL.revokeObjectURL(u);res(i);};i.onerror=rej;i.src=u;});}
+function svgToImg(svg){return new Promise(function(res,rej){var img=new Image();var b=new Blob([svg],{type:'image/svg+xml'});var u=URL.createObjectURL(b);img.onload=function(){URL.revokeObjectURL(u);res(img);};img.onerror=rej;img.src=u;});}
 async function generate(){
   var pr=latestProfile();
   if(!pr){alert(pick(T.nodata));return;}
-  var nameEl=document.getElementById('fpName');var dateEl=document.getElementById('fpDate');
+  var nameEl=document.getElementById('fpName'),dateEl=document.getElementById('fpDate');
   var name=(nameEl&&nameEl.value.trim())||g('cat_name')||'';
   var date=(dateEl&&dateEl.value)||pr.date;
   var code=pr.type,sc=pr.scales;
   var dom={E:0,O:0,A:0,C:0,N:0},cnt={E:0,O:0,A:0,C:0,N:0};
-  Object.keys(sc).forEach(function(k){var d=k[0];if(dom[d]!==undefined){dom[d]+=sc[k];cnt[d]++;}});
+  Object.keys(sc).forEach(function(k){var d=k.charAt(0);if(dom[d]!==undefined){dom[d]+=sc[k];cnt[d]++;}});
   var avg={};Object.keys(dom).forEach(function(d){avg[d]=cnt[d]?dom[d]/cnt[d]:0;});
-  var col=(window.getTypeColor?window.getTypeColor(code):{hsl:'#4a90d9',hslBright:'#8fd0f5'});
+  var col=typeCol(code);
   var W=900,H=1500;var cv=document.createElement('canvas');cv.width=W;cv.height=H;var ctx=cv.getContext('2d');
   ctx.fillStyle='#0a0a0a';ctx.fillRect(0,0,W,H);
   var grd=ctx.createLinearGradient(0,0,W,0);grd.addColorStop(0,'#4a90d9');grd.addColorStop(1,'#a855f7');
   ctx.fillStyle=grd;ctx.fillRect(0,0,W,6);
-  ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='800 34px sans-serif';
+  ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='800 34px "Segoe UI",Inter,sans-serif';
   ctx.fillText(pick(T.title),W/2,64);
-  ctx.fillStyle='#999';ctx.font='600 20px sans-serif';
+  ctx.fillStyle='#999';ctx.font='600 20px "Segoe UI",Inter,sans-serif';
   ctx.fillText((name?name+'   ·   ':'')+date,W/2,98);
   try{
-    var f=window.QFTM_CATSVG||window.catSVG;
-    if(f){var img=await svgToImg(f(code,320,name));ctx.drawImage(img,W/2-160,120,320,320);}
+    if(window.QFTM_CATSVG){var img=await svgToImg(window.QFTM_CATSVG(code,320,name));ctx.drawImage(img,W/2-160,120,320,320);}
   }catch(e){}
-  ctx.fillStyle=col.hslBright;ctx.font='800 52px monospace';
+  ctx.fillStyle=col.hslBright;ctx.font='800 52px ui-monospace,Menlo,Consolas,monospace';
   ctx.fillText(code,W/2,492);
   radar(ctx,W/2,660,120,avg,col.hslBright);
   ctx.textAlign='left';
-  var order=['E','O','A','C','N'];var cols=[40,330,620];var y0=850;var rowH=40;
-  var isRu = L()==='ru';
-  var items=[];order.forEach(function(d){for(var i=1;i<=6;i++){var id=d+i;if(sc[id]!==undefined)items.push({id:id,d:d,i:i-1,v:sc[id]});}});
+  var order=['E','O','A','C','N'];var cols=[40,330,620];var y0=850;var rowH=40;var li=LI[L()]||0;
+  var items=[];
+  order.forEach(function(d){for(var i=1;i<=6;i++){var id=d+i;if(sc[id]!==undefined)items.push({d:d,i:i-1,v:sc[id]});}});
   items.forEach(function(it,idx){
-    var c=Math.floor(idx/10);var r=idx%10;var x=cols[c];var y=y0+r*rowH;
-    ctx.fillStyle='#bbb';ctx.font='600 14px sans-serif';
-    var nmArr = isRu ? NAMES[it.d] : NAMES_EN[it.d];
-    var nm = nmArr[it.i];
-    ctx.fillText(nm.length>20?nm.slice(0,19)+'…':nm,x,y);
+    var c=Math.floor(idx/10),r=idx%10,x=cols[c],y=y0+r*rowH;
+    ctx.fillStyle='#bbb';ctx.font='600 14px "Segoe UI",Inter,sans-serif';
+    var nm=NAMES[it.d][it.i][li];ctx.fillText(nm.length>20?nm.slice(0,19)+'…':nm,x,y);
     ctx.fillStyle='#2a2a2a';ctx.fillRect(x,y+7,170,9);
     ctx.fillStyle=DCOL[it.d];ctx.fillRect(x,y+7,170*Math.max(0,Math.min(100,it.v))/100,9);
-    ctx.fillStyle='#fff';ctx.font='800 14px sans-serif';ctx.fillText(String(Math.round(it.v)),x+180,y+15);
+    ctx.fillStyle='#fff';ctx.font='800 14px "Segoe UI",Inter,sans-serif';ctx.fillText(String(Math.round(it.v)),x+180,y+15);
   });
-  ctx.textAlign='center';ctx.fillStyle='#666';ctx.font='600 14px sans-serif';
+  ctx.textAlign='center';ctx.fillStyle='#666';ctx.font='600 14px "Segoe UI",Inter,sans-serif';
   ctx.fillText('© Daniil Myagkov · QFTM-1024',W/2,H-26);
   cv.toBlob(function(b){var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download='QFTM-Full-'+code+'-'+date+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},2000);});
 }
@@ -14445,100 +14214,17 @@ function inject(){
   res.appendChild(bar);
   document.getElementById('fpBtn').onclick=generate;
 }
-var mo=new MutationObserver(inject);
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){inject();mo.observe(document.body,{childList:true,subtree:true});});
-else{inject();mo.observe(document.body,{childList:true,subtree:true});}
+var mo=new MutationObserver(function(){inject();});
+function boot(){inject();mo.observe(document.body,{childList:true,subtree:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+var sel=document.getElementById('languageSelect');
+if(sel)sel.addEventListener('change',function(){
+  var b=document.getElementById('fpBtn');if(b)b.textContent=pick(T.btn);
+  var n=document.getElementById('fpName');if(n)n.placeholder=pick(T.name);
+});
 })();
 </script>
-<!-- QFTM 9.0 · FULL PROFILE CARD END -->
-
-  <!-- QFTM 9.0 · STUDENT BACKGROUND START -->
-<script>
-(function(){
-var KEY='qftm1024_student_bg';
-function on(){try{return localStorage.getItem(KEY)==='1';}catch(e){return false;}}
-function set(v){try{localStorage.setItem(KEY,v);}catch(e){}}
-var cv=null,ctx=null,chip=null;
-function draw(){
-  if(!cv)return;
-  var w=innerWidth,h=innerHeight;
-  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
-  ctx.clearRect(0,0,w,h);
-  ctx.fillStyle='#22392b';ctx.fillRect(0,0,w,h);
-  ctx.strokeStyle='#5d4037';ctx.lineWidth=18;ctx.strokeRect(9,9,w-18,h-18);
-  ctx.strokeStyle='rgba(255,255,255,.5)';ctx.fillStyle='rgba(255,255,255,.72)';ctx.lineWidth=2;
-  ctx.font='26px "Courier New",monospace';ctx.textAlign='left';ctx.textBaseline='alphabetic';
-  ctx.fillText('QFTM-1024 = 4^5 = 1024',w*.06,h*.16);
-  ctx.fillText('16 families × 64 types',w*.06,h*.24);
-  ctx.fillText('UF-1 … UF-10',w*.66,h*.13);
-  ctx.fillText('11! = 39 916 800',w*.62,h*.88);
-  ctx.beginPath();for(var x=0;x<w*.3;x+=4){ctx.lineTo(w*.07+x,h*.55+Math.sin(x*.045)*46);}ctx.stroke();
-  ctx.beginPath();var cx=w*.8,cy=h*.55,r=64;for(var i=0;i<5;i++){var a=i*2*Math.PI/5-Math.PI/2;ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));}ctx.closePath();ctx.stroke();
-  ctx.fillText('OCEAN',cx-34,cy+6);
-  ctx.beginPath();ctx.arc(w*.42,h*.74,38,0,Math.PI*2);
-  ctx.moveTo(w*.42-28,h*.74-26);ctx.lineTo(w*.42-38,h*.74-58);ctx.lineTo(w*.42-8,h*.74-38);
-  ctx.moveTo(w*.42+28,h*.74-26);ctx.lineTo(w*.42+38,h*.74-58);ctx.lineTo(w*.42+8,h*.74-38);ctx.stroke();
-}
-function hideOthers(hide){
-  document.querySelectorAll('canvas').forEach(function(c){
-    if(c===cv)return;
-    if(getComputedStyle(c).position==='fixed'){c.style.display=hide?'none':'';}
-  });
-}
-function ensure(){
-  if(on()&&!cv){
-    cv=document.createElement('canvas');
-    cv.style.cssText='position:fixed;inset:0;z-index:-1;pointer-events:none;';
-    document.body.appendChild(cv);ctx=cv.getContext('2d');
-    chip=document.createElement('button');
-    chip.textContent='🎓 Student ✕';
-    chip.style.cssText='position:fixed;right:10px;bottom:10px;z-index:9998;background:#1a2e1a;color:#9fdf9f;border:1px solid #3ddc84;border-radius:20px;padding:6px 12px;font-size:.75rem;cursor:pointer;opacity:.85';
-    chip.onclick=function(){set('0');ensure();};
-    document.body.appendChild(chip);
-    hideOthers(true);draw();addEventListener('resize',draw);
-  }else if(!on()&&cv){
-    cv.remove();cv=null;ctx=null;removeEventListener('resize',draw);
-    if(chip){chip.remove();chip=null;}
-    hideOthers(false);
-  }
-}
-window.QFTM_STUDENT_BG={set:set,on:on,refresh:ensure};
-setInterval(ensure,700);
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensure);else ensure();
-})();
-</script>
-<!-- QFTM 9.0 · STUDENT BACKGROUND END -->
-
-<!-- QFTM TOTAL SYNC FIX START -->
-<script>
-(function(){
-var VER={ru:['Столкновение стихий','Зона трения','Хрупкое равновесие','Тёплая норма','Чистая гармония','Глубокий резонанс','Редкое совпадение','Абсолютный резонанс','Выше шкалы','Ниже шкалы'],en:['Elemental Clash','Friction Zone','Fragile Equilibrium','Warm Norm','Clean Harmony','Deep Resonance','Rare Alignment','Absolute Resonance','Above scale','Below scale'],es:['Choque','Fricción','Equilibrio frágil','Norma cálida','Armonía','Resonancia','Alineación rara','Resonancia absoluta','Sobre escala','Bajo escala'],fr:['Choc','Friction','Équilibre fragile','Norme chaude','Harmonie','Résonance','Alignement rare','Résonance absolue','Hors échelle','Sous échelle'],zh:['冲突','摩擦','脆弱平衡','温暖常态','和谐','深度共鸣','罕见契合','绝对共鸣','超标','负值']};
-function lang(){try{return localStorage.getItem('qftm1024_lang')||'en';}catch(e){return 'en';}}
-function vI(x){return x>100?8:x<0?9:x>=93?7:x>=84?6:x>=74?5:x>=64?4:x>=52?3:x>=40?2:x>=25?1:0;}
-function col(x){return x>100?'#ff4ddc':x<0?'#7a0000':x>=93?'#ff00c8':x>=84?'#a855f7':x>=74?'#4d7cff':x>=64?'#22d3ee':x>=52?'#3ddc84':x>=40?'#ffd93d':x>=25?'#ff9f43':'#ff5c5c';}
-function fix(){
-  var R=window.QFTM7_RESULT;if(!R)return;
-  var base=(typeof R.withUf6==='number'&&R.withUf6!==null)?R.withUf6:(typeof R.base==='number'?R.base:NaN);
-  if(isNaN(base))return;
-  var ch=document.querySelector('#q7TopScore .q7ts-chips');var ds=0;
-  if(ch){var m=ch.textContent.match(/UF-\d+\s*[+-]\d+(?:\.\d+)?/g)||[];m.forEach(function(x){var v=parseFloat(x.replace(/UF-\d+\s*/,''));if(!isNaN(v))ds+=v;});}
-  var fin=base+ds;
-  var num=document.querySelector('#q7TopScore .q7ts-num');
-  var vd=document.querySelector('#q7TopScore .q7ts-verdict');
-  if(num){
-    if(Math.abs(parseFloat(num.textContent)-fin)>0.0005)num.textContent=fin.toFixed(3);
-    num.style.color=col(fin);num.style.textShadow='0 0 16px '+col(fin);
-  }
-  if(vd){
-    var vt=(VER[lang()]||VER.en)[vI(fin)];
-    if(vd.textContent!==vt)vd.textContent=vt;
-    vd.style.color=col(fin);
-  }
-}
-setInterval(fix,200);
-})();
-</script>
-<!-- QFTM TOTAL SYNC FIX END -->
+<!-- QFTM 9.1 · FULL PROFILE CARD END -->
   
 </body>
 </html>
