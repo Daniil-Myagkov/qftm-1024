@@ -9965,9 +9965,7 @@ function injectUF10IntoResults(){
     
     var tsNum=document.querySelector('#q7TopScore .q7ts-num');
     if(tsNum){
-        var currentFinal=parseFloat(tsNum.textContent);
-        if(!isNaN(currentFinal)){
-            var adjusted=currentFinal+delta;
+        var currentFinal=1;if(true){var R7=window.QFTM7_RESULT||{},Q75=window.QFTM75||{};var bse=NaN;if(typeof R7.withUf6==='number')bse=R7.withUf6;else if(typeof R7.base==='number')bse=R7.base;var qa=tsNum.getAttribute('data-base');if(isNaN(bse)){if(qa!==null&&!isNaN(parseFloat(qa)))bse=parseFloat(qa);else{bse=parseFloat(tsNum.textContent);tsNum.setAttribute('data-base',String(bse));}}else if(qa===null)tsNum.setAttribute('data-base',String(bse));var dsum=0;['att','hab','lop','ark'].forEach(function(k){if(Q75[k]&&typeof Q75[k].delta==='number')dsum+=Q75[k].delta;});var adjusted=Math.max(0,bse+dsum);
             tsNum.textContent=adjusted.toFixed(3);
             var adjCol=adjusted>=93?'#ff00c8':adjusted>=84?'#a855f7':adjusted>=74?'#4d7cff':adjusted>=64?'#22d3ee':adjusted>=52?'#3ddc84':adjusted>=40?'#ffd93d':adjusted>=25?'#ff9f43':'#ff5c5c';
             tsNum.style.color=adjCol;
