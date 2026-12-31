@@ -10744,141 +10744,193 @@ function drawTheme(){
         drawTree(w*0.5, h*0.95, Math.min(w,h)*0.006);
     }
 
-/* ==================== LOVE THEME ==================== */
+/* ==================== LOVE THEME (STATIC NEON) ==================== */
 else if(currentTheme === 'love'){
-    document.documentElement.style.setProperty('--bg', '#050008');
-    document.documentElement.style.setProperty('--surface', 'rgba(20, 0, 15, 0.85)');
-    document.documentElement.style.setProperty('--border', 'rgba(255, 20, 147, 0.3)');
+    // 1. Настройки интерфейса (CSS переменные)
+    document.documentElement.style.setProperty('--bg', '#05000a'); // Почти черный с фиолетовым
+    document.documentElement.style.setProperty('--surface', 'rgba(20, 0, 10, 0.85)');
+    document.documentElement.style.setProperty('--border', 'rgba(255, 20, 147, 0.4)');
     document.documentElement.style.setProperty('--accent', '#ff69b4');
-    
-    // Глубокий черный фон с легким розовым градиентом снизу
-    var bg = ctx.createRadialGradient(w/2, h, 0, w/2, h, h*1.2);
-    bg.addColorStop(0, '#1a0010');
-    bg.addColorStop(1, '#000000');
+    document.documentElement.style.setProperty('--text', '#ffe6f2');
+
+    // 2. Фон: Глубокая ночь (градиент)
+    var bg = ctx.createRadialGradient(w/2, h/2, 0, w/2, h/2, Math.max(w,h));
+    bg.addColorStop(0, '#1a002a'); // Центр чуть светлее
+    bg.addColorStop(1, '#000000'); // Края черные
     ctx.fillStyle = bg; 
     ctx.fillRect(0,0,w,h);
-    
-    // Рисуем плавающие неоновые сердечки
-    var t = Date.now() * 0.001;
-    ctx.save();
-    ctx.shadowBlur = 15;
-    ctx.shadowColor = '#ff1493';
-    ctx.fillStyle = '#ff69b4';
-    
-    for(var i=0; i<35; i++){
-        // Псевдо-случайная позиция на основе индекса и времени
-        var seed = i * 137.508; 
-        var x = (Math.sin(seed) * 0.5 + 0.5) * w;
-        var yBase = (Math.cos(seed * 0.7) * 0.5 + 0.5) * h;
-        // Плавное движение вверх
-        var y = (yBase - (t * 20 * (0.5 + (i%5)*0.2)) % (h + 100));
-        if(y < -50) y += h + 100; 
-        
-        var size = 4 + (i % 6) * 2;
-        var alpha = 0.3 + Math.sin(t * 2 + i) * 0.2;
-        
+
+    // 3. Огромные статичные неоновые сердца (фон)
+    function drawNeonHeart(x, y, size, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(size, size);
         ctx.globalAlpha = alpha;
+        
+        // Свечение (несколько слоев для яркости без blur, чтобы было четче)
+        ctx.shadowBlur = 40;
+        ctx.shadowColor = '#ff0080';
+        ctx.fillStyle = '#ff1493';
+        
         ctx.beginPath();
-        // Простая кривая Безье для сердца
-        var topCurveHeight = size * 0.3;
-        ctx.moveTo(x, y + topCurveHeight);
-        ctx.bezierCurveTo(x, y, x - size/2, y, x - size/2, y + topCurveHeight);
-        ctx.bezierCurveTo(x - size/2, y + (size + topCurveHeight)/2, x, y + size, x, y + size);
-        ctx.bezierCurveTo(x, y + size, x + size/2, y + (size + topCurveHeight)/2, x + size/2, y + topCurveHeight);
-        ctx.bezierCurveTo(x + size/2, y, x, y, x, y + topCurveHeight);
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(0, -3, -5, -15, -25, -15);
+        ctx.bezierCurveTo(-55, -15, -55, 22.5, -55, 22.5);
+        ctx.bezierCurveTo(-55, 40, -35, 62, 0, 80);
+        ctx.bezierCurveTo(35, 62, 55, 40, 55, 22.5);
+        ctx.bezierCurveTo(55, 22.5, 55, -15, 25, -15);
+        ctx.bezierCurveTo(10, -15, 0, -3, 0, 0);
         ctx.fill();
+        
+        // Яркая сердцевина
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = '#ff69b4';
+        ctx.fill();
+        
+        ctx.restore();
     }
-    ctx.restore();
-    
-    // Неоновая надпись LOVE по центру (полупрозрачная, как водяной знак)
+
+    // Рисуем много сердец разного размера в случайных (но фиксированных) местах
+    // Используем псевдо-рандом на основе индекса, чтобы при ресайзе они не прыгали
+    for(var i=0; i<25; i++) {
+        var hx = (Math.sin(i * 12.9898) * 43758.5453) % 1; 
+        hx = Math.abs(hx) * w;
+        var hy = (Math.sin(i * 78.233) * 43758.5453) % 1;
+        hy = Math.abs(hy) * h;
+        var hSize = 0.5 + (Math.abs(Math.sin(i)) * 1.5); // Размер от 0.5 до 2.0
+        var hAlpha = 0.1 + (Math.abs(Math.cos(i)) * 0.2); // Прозрачность
+        
+        drawNeonHeart(hx, hy, hSize, hAlpha);
+    }
+
+    // 4. Гигантская неоновая надпись LOVE
     ctx.save();
     ctx.translate(w/2, h/2);
-    ctx.shadowBlur = 40;
-    ctx.shadowColor = '#ff0080';
-    ctx.fillStyle = 'rgba(255, 20, 147, 0.08)';
-    ctx.font = '900 ' + Math.min(w*0.25, 280) + 'px "Segoe UI", sans-serif';
+    
+    // Текст
+    var fontSize = Math.min(w * 0.25, 300);
+    ctx.font = '900 ' + fontSize + 'px "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    
+    // Внешнее свечение (розовое)
+    ctx.shadowBlur = 60;
+    ctx.shadowColor = '#ff0080';
+    ctx.fillStyle = 'rgba(255, 20, 147, 0.15)'; // Полупрозрачная заливка
     ctx.fillText('LOVE', 0, 0);
-    // Второй слой для яркости контура
-    ctx.strokeStyle = 'rgba(255, 105, 180, 0.15)';
+    
+    // Внутренняя обводка (яркая)
+    ctx.shadowBlur = 20;
     ctx.lineWidth = 4;
+    ctx.strokeStyle = '#ff69b4';
     ctx.strokeText('LOVE', 0, 0);
+    
+    // Белая сердцевина букв для эффекта неона
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#fff';
+    ctx.strokeText('LOVE', 0, 0);
+    
     ctx.restore();
     
-    scheduleAnim(); // Запускаем анимацию
+    // НЕТ scheduleAnim() — тема статична!
 }
 
-/* ==================== LUX THEME (v10.0) ==================== */
+/* ==================== LUX THEME (STATIC PREMIUM GOLD) ==================== */
 else if(currentTheme === 'lux'){
-    document.documentElement.style.setProperty('--bg', '#080705');
-    document.documentElement.style.setProperty('--surface', 'rgba(15, 12, 8, 0.92)');
-    document.documentElement.style.setProperty('--border', 'rgba(212, 175, 55, 0.4)');
-    document.documentElement.style.setProperty('--text', '#f0e6d2');
-    document.documentElement.style.setProperty('--accent', '#d4af37');
-    
-    // Премиальный темно-золотой фон
+    // 1. Настройки интерфейса
+    document.documentElement.style.setProperty('--bg', '#0a0805');
+    document.documentElement.style.setProperty('--surface', 'rgba(20, 15, 10, 0.9)');
+    document.documentElement.style.setProperty('--border', 'rgba(212, 175, 55, 0.5)');
+    document.documentElement.style.setProperty('--text', '#f5e6c8');
+    document.documentElement.style.setProperty('--accent', '#ffd700');
+
+    // 2. Фон: Премиальный золотой градиент (эффект шелка/металла)
+    // Диагональный градиент для объема
     var bg = ctx.createLinearGradient(0, 0, w, h);
-    bg.addColorStop(0, '#0a0806');
-    bg.addColorStop(0.5, '#14100a');
-    bg.addColorStop(1, '#050403');
+    bg.addColorStop(0, '#1a1205');   // Темное золото
+    bg.addColorStop(0.5, '#3d2b08'); // Среднее золото (центр света)
+    bg.addColorStop(1, '#0f0a02');   // Почти черный
+    
     ctx.fillStyle = bg;
     ctx.fillRect(0,0,w,h);
-    
-    // Золотые частицы (пыль)
-    var t = Date.now() * 0.0005;
+
+    // Добавляем второй слой градиента (радиальный) для эффекта "света в центре"
+    var glow = ctx.createRadialGradient(w/2, h/3, 0, w/2, h/3, w*0.8);
+    glow.addColorStop(0, 'rgba(255, 215, 0, 0.08)'); // Легкое золотое свечение
+    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0,0,w,h);
+
+    // 3. Декор: Тонкие золотые линии (стиль Art Deco / Luxury)
     ctx.save();
-    for(var i=0; i<60; i++){
-        var px = (Math.sin(i*43.7 + t) * 0.5 + 0.5) * w;
-        var py = (Math.cos(i*29.3 + t*0.7) * 0.5 + 0.5) * h;
-        var sz = 1 + Math.sin(i + t*3) * 1.5;
-        var al = 0.2 + Math.sin(i*2 + t*4) * 0.3;
-        
-        ctx.fillStyle = i%3===0 ? '#fff8dc' : '#d4af37';
-        ctx.globalAlpha = Math.max(0, al);
-        ctx.beginPath();
-        ctx.arc(px, py, Math.max(0.5, sz), 0, Math.PI*2);
-        ctx.fill();
-    }
-    ctx.restore();
-    
-    // Тонкая золотая рамка с двойным контуром (эффект гравировки)
-    ctx.save();
-    ctx.strokeStyle = '#d4af37';
-    ctx.lineWidth = 1;
-    ctx.globalAlpha = 0.3;
-    ctx.strokeRect(30, 30, w-60, h-60);
-    ctx.globalAlpha = 0.15;
-    ctx.strokeRect(38, 38, w-76, h-76);
-    
-    // Угловые декоративные элементы
-    var corner = 60;
-    ctx.globalAlpha = 0.4;
+    ctx.strokeStyle = 'rgba(212, 175, 55, 0.3)';
     ctx.lineWidth = 2;
-    // Верх-лево
-    ctx.beginPath(); ctx.moveTo(30, 30+corner); ctx.lineTo(30, 30); ctx.lineTo(30+corner, 30); ctx.stroke();
-    // Верх-право
-    ctx.beginPath(); ctx.moveTo(w-30-corner, 30); ctx.lineTo(w-30, 30); ctx.lineTo(w-30, 30+corner); ctx.stroke();
-    // Низ-лево
-    ctx.beginPath(); ctx.moveTo(30, h-30-corner); ctx.lineTo(30, h-30); ctx.lineTo(30+corner, h-30); ctx.stroke();
-    // Низ-право
-    ctx.beginPath(); ctx.moveTo(w-30-corner, h-30); ctx.lineTo(w-30, h-30); ctx.lineTo(w-30, h-30-corner); ctx.stroke();
-    ctx.restore();
     
-    // Надпись v10.0 LUX (водяной знак)
+    // Верхняя линия
+    ctx.beginPath();
+    ctx.moveTo(w*0.1, h*0.15);
+    ctx.lineTo(w*0.9, h*0.15);
+    ctx.stroke();
+    
+    // Нижняя линия
+    ctx.beginPath();
+    ctx.moveTo(w*0.1, h*0.85);
+    ctx.lineTo(w*0.9, h*0.85);
+    ctx.stroke();
+    
+    // Ромб в центре сверху (логотип)
+    ctx.fillStyle = 'rgba(212, 175, 55, 0.15)';
+    ctx.beginPath();
+    ctx.moveTo(w/2, h*0.15 - 20);
+    ctx.lineTo(w/2 + 20, h*0.15);
+    ctx.lineTo(w/2, h*0.15 + 20);
+    ctx.lineTo(w/2 - 20, h*0.15);
+    ctx.fill();
+    ctx.stroke();
+    
+    ctx.restore();
+
+    // 4. Надпись: LUX v10.0 (Элегантная, с засечками)
     ctx.save();
-    ctx.translate(w/2, h*0.88);
-    ctx.shadowBlur = 20;
-    ctx.shadowColor = 'rgba(212, 175, 55, 0.4)';
-    ctx.fillStyle = 'rgba(212, 175, 55, 0.06)';
-    ctx.font = '700 ' + Math.min(w*0.08, 64) + 'px "Segoe UI", serif';
+    ctx.translate(w/2, h/2);
+    
+    // Основной текст
+    var fontSize = Math.min(w * 0.15, 160);
+    ctx.font = '700 ' + fontSize + 'px "Georgia", "Times New Roman", serif';
     ctx.textAlign = 'center';
-    ctx.letterSpacing = '8px';
-    ctx.fillText('LUX · v10.0', 0, 0);
+    ctx.textBaseline = 'middle';
+    
+    // Золотой градиент для текста
+    var textGrad = ctx.createLinearGradient(-fontSize, -fontSize/2, fontSize, fontSize/2);
+    textGrad.addColorStop(0, '#bf953f');
+    textGrad.addColorStop(0.5, '#fcf6ba'); // Яркий блик
+    textGrad.addColorStop(1, '#b38728');
+    
+    ctx.fillStyle = textGrad;
+    
+    // Тень для объема
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+    ctx.shadowBlur = 15;
+    ctx.shadowOffsetY = 5;
+    
+    ctx.fillText('LUX', 0, -fontSize*0.1);
+    
+    // Подзаголовок v10.0
+    ctx.shadowBlur = 0;
+    ctx.font = '400 ' + (fontSize * 0.25) + 'px "Segoe UI", sans-serif';
+    ctx.fillStyle = '#d4af37';
+    ctx.letterSpacing = '10px';
+    ctx.fillText('VERSION 10.0', 0, fontSize * 0.5);
+    
+    // Маленькая надпись снизу
+    ctx.font = '300 ' + (fontSize * 0.12) + 'px "Segoe UI", sans-serif';
+    ctx.fillStyle = 'rgba(212, 175, 55, 0.6)';
+    ctx.fillText('PREMIUM QUALITY GUARANTEE', 0, fontSize * 0.8);
+    
     ctx.restore();
     
-    // Легкое мерцание золота
-    scheduleAnim();
+    // НЕТ scheduleAnim() — тема статична!
 }
       
     else if(currentTheme === 'hell'){
@@ -14613,24 +14665,58 @@ bindEvents();
 
 /* === GAME LOGIC === */
 function nextRound(){
-var targetFamily=MATRIX[Math.floor(Math.random()*MATRIX.length)];
-ctsTarget=targetFamily;
-document.getElementById('ctsPrompt').textContent=t('find')+' '+targetFamily;
-document.getElementById('ctsTargetCat').innerHTML=getCatHTML(targetFamily+'-B',180,'');
-var grid=document.getElementById('ctsGrid');
-grid.innerHTML='';
-// Shuffle matrix for buttons
-var shuffled=MATRIX.slice().sort(function(){return Math.random()-0.5;});
-shuffled.forEach(function(fam){
-var btn=document.createElement('button');
-btn.type='button';
-btn.style.cssText='padding:12px 4px;border-radius:10px;border:2px solid #333;background:#141414;color:#fff;font:800 0.82rem ui-monospace,Menlo,Consolas,monospace;cursor:pointer;transition:all 0.15s;';
-btn.textContent=fam;
-btn.addEventListener('click',function(){handleAnswer(fam,btn);});
-btn.addEventListener('mouseenter',function(){btn.style.borderColor='#8fd0f5';});
-btn.addEventListener('mouseleave',function(){if(!btn.classList.contains('ok')&&!btn.classList.contains('bad'))btn.style.borderColor='#333';});
-grid.appendChild(btn);
-});
+    // 1. Выбираем случайное семейство из фиксированной матрицы
+    var targetFamily = MATRIX[Math.floor(Math.random()*MATRIX.length)];
+    ctsTarget = targetFamily;
+    
+    // 2. Генерируем ПОЛНЫЙ случайный код (все 1024 варианта), но с нужным семейством
+    // Буквы нейротизма (последняя буква): B, R, Z, V
+    var neuroLetters = ['B', 'R', 'Z', 'V'];
+    var randomNeuro = neuroLetters[Math.floor(Math.random() * neuroLetters.length)];
+    
+    // Чтобы код был валидным и соответствовал семейству, нам нужно взять любые буквы из зон этого семейства
+    // Но проще использовать существующую логику генерации, подставив нужное семейство.
+    // Функция codeFor(f) из Академии делает именно это. Скопируем её логику сюда или упростим:
+    
+    // familyToCode helper (упрощенная версия logic из Academy)
+    // Семейство INFP -> I(0-1), N(2-3), F(2-3), P(0-1)
+    // Нам нужен конкретный код, например INLP-B, INFP-R и т.д.
+    
+    var fam = targetFamily; // например "INFP"
+    var eIdx = (fam[0] === 'I') ? Math.floor(Math.random()*2) : 2 + Math.floor(Math.random()*2); // 0,1 or 2,3
+    var oIdx = (fam[1] === 'S') ? Math.floor(Math.random()*2) : 2 + Math.floor(Math.random()*2);
+    var aIdx = (fam[2] === 'T') ? Math.floor(Math.random()*2) : 2 + Math.floor(Math.random()*2);
+    var cIdx = (fam[3] === 'P') ? Math.floor(Math.random()*2) : 2 + Math.floor(Math.random()*2);
+    
+    var lettersE = ['I','D','A','E'];
+    var lettersO = ['S','M','H','N'];
+    var lettersA = ['T','L','C','F'];
+    var lettersC = ['W','P','U','J'];
+    
+    var fullCode = lettersE[eIdx] + lettersO[oIdx] + lettersA[aIdx] + lettersC[cIdx] + '-' + randomNeuro;
+    
+    // 3. Убираем текст подсказки (было: "Найди этого кота! INFP")
+    // Оставляем только общую фразу или пустоту, чтобы было сложнее (как в Академии)
+    document.getElementById('ctsPrompt').textContent = t('find'); // Просто "Найди этого кота!" без кода
+    
+    // 4. Рисуем котика с ПОЛНЫМ случайным кодом (разные цвета, выражения морды, предметы)
+    document.getElementById('ctsTargetCat').innerHTML = getCatHTML(fullCode, 180, '');
+    
+    var grid = document.getElementById('ctsGrid');
+    grid.innerHTML = '';
+    
+    // Перемешиваем кнопки ответов
+    var shuffled = MATRIX.slice().sort(function(){return Math.random()-0.5;});
+    shuffled.forEach(function(fam){
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.style.cssText = 'padding:12px 4px;border-radius:10px;border:2px solid #333;background:#141414;color:#fff;font:800 0.82rem ui-monospace,Menlo,Consolas,monospace;cursor:pointer;transition:all 0.15s;';
+        btn.textContent = fam;
+        btn.addEventListener('click', function(){handleAnswer(fam, btn);});
+        btn.addEventListener('mouseenter', function(){btn.style.borderColor='#8fd0f5';});
+        btn.addEventListener('mouseleave', function(){if(!btn.classList.contains('ok')&&!btn.classList.contains('bad'))btn.style.borderColor='#333';});
+        grid.appendChild(btn);
+    });
 }
 
 function handleAnswer(fam,btn){
