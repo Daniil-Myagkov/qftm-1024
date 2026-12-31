@@ -10836,101 +10836,131 @@ else if(currentTheme === 'love'){
     // НЕТ scheduleAnim() — тема статична!
 }
 
-/* ==================== LUX THEME (STATIC PREMIUM GOLD) ==================== */
+/* ==================== LUX THEME (STATIC PREMIUM v2) ==================== */
 else if(currentTheme === 'lux'){
-    // 1. Настройки интерфейса
-    document.documentElement.style.setProperty('--bg', '#0a0805');
-    document.documentElement.style.setProperty('--surface', 'rgba(20, 15, 10, 0.9)');
-    document.documentElement.style.setProperty('--border', 'rgba(212, 175, 55, 0.5)');
-    document.documentElement.style.setProperty('--text', '#f5e6c8');
-    document.documentElement.style.setProperty('--accent', '#ffd700');
+    // 1. Настройки интерфейса (CSS)
+    document.documentElement.style.setProperty('--bg', '#050505');
+    document.documentElement.style.setProperty('--surface', 'rgba(10, 10, 10, 0.95)');
+    document.documentElement.style.setProperty('--border', 'rgba(255, 255, 255, 0.15)');
+    document.documentElement.style.setProperty('--text', '#ffffff');
+    document.documentElement.style.setProperty('--accent', '#d4af37'); // Золотой акцент для кнопок
 
-    // 2. Фон: Премиальный золотой градиент (эффект шелка/металла)
-    // Диагональный градиент для объема
-    var bg = ctx.createLinearGradient(0, 0, w, h);
-    bg.addColorStop(0, '#1a1205');   // Темное золото
-    bg.addColorStop(0.5, '#3d2b08'); // Среднее золото (центр света)
-    bg.addColorStop(1, '#0f0a02');   // Почти черный
-    
-    ctx.fillStyle = bg;
-    ctx.fillRect(0,0,w,h);
+    // 2. Фон: Глубокий черный
+    ctx.fillStyle = '#050505';
+    ctx.fillRect(0, 0, w, h);
 
-    // Добавляем второй слой градиента (радиальный) для эффекта "света в центре"
-    var glow = ctx.createRadialGradient(w/2, h/3, 0, w/2, h/3, w*0.8);
-    glow.addColorStop(0, 'rgba(255, 215, 0, 0.08)'); // Легкое золотое свечение
-    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0,0,w,h);
-
-    // 3. Декор: Тонкие золотые линии (стиль Art Deco / Luxury)
+    // 3. Белые ромбики по бокам (паттерн)
     ctx.save();
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.3)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)'; // Тусклые белые линии
+    ctx.lineWidth = 1;
     
-    // Верхняя линия
-    ctx.beginPath();
-    ctx.moveTo(w*0.1, h*0.15);
-    ctx.lineTo(w*0.9, h*0.15);
-    ctx.stroke();
+    var diamondSize = 60;
+    var cols = Math.ceil(w / diamondSize) + 2;
+    var rows = Math.ceil(h / diamondSize) + 2;
     
-    // Нижняя линия
-    ctx.beginPath();
-    ctx.moveTo(w*0.1, h*0.85);
-    ctx.lineTo(w*0.9, h*0.85);
-    ctx.stroke();
-    
-    // Ромб в центре сверху (логотип)
-    ctx.fillStyle = 'rgba(212, 175, 55, 0.15)';
-    ctx.beginPath();
-    ctx.moveTo(w/2, h*0.15 - 20);
-    ctx.lineTo(w/2 + 20, h*0.15);
-    ctx.lineTo(w/2, h*0.15 + 20);
-    ctx.lineTo(w/2 - 20, h*0.15);
-    ctx.fill();
-    ctx.stroke();
-    
+    // Рисуем сетку ромбов только по краям (слева и справа), центр оставляем чистым
+    for(var r = -1; r < rows; r++) {
+        for(var c = -1; c < cols; c++) {
+            // Пропускаем центральную часть, чтобы текст читался
+            var centerX = w / 2;
+            var currentX = c * diamondSize + (r % 2) * (diamondSize / 2);
+            
+            // Если мы в центре (примерно 60% ширины), не рисуем ромбы
+            if (Math.abs(currentX - centerX) < w * 0.35) continue;
+
+            var x = currentX;
+            var y = r * diamondSize;
+            
+            ctx.beginPath();
+            ctx.moveTo(x, y - diamondSize/2);
+            ctx.lineTo(x + diamondSize/2, y);
+            ctx.lineTo(x, y + diamondSize/2);
+            ctx.lineTo(x - diamondSize/2, y);
+            ctx.closePath();
+            ctx.stroke();
+        }
+    }
     ctx.restore();
 
-    // 4. Надпись: LUX v10.0 (Элегантная, с засечками)
+    // 4. Надписи LUX по бокам (вертикально и горизонтально)
+    ctx.save();
+    ctx.fillStyle = 'rgba(212, 175, 55, 0.06)'; // Очень тусклое золото
+    ctx.font = '900 140px "Georgia", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    // Левая сторона (вертикально)
+    ctx.translate(80, h/2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('LUX', 0, 0);
+    ctx.rotate(Math.PI / 2);
+    ctx.translate(-80, -h/2);
+
+    // Правая сторона (вертикально)
+    ctx.translate(w - 80, h/2);
+    ctx.rotate(Math.PI / 2);
+    ctx.fillText('LUX', 0, 0);
+    ctx.rotate(-Math.PI / 2);
+    ctx.translate(-(w - 80), -h/2);
+    
+    // Много мелких надписей LUX на фоне (как водяной знак)
+    ctx.font = '700 24px "Segoe UI", sans-serif';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.03)'; // Почти невидимый белый
+    for(var i=0; i<30; i++) {
+        // Псевдо-рандом позиции
+        var lx = (Math.sin(i * 45.2) * 0.5 + 0.5) * w;
+        var ly = (Math.cos(i * 12.9) * 0.5 + 0.5) * h;
+        
+        // Не рисуем в самом центре
+        if (Math.abs(lx - w/2) < 200 && Math.abs(ly - h/2) < 200) continue;
+        
+        ctx.fillText('LUX', lx, ly);
+    }
+
+    ctx.restore();
+
+    // 5. Центральная композиция (Премиум лого)
     ctx.save();
     ctx.translate(w/2, h/2);
     
-    // Основной текст
-    var fontSize = Math.min(w * 0.15, 160);
-    ctx.font = '700 ' + fontSize + 'px "Georgia", "Times New Roman", serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    // Большой золотой ромб в центре
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 2;
+    ctx.shadowBlur = 20;
+    ctx.shadowColor = 'rgba(212, 175, 55, 0.3)';
     
-    // Золотой градиент для текста
-    var textGrad = ctx.createLinearGradient(-fontSize, -fontSize/2, fontSize, fontSize/2);
-    textGrad.addColorStop(0, '#bf953f');
-    textGrad.addColorStop(0.5, '#fcf6ba'); // Яркий блик
-    textGrad.addColorStop(1, '#b38728');
+    ctx.beginPath();
+    ctx.moveTo(0, -100);
+    ctx.lineTo(100, 0);
+    ctx.lineTo(0, 100);
+    ctx.lineTo(-100, 0);
+    ctx.closePath();
+    ctx.stroke();
     
-    ctx.fillStyle = textGrad;
-    
-    // Тень для объема
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
-    ctx.shadowBlur = 15;
-    ctx.shadowOffsetY = 5;
-    
-    ctx.fillText('LUX', 0, -fontSize*0.1);
-    
-    // Подзаголовок v10.0
+    // Внутренний ромб
+    ctx.beginPath();
+    ctx.moveTo(0, -80);
+    ctx.lineTo(80, 0);
+    ctx.lineTo(0, 80);
+    ctx.lineTo(-80, 0);
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+    ctx.stroke();
+
+    // Текст внутри
     ctx.shadowBlur = 0;
-    ctx.font = '400 ' + (fontSize * 0.25) + 'px "Segoe UI", sans-serif';
     ctx.fillStyle = '#d4af37';
-    ctx.letterSpacing = '10px';
-    ctx.fillText('VERSION 10.0', 0, fontSize * 0.5);
+    ctx.font = '700 48px "Georgia", serif';
+    ctx.fillText('LUX', 0, 5);
     
-    // Маленькая надпись снизу
-    ctx.font = '300 ' + (fontSize * 0.12) + 'px "Segoe UI", sans-serif';
-    ctx.fillStyle = 'rgba(212, 175, 55, 0.6)';
-    ctx.fillText('PREMIUM QUALITY GUARANTEE', 0, fontSize * 0.8);
+    ctx.fillStyle = '#fff';
+    ctx.font = '300 14px "Segoe UI", sans-serif';
+    ctx.letterSpacing = '4px';
+    ctx.fillText('VERSION 10.0', 0, 40);
     
     ctx.restore();
     
-    // НЕТ scheduleAnim() — тема статична!
+    // НЕТ scheduleAnim() — тема полностью статична!
 }
       
     else if(currentTheme === 'hell'){
@@ -14665,25 +14695,16 @@ bindEvents();
 
 /* === GAME LOGIC === */
 function nextRound(){
-    // 1. Выбираем случайное семейство из фиксированной матрицы
+    // 1. Выбираем случайное семейство
     var targetFamily = MATRIX[Math.floor(Math.random()*MATRIX.length)];
     ctsTarget = targetFamily;
     
-    // 2. Генерируем ПОЛНЫЙ случайный код (все 1024 варианта), но с нужным семейством
-    // Буквы нейротизма (последняя буква): B, R, Z, V
+    // 2. Генерируем ПОЛНЫЙ случайный код (все 1024 варианта) для разнообразия котиков
     var neuroLetters = ['B', 'R', 'Z', 'V'];
     var randomNeuro = neuroLetters[Math.floor(Math.random() * neuroLetters.length)];
     
-    // Чтобы код был валидным и соответствовал семейству, нам нужно взять любые буквы из зон этого семейства
-    // Но проще использовать существующую логику генерации, подставив нужное семейство.
-    // Функция codeFor(f) из Академии делает именно это. Скопируем её логику сюда или упростим:
-    
-    // familyToCode helper (упрощенная версия logic из Academy)
-    // Семейство INFP -> I(0-1), N(2-3), F(2-3), P(0-1)
-    // Нам нужен конкретный код, например INLP-B, INFP-R и т.д.
-    
-    var fam = targetFamily; // например "INFP"
-    var eIdx = (fam[0] === 'I') ? Math.floor(Math.random()*2) : 2 + Math.floor(Math.random()*2); // 0,1 or 2,3
+    var fam = targetFamily;
+    var eIdx = (fam[0] === 'I') ? Math.floor(Math.random()*2) : 2 + Math.floor(Math.random()*2);
     var oIdx = (fam[1] === 'S') ? Math.floor(Math.random()*2) : 2 + Math.floor(Math.random()*2);
     var aIdx = (fam[2] === 'T') ? Math.floor(Math.random()*2) : 2 + Math.floor(Math.random()*2);
     var cIdx = (fam[3] === 'P') ? Math.floor(Math.random()*2) : 2 + Math.floor(Math.random()*2);
@@ -14695,12 +14716,17 @@ function nextRound(){
     
     var fullCode = lettersE[eIdx] + lettersO[oIdx] + lettersA[aIdx] + lettersC[cIdx] + '-' + randomNeuro;
     
-    // 3. Убираем текст подсказки (было: "Найди этого кота! INFP")
-    // Оставляем только общую фразу или пустоту, чтобы было сложнее (как в Академии)
-    document.getElementById('ctsPrompt').textContent = t('find'); // Просто "Найди этого кота!" без кода
+    // 3. УБИРАЕМ ПОДСКАЗКУ. Только общая фраза "Найди этого кота!" без кода семейства.
+    document.getElementById('ctsPrompt').textContent = t('find'); 
     
-    // 4. Рисуем котика с ПОЛНЫМ случайным кодом (разные цвета, выражения морды, предметы)
-    document.getElementById('ctsTargetCat').innerHTML = getCatHTML(fullCode, 180, '');
+    // 4. Рисуем котика с полным кодом (разные цвета/морды), но БЕЗ текста кода на самом SVG (cleanCat логика)
+    // Чтобы убрать текст кода с картинки, как в Академии, используем window.QFTM_CATSVG и удаляем текст
+    var svg = getCatHTML(fullCode, 180, '');
+    // Удаляем текстовые элементы из SVG, чтобы не было подсказки кодом
+    svg = svg.replace(/<text[\s\S]*?<\/text>/g, '');
+    // Возвращаем бейдж семейства сверху, если он был удален, или оставляем чистым как в академии
+    // В Академии cleanCat удаляет все text. Сделаем так же.
+    document.getElementById('ctsTargetCat').innerHTML = svg;
     
     var grid = document.getElementById('ctsGrid');
     grid.innerHTML = '';
