@@ -11600,36 +11600,89 @@ SB.players.forEach(function(q){if(q.alive&&q.i!==p.i){var r=R(p.i,q.i);if(r.st!=
 renderAll();if(!checkEnd())endTurnNow();
 }
 
+function getBotPersonality(botIndex) {
+    var p = plr(botIndex);
+    if (!p || !p.type) return { isE:false, isS:true, isT:true, isJ:true }; // Дефолт: ISTJ (скучный)
+    var fam = familyOf(p.type);
+    return {
+        isE: fam[0] === 'E',
+        isS: fam[1] === 'S',
+        isT: fam[2] === 'T',
+        isJ: fam[3] === 'J',
+        fam: fam
+    };
+}
+            
 /* ---------------- bot AI ---------------- */
-function aiTarget(a){
-var cands=[];
-SB.players.forEach(function(q){if(q.alive&&q.i!==a&&canAttack(a,q.i))cands.push(q.i);});
-if(!cands.length)return -1;
-function prio(d){var r=R(a,d),sc=shipsLeft(plr(d))*2;
-if(anyDiplo()){if(r.st==='war')sc-=30;if(r.betrayed)sc-=10;if(r.st==='dislike')sc-=8;if(r.st==='distrust')sc-=4;if(r.st==='friend')sc+=20;}
-else sc+=Math.random()*2;
-return sc;}
-cands.sort(function(x,y){return prio(x)-prio(y);});
-var best=cands.filter(function(d){return prio(d)===prio(cands[0]);});
-return best[Math.floor(Math.random()*best.length)];
-}
-function aiCell(a,d){
-var D=plr(d),inc=D.incoming,pool=[];
-var wsh=null;D.ships.forEach(function(sh){if(!wsh&&!sh.sunk&&sh.hits>0)wsh=sh;});
-if(wsh){
-var hits=wsh.cells.filter(function(c){return inc[c]===2;});
-if(hits.length>=2){
-var p0=xy(hits[0]),p1=xy(hits[1]),horiz=p0[1]===p1[1];
-var vals=hits.map(function(c){var p=xy(c);return horiz?p[0]:p[1];}).sort(function(x,y){return x-y;});
-var lo=vals[0],hi=vals[vals.length-1],fix=horiz?p0[1]:p0[0];
-[[horiz?lo-1:fix,horiz?fix:lo-1],[horiz?hi+1:fix,horiz?fix:hi+1]].forEach(function(pp){if(pp[0]>=0&&pp[1]>=0&&pp[0]<N&&pp[1]<N&&inc[ix(pp[0],pp[1])]===0)pool.push(ix(pp[0],pp[1]));});
-}
-if(!pool.length)hits.forEach(function(c){var p=xy(c);[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(dd){var nx=p[0]+dd[0],ny=p[1]+dd[1];if(nx>=0&&ny>=0&&nx<N&&ny<N&&inc[ix(nx,ny)]===0)pool.push(ix(nx,ny));});});
-}
-if(!pool.length)for(var i=0;i<100;i++){if(inc[i]===0){var p=xy(i);if((p[0]+p[1])%2===0)pool.push(i);}}
-if(!pool.length)for(var j=0;j<100;j++)if(inc[j]===0)pool.push(j);
-if(!pool.length)return -1;
-return pool[Math.floor(Math.random()*pool.length)];
+function aiTarget(a) {
+    var cands = [];
+    SB.players.forEach(function(q) {
+        if (q.alive && q.i !== a && canAttack(a, q.i)) cands.push(q.i);
+    });
+    if (!cands.length) return -1;
+
+    // === РЕЖИМ БЕЗ ДИПЛОМАТИИ (КЛАССИКА) ===
+    // Характеры НЕ работают. Просто добиваем раненых или рандом.
+    if (!anyDiplo()) {
+        var A = plr(a);
+        // 1. Ищем подбитый корабль (классическая логика)
+        var wounded = null;
+        for(var k=0; k<cands.length; k++) {
+            var tid = cands[k];
+            var T = plr(tid);
+            // Проверяем, есть ли у цели подбитые, но не потопленные корабли, о которых мы знаем
+            // В классике мы видим только свои попадания. 
+            // Упрощенная логика для бота без памяти: просто рандом из доступных, 
+            // НО если мы уже попали в кого-то в этом ходу (цепочка), надо добивать.
+            // Так как aiTarget выбирает ЦЕЛЬ (игрока), а не клетку...
+            // В классике обычно одна цель, пока не убьешь.
+            
+            // Приоритет: тот, у кого меньше кораблей (чтобы быстрее вынести)
+            if (!wounded || shipsLeft(T) < shipsLeft(wounded)) wounded = T;
+        }
+        return wounded ? wounded.i : cands[Math.floor(Math.random() * cands.length)];
+    }
+
+    // === РЕЖИМ ДИПЛОМАТИИ (ХАРАКТЕРЫ MBTI) ===
+    var pers = getBotPersonality(a);
+    var A = plr(a);
+
+    function score(d) {
+        var target = plr(d);
+        var r = R(a, d);
+        var baseScore = 0;
+        var ships = shipsLeft(target);
+        
+        // S (Прагматик) бьет слабых, N (Стратег) бьет сильных/рандом
+        if (pers.isS) {
+            baseScore += (10 - ships) * 10; 
+        } else {
+            baseScore += ships * 5 + Math.random() * 20; 
+        }
+
+        // F (Эмпат) мстит за обиды
+        if (!pers.isT) {
+            if (r.attacked || r.hadWar) baseScore += 50; 
+            if (r.st === 'dislike' || r.st === 'enmity') baseScore += 30;
+        }
+
+        if (r.st === 'war') baseScore += 100; 
+        if (r.betrayed) baseScore += 50; 
+        
+        // J (Рационал) добивает начатое
+        if (pers.isJ && r.lastAttack === SB.round) baseScore += 20; 
+        
+        return baseScore + Math.random() * 5;
+    }
+
+    cands.sort(function(x, y) { return score(y) - score(x); });
+    
+    // P (Иррационал) может передумать и выбрать вторую цель
+    if (!pers.isJ && cands.length > 1 && Math.random() < 0.3) {
+        return cands[1]; 
+    }
+    
+    return cands[0];
 }
 function botDiplo(a){
 var A=plr(a);
@@ -11648,30 +11701,76 @@ if(gc.length)sendGift(a,gc[Math.floor(Math.random()*gc.length)].i);
 }
 return false;
 }
-function botAct(){
-if(SB.phase!=='battle')return;
-var a=SB.cur,A=plr(a);
-if(A.mode!=='bot'||!A.alive){nextPlayer();return;}
-if(SB.lock)return;
-if(diploOn()&&SB.opt.economy&&Math.random()<0.3){
-var un=[];A.cells.forEach(function(c,i){if(c&&!c.explored)un.push(i);});
-if(un.length){var i=un[Math.floor(Math.random()*un.length)];A.cells[i].explored=true;A.cells[i].extracting=true;logAdd('🔍⛏ '+A.name+' '+coords(i));renderAll();later(nextPlayer,600);return;}
-}
-if(anyDiplo())botDiplo(a);
-if(SB.lock)return;
-var d=aiTarget(a);
-if(d<0){logAdd('⏭ '+A.name+' '+t(TT.skipLog));renderAll();later(nextPlayer,600);return;}
-if(diploOn()&&R(a,d).st!=='war'){var sk=declareWar(a,d);if(sk||SB.lock)return;}
-else if(miniOn()){var r=R(a,d);if(r.st!=='war'){r.st='war';r.hadWar=true;r.attacked=true;r.lastAttack=SB.round;logAdd('⚔️ '+A.name+' '+t(TT.warLog)+' '+plr(d).name);miniCascade(a,d);}else r.lastAttack=SB.round;}
-var i=aiCell(a,d);
-if(i<0){logAdd('⏭ '+A.name+' '+t(TT.skipLog));renderAll();later(nextPlayer,600);return;}
-var res=fire(a,d,i);
-SB.shotsLeft--;
-if(res!=='miss')SB.shotsLeft+=(SB.opt.double?2:1);
-if(res==='miss'&&A.strongCharges>0)SB.shotsLeft=Math.max(SB.shotsLeft,1);
-renderAll();
-if(checkEnd())return;
-if(SB.shotsLeft<=0)later(nextPlayer,650);else later(botAct,650);
+function botAct() {
+    if (SB.phase !== 'battle') return;
+    var a = SB.cur, A = plr(a);
+    if (A.mode !== 'bot' || !A.alive) { nextPlayer(); return; }
+    if (SB.lock) return;
+
+    // Экономика (только в дипло)
+    if (diploOn() && SB.opt.economy && Math.random() < 0.3) {
+        var un = [];
+        A.cells.forEach(function(c, i) { if (c && !c.explored) un.push(i); });
+        if (un.length) {
+            var i = un[Math.floor(Math.random() * un.length)];
+            A.cells[i].explored = true;
+            A.cells[i].extracting = true;
+            logAdd('🔍⛏ ' + A.name + ' ' + coords(i));
+            renderAll();
+            later(nextPlayer, 600);
+            return;
+        }
+    }
+
+    // Дипломатия (только в дипло)
+    if (anyDiplo()) botDiplo(a);
+    if (SB.lock) return;
+
+    // ВЫБОР ЦЕЛИ (работает всегда)
+    var d = aiTarget(a);
+    
+    if (d < 0) {
+        logAdd('⏭ ' + A.name + ' ' + t(TT.skipLog));
+        renderAll();
+        later(nextPlayer, 600);
+        return;
+    }
+
+    // Объявление войны (только в дипло)
+    if (diploOn() && R(a, d).st !== 'war') {
+        var sk = declareWar(a, d);
+        if (sk || SB.lock) return;
+    } else if (miniOn()) {
+        var r = R(a, d);
+        if (r.st !== 'war') {
+            r.st = 'war'; r.hadWar = true; r.attacked = true; r.lastAttack = SB.round;
+            logAdd('⚔️ ' + A.name + ' ' + t(TT.warLog) + ' ' + plr(d).name);
+            miniCascade(a, d);
+        } else {
+            r.lastAttack = SB.round;
+        }
+    }
+
+    // ВЫБОР КЛЕТКИ И ВЫСТРЕЛ (работает всегда)
+    var i = aiCell(a, d);
+    if (i < 0) {
+        logAdd('⏭ ' + A.name + ' ' + t(TT.skipLog));
+        renderAll();
+        later(nextPlayer, 600);
+        return;
+    }
+
+    var res = fire(a, d, i);
+    SB.shotsLeft--;
+    
+    if (res !== 'miss') SB.shotsLeft += (SB.opt.double ? 2 : 1);
+    if (res === 'miss' && A.strongCharges > 0) SB.shotsLeft = Math.max(SB.shotsLeft, 1);
+
+    renderAll();
+    if (checkEnd()) return;
+
+    if (SB.shotsLeft <= 0) later(nextPlayer, 650);
+    else later(botAct, 650);
 }
 
 /* ---------------- victory share ---------------- */
