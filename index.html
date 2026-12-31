@@ -14330,12 +14330,14 @@ calcBtns.forEach(function(id){
     }
 });
 
+var _likertTimer = null;
 var observer = new MutationObserver(function(mutations) {
-    mutations.forEach(function(m) {
-        if(m.addedNodes.length) {
-            updateLikertScales();
-        }
-    });
+  mutations.forEach(function(m) {
+    if(m.addedNodes.length) {
+      clearTimeout(_likertTimer);
+      _likertTimer = setTimeout(updateLikertScales, 150); // ← один раз через 150 мс
+    }
+  });
 });
 var testList = document.getElementById('test120List');
 if(testList) {
