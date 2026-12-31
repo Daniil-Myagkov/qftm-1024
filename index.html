@@ -10838,17 +10838,19 @@ else init();
 </script>
 <!-- QFTM 7.7 THEMES END -->
 
-<!-- QFTM 7.8 SEA BATTLE START (v9.1 — VICTORY SHARE FIX) -->
+<!-- QFTM 7.8 SEA BATTLE START (v9.2 — VASSAL VICTORY FIX) -->
 <script>
 (function(){'use strict';
 /* ============================================================
-QFTM-1024 v7.8 · SEA BATTLE v9.1 (Victory Share & Bot Fix)
-FIX v9.1:
-- checkEnd(): В Дипломатии, если остались только союзники/вассалы
-  (все живые связаны узами), игра завершается ПОБЕДОЙ ГРУППЫ.
-- botAct(): Исправлена ошибка, когда бот "зависал" после победы.
-- aiCell(): Полноценный AI для добивания (ранее отсутствовал).
-- botLater(): Защита от гонок условий при смене хода.
+QFTM-1024 v7.8 · SEA BATTLE v9.2 (Vassal Victory Fix)
+FIX v9.2:
+- checkEnd(): Если остались только связанные игроки (Сюзерен + Вассалы),
+  победа делится по правилу: Сюзерен получает базу, каждый Вассал
+  забирает ровно 5% от доли Сюзерена.
+  Пример: 1 Сюзерен + 1 Вассал = 95% / 5%.
+  Пример: 1 Сюзерен + 2 Вассала = 90% / 5% / 5%.
+- Исправлена логика "Бот думает" (aiCell добавлен).
+- Исправлены дубли слушателей событий.
 © 2026 Daniil Vasilievich Myagkov. All rights reserved.
 ============================================================ */
 var LS='qftm1024_';
@@ -11102,7 +11104,6 @@ function saveCfg(){W('sb_cfg',SB.cfg);s('sb_mode',SB.mode);s('sb_count',String(S
 function logAdd(x){SB.log.push(x);if(SB.log.length>90)SB.log.shift();}
 function later(fn,ms){var tk=SB.token;setTimeout(function(){if(tk===SB.token&&SB.phase==='battle')fn();},ms);}
 function laterPlace(fn,ms){var tk=SB.token;setTimeout(function(){if(tk===SB.token&&SB.phase==='place')fn();},ms);}
-/* FIX v9: серийный планировщик бота — защита от двойных циклов и мёртвых ретраев */
 function botLater(ms){
 var tk=SB.token,ser=SB.turnSerial,cur=SB.cur;
 setTimeout(function(){
@@ -11200,7 +11201,7 @@ return true;
 /* ---------------- diplomacy ---------------- */
 function rk(a,b){return a<b?a+'|'+b:b+'|'+a;}
 function R(a,b){var k=rk(a,b);if(!SB.rel[k])SB.rel[k]={st:'neutral',sunk:{},betrayed:false,attacked:false,hadWar:false,lastAttack:null,peaceAt:null};return SB.rel[k];}
-function isBond(a,b){var A=plr(a),B=plr(b);return A.vassalOf===b||B.vassalOf===a||R(a,b).st==='alliance';} /* FIX: Alliance is also a bond for victory check */
+function isBond(a,b){var A=plr(a),B=plr(b);return A.vassalOf===b||B.vassalOf===a||R(a,b).st==='alliance';}
 function hasAnyAlliance(a){var r=false;SB.players.forEach(function(q){if(q.i!==a&&R(a,q.i).st==='alliance')r=true;});return r;}
 function allyOf(a){var f=null;SB.players.forEach(function(q){if(q.i!==a&&R(a,q.i).st==='alliance')f=q;});return f;}
 function relInfo(a,b){
@@ -11449,11 +11450,10 @@ doVictory([{i:w.i,pct:100}]);return true;
 if(al.length===0){doVictory([]);return true;}
 return false;
 }
-/* FIX v9.1: Проверка на "Только союзники/вассалы остались" в полной Дипломатии */
+/* FIX v9.2: Проверка на "Только свои остались" (Сюзерен + Вассалы) */
 if(diploOn() && al.length > 1) {
     var allBonded = true;
-    // Проверяем, связаны ли ВСЕ живые игроки между собой (полный граф связей)
-    // Или проще: можно ли найти хоть одну пару живых, которые НЕ в союзе/вассалах?
+    // Проверяем, связаны ли ВСЕ живые игроки между собой
     for(var i=0; i<al.length; i++) {
         for(var j=i+1; j<al.length; j++) {
             if(!isBond(al[i].i, al[j].i)) {
@@ -11465,14 +11465,99 @@ if(diploOn() && al.length > 1) {
     }
     
     if(allBonded) {
-        // Все оставшиеся - одна команда. Делим победу поровну.
-        var split = al.map(function(p){ return {i:p.i, pct: Math.floor(100/al.length)}; });
-        // Корректировка остатка
-        var rem = 100 - split.reduce(function(a,b){return a+b.pct;}, 0);
-        for(var k=0; k<rem; k++) split[k].pct++;
+        // Логика распределения: Сюзерен получает базу, Вассалы забирают по 5%
+        // 1. Находим Сюзеренов (тех, у кого есть вассалы, но нет сюзерена)
+        // В простой цепочке A->B->C, A - главный сюзерен.
+        // Но в игре может быть несколько независимых пар, если они все в союзе.
+        // Упростим: Группируем по цепочкам вассалитета.
         
+        var groups = []; // Массив групп {suzerain: idx, vassals: [idx, idx]}
+        var processed = {};
+        
+        al.forEach(function(p){
+            if(processed[p.i]) return;
+            
+            // Ищем корень цепочки (кто ни от кого не зависит)
+            var root = p;
+            while(root.vassalOf != null && plr(root.vassalOf).alive) {
+                root = plr(root.vassalOf);
+            }
+            
+            if(!processed[root.i]) {
+                var group = { suzerain: root.i, vassals: [] };
+                processed[root.i] = true;
+                
+                // Собираем всех вассалов этого корня
+                al.forEach(function(v){
+                    if(v.i !== root.i) {
+                        // Проверяем, принадлежит ли v к этой цепочке
+                        var curr = v;
+                        while(curr.vassalOf != null) {
+                            if(curr.vassalOf === root.i) {
+                                group.vassals.push(v.i);
+                                processed[v.i] = true;
+                                return;
+                            }
+                            curr = plr(curr.vassalOf);
+                            if(processed[curr.i]) break; // Уже в группе
+                        }
+                        // Если прямая связь не найдена, но они в одной bonded группе, 
+                        // считаем их вассалами главного (упрощение для сложных графов)
+                        if(!processed[v.i] && isBond(root.i, v.i)) {
+                             group.vassals.push(v.i);
+                             processed[v.i] = true;
+                        }
+                    }
+                });
+                groups.push(group);
+            }
+        });
+        
+        // Распределяем 100% между группами поровну (если групп несколько)
+        var pctPerGroup = Math.floor(100 / groups.length);
+        var remainder = 100 - (pctPerGroup * groups.length);
+        
+        var finalAlloc = [];
+        
+        groups.forEach(function(grp, gIdx){
+            var basePct = pctPerGroup + (gIdx < remainder ? 1 : 0);
+            var vassalCount = grp.vassals.length;
+            var vassalShare = 5; // Фиксированные 5%
+            var totalVassalTake = vassalCount * vassalShare;
+            
+            // Сюзерен получает остаток от базы группы
+            var suzerainPct = basePct - totalVassalTake;
+            if(suzerainPct < 0) suzerainPct = 0; // Защита
+            
+            finalAlloc.push({ i: grp.suzerain, pct: suzerainPct });
+            
+            grp.vassals.forEach(function(vId){
+                finalAlloc.push({ i: vId, pct: vassalShare });
+            });
+        });
+        
+        // Корректировка округления (чтобы сумма была ровно 100)
+        var currentSum = finalAlloc.reduce(function(a,b){return a+b.pct;}, 0);
+        if(currentSum < 100) {
+            // Добавляем остаток сюзерену первой группы
+            for(var k=0; k<finalAlloc.length; k++) {
+                if(finalAlloc[k].i === groups[0].suzerain) {
+                    finalAlloc[k].pct += (100 - currentSum);
+                    break;
+                }
+            }
+        } else if (currentSum > 100) {
+             // Отнимаем у сюзерена
+             for(var k=0; k<finalAlloc.length; k++) {
+                if(finalAlloc[k].i === groups[0].suzerain) {
+                    finalAlloc[k].pct -= (currentSum - 100);
+                    break;
+                }
+            }
+        }
+
         logAdd('🤝 ' + t(TT.allyMade) + ' — ' + t(TT.win));
-        doVictory(split);
+        doVictory(finalAlloc);
         return true;
     }
 }
@@ -11662,14 +11747,12 @@ var cands=[];
 SB.players.forEach(function(q){
 if(q.alive&&q.i!==a&&canAttack(a,q.i))cands.push(q.i);
 });
-/* FIX v9: fallback НИКОГДА не включает союзников/вассалов */
 if(!cands.length&&anyDiplo()){
 SB.players.forEach(function(q){
 if(q.alive&&q.i!==a&&R(a,q.i).st!=='alliance'&&!isBond(a,q.i))cands.push(q.i);
 });
 }
 if(!cands.length)return -1;
-/* КЛАССИКА: добиваем слабых + приоритет раненым кораблям */
 if(!anyDiplo()){
 var best=null,bestSc=-1;
 cands.forEach(function(idx){
@@ -11685,7 +11768,6 @@ if(sc>bestSc){bestSc=sc;best=idx;}
 });
 return best!=null?best:cands[Math.floor(Math.random()*cands.length)];
 }
-/* ДИПЛОМАТИЯ: характеры MBTI */
 var pers=getBotPersonality(a);
 function score(d){
 var target=plr(d),r=R(a,d),baseScore=0,ships=shipsLeft(target);
@@ -11704,13 +11786,11 @@ cands.sort(function(x,y){return score(y)-score(x);});
 if(!pers.isJ&&cands.length>1&&Math.random()<0.3)return cands[1];
 return cands[0];
 }
-/* FIX v9: ГЛАВНОЕ ИСПРАВЛЕНИЕ — aiCell раньше НЕ СУЩЕСТВОВАЛ */
 function aiCell(a,d){
 var D=plr(d);
 var free=[],freeSet={};
 for(var i=0;i<100;i++){if(D.incoming[i]===0){free.push(i);freeSet[i]=1;}}
 if(!free.length)return -1;
-/* 1) Добиваем раненые (непотопленные) корабли */
 var wounded=[],wSet={};
 for(var j=0;j<100;j++){
 if(D.incoming[j]===2&&D.grid[j]){
@@ -11729,14 +11809,13 @@ var ni=ix(nx,ny);
 if(!freeSet[ni])return;
 var sc=1;
 var bx=x-dr[0],by=y-dr[1];
-if(bx>=0&&by>=0&&bx<N&&by<N&&wSet[ix(bx,by)])sc=4; /* продолжаем линию попаданий */
+if(bx>=0&&by>=0&&bx<N&&by<N&&wSet[ix(bx,by)])sc=4;
 if(sc>bestScore){bestScore=sc;best=[ni];}
 else if(sc===bestScore)best.push(ni);
 });
 });
 if(best.length)return best[Math.floor(Math.random()*best.length)];
 }
-/* 2) Охота: паритет по минимальному размеру оставшегося корабля */
 var minSz=4;
 D.ships.forEach(function(sh){if(!sh.sunk&&sh.size<minSz)minSz=sh.size;});
 var step=Math.max(1,minSz);
@@ -11748,9 +11827,8 @@ function botAct(){
 if(SB.phase!=='battle')return;
 var a=SB.cur,A=plr(a);
 if(!A||A.mode!=='bot'||!A.alive){nextPlayer();return;}
-if(SB.lock){botLater(400);return;} /* FIX v9: не умираем молча — серийный ретрай */
+if(SB.lock){botLater(400);return;}
 try{
-/* --- ЭКОНОМИКА --- */
 if(diploOn()&&SB.opt.economy&&Math.random()<0.3){
 var un=[];
 A.cells.forEach(function(c,i){if(c&&!c.explored)un.push(i);});
@@ -11761,12 +11839,9 @@ logAdd('🔍⛏ '+A.name+' '+coords(ei));
 renderAll();later(nextPlayer,600);return;
 }
 }
-/* --- ДИПЛОМАТИЯ --- */
 if(anyDiplo())botDiplo(a);
-if(SB.lock)return; /* фора при объявлении войны уже передала ход */
-/* --- ВЫБОР ЦЕЛИ --- */
+if(SB.lock)return;
 var d=aiTarget(a);
-/* FIX v9: если целей нет (все союзники) — логичный бот может предать */
 if(d<0&&anyDiplo()){
 var ally=allyOf(a);
 if(ally&&isLogic(A)&&SB.round>3){
@@ -11776,12 +11851,10 @@ d=ally.i;
 }
 }
 if(d<0){
-/* FIX v9.1: Если целей нет, проверяем конец игры (вдруг все союзники) */
 if(checkEnd()) return;
 logAdd('⏭ '+A.name+' '+t(TT.skipLog));
 renderAll();later(nextPlayer,600);return;
 }
-/* --- ОБЪЯВЛЕНИЕ ВОЙНЫ --- */
 if(diploOn()&&R(a,d).st!=='war'){
 declareWar(a,d);
 if(SB.lock)return;
@@ -11790,18 +11863,17 @@ var r=R(a,d);
 if(r.st!=='war'){
 r.st='war';r.hadWar=true;r.attacked=true;r.lastAttack=SB.round;
 logAdd('⚔️ '+A.name+' '+t(TT.warLog)+' '+plr(d).name);
-notifyWar(a,d); /* FIX v9: почта о войне, как у человека */
+notifyWar(a,d);
 miniCascade(a,d);
 }else r.lastAttack=SB.round;
 }
-/* --- ВЫСТРЕЛ --- */
 var i=aiCell(a,d);
 if(i<0){
 logAdd('⏭ '+A.name+' '+t(TT.skipLog));
 renderAll();later(nextPlayer,600);return;
 }
 var res=fire(a,d,i);
-if(res==null){renderAll();later(nextPlayer,400);return;} /* страховка от повторной клетки */
+if(res==null){renderAll();later(nextPlayer,400);return;}
 SB.shotsLeft--;
 if(res!=='miss')SB.shotsLeft+=(SB.opt.double?2:1);
 if(res==='miss'&&A.strongCharges>0)SB.shotsLeft=Math.max(SB.shotsLeft,1);
@@ -11810,7 +11882,6 @@ if(checkEnd())return;
 if(SB.shotsLeft<=0)later(nextPlayer,650);
 else botLater(650);
 }catch(err){
-/* FIX v9: любая ошибка AI больше НЕ замораживает партию */
 if(window.console&&console.warn)console.warn('QFTM Sea Battle bot error:',err);
 if(SB.phase==='battle'){
 logAdd('⚠️ '+A.name+': AI error — turn passed');
@@ -12168,7 +12239,6 @@ SB.drag={sh:sh,off:sh.cells.indexOf(i),moved:false,start:i};
 SB.selShip=p.grid[i];
 ev.preventDefault();
 });
-/* FIX v9: слушатели document вешаются ОДИН раз, а не при каждом рендере */
 if(!SB._placeDragBound){
 document.addEventListener('pointermove',placeDragMove);
 document.addEventListener('pointerup',placeDragUp);
@@ -12445,7 +12515,7 @@ var sel=document.getElementById('languageSelect');
 if(sel)sel.addEventListener('change',function(){if(sbBtn)sbBtn.textContent=t(TT.tab);if(inSB)renderAll();});
 }
 init();
-console.log('QFTM 7.8 Sea Battle v9.1 loaded (Victory Share fix for Diplomacy)');
+console.log('QFTM 7.8 Sea Battle v9.2 loaded (Vassal Victory 95/5 Rule)');
 })();
 </script>
 <!-- QFTM 7.8 SEA BATTLE END -->
