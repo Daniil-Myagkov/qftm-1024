@@ -10514,12 +10514,13 @@ var THEMES = [
 ];
 if(hellUnlocked) THEMES.push({id: 'hell', name: {ru:'🔥 Hell (Секрет)', en:'🔥 Hell (Secret)'}});
 
-// --- 3. ЛОГИКА ВЫБОРА ТЕМЫ ---
 var savedTheme = g('theme');
-var currentTheme = savedTheme || (isXmasTime ? 'christmas' : 'default');
-if(currentTheme === 'hell' && !hellUnlocked) currentTheme = 'default';
+// Если темы нет в памяти, ставим LUX по умолчанию
+var currentTheme = savedTheme || 'lux'; 
 
-// Применяем класс для CSS патча
+if(currentTheme === 'hell' && !hellUnlocked) currentTheme = 'lux'; // Если ад закрыт, тоже люкс
+
+// Применяем класс для CSS патча сразу
 if(currentTheme !== 'default') document.body.classList.add('theme-active');
 else document.body.classList.remove('theme-active');
 
@@ -10838,110 +10839,100 @@ else if(currentTheme === 'love'){
 
 /* ==================== LUX THEME (SYMMETRIC PREMIUM v4) ==================== */
 else if(currentTheme === 'lux'){
-    // 1. Настройки интерфейса
-    document.documentElement.style.setProperty('--bg', '#000000'); 
+    // === LUX OPTIMIZED (CACHED) ===
+    document.documentElement.style.setProperty('--bg', '#000000');
     document.documentElement.style.setProperty('--surface', 'rgba(15, 15, 15, 0.95)');
     document.documentElement.style.setProperty('--border', 'rgba(255, 255, 255, 0.2)');
     document.documentElement.style.setProperty('--text', '#ffffff');
-    document.documentElement.style.setProperty('--accent', '#ffd700'); 
+    document.documentElement.style.setProperty('--accent', '#ffd700');
 
-    // 2. Фон: Чистый черный
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(0, 0, w, h);
+    // КЭШИРОВАНИЕ: Рисуем тяжелые ромбы только 1 раз
+    if (!window._luxCache || window._luxCache.w !== w || window._luxCache.h !== h) {
+        var offCanvas = document.createElement('canvas');
+        offCanvas.width = w;
+        offCanvas.height = h;
+        var octx = offCanvas.getContext('2d');
 
-    // 3. БЕЛЫЕ РОМБЫ (Сетка по бокам, симметрично)
-    ctx.save();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)'; // Чуть ярче белый
-    ctx.lineWidth = 2; 
-    
-    var size = 70; // Размер ячейки ромба
-    var cols = Math.ceil(w / size) + 2;
-    var rows = Math.ceil(h / size) + 2;
-    
-    // Определяем "безопасную зону" в центре (где контент сайта), чтобы не рисовать там ромбы
-    // Например, центр занимает 60% ширины. Значит рисуем только внешние 20% слева и 20% справа.
-    var safeZoneStart = w * 0.20;
-    var safeZoneEnd = w * 0.80;
+        octx.fillStyle = '#000000';
+        octx.fillRect(0, 0, w, h);
 
-    for(var r = -1; r < rows; r++) {
-        for(var c = -1; c < cols; c++) {
-            var x = c * size + ((r % 2) * (size/2)); // Смещение для шахматного порядка
-            var y = r * size;
-            
-            // Пропускаем рисунок, если X попадает в центральную безопасную зону
-            if (x > safeZoneStart && x < safeZoneEnd) continue;
+        // Ромбы (белые 0.35)
+        octx.save();
+        octx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        octx.lineWidth = 2;
+        var size = 70;
+        var cols = Math.ceil(w / size) + 2;
+        var rows = Math.ceil(h / size) + 2;
+        var safeZoneStart = w * 0.20;
+        var safeZoneEnd = w * 0.80;
 
-            ctx.beginPath();
-            ctx.moveTo(x, y - size/2);
-            ctx.lineTo(x + size/2, y);
-            ctx.lineTo(x, y + size/2);
-            ctx.lineTo(x - size/2, y);
-            ctx.closePath();
-            ctx.stroke();
+        for(var r = -1; r < rows; r++) {
+            for(var c = -1; c < cols; c++) {
+                var x = c * size + ((r % 2) * (size/2));
+                var y = r * size;
+                if (x > safeZoneStart && x < safeZoneEnd) continue;
+                octx.beginPath();
+                octx.moveTo(x, y - size/2);
+                octx.lineTo(x + size/2, y);
+                octx.lineTo(x, y + size/2);
+                octx.lineTo(x - size/2, y);
+                octx.closePath();
+                octx.stroke();
+            }
         }
+        octx.restore();
+
+        // Боковые надписи LUX
+        octx.save();
+        var luxFontSize = Math.min(h * 0.35, 200);
+        octx.font = '900 ' + luxFontSize + 'px "Georgia", serif';
+        octx.textAlign = 'center';
+        octx.textBaseline = 'middle';
+        var goldGrad = octx.createLinearGradient(0, 0, 0, h);
+        goldGrad.addColorStop(0, '#bf953f');
+        goldGrad.addColorStop(0.5, '#fcf6ba');
+        goldGrad.addColorStop(1, '#b38728');
+        octx.fillStyle = goldGrad;
+
+        octx.save();
+        octx.translate(120, h/2);
+        octx.rotate(-Math.PI / 2);
+        octx.fillText('LUX', 0, 0);
+        octx.restore();
+
+        octx.save();
+        octx.translate(w - 120, h/2);
+        octx.rotate(Math.PI / 2);
+        octx.fillText('LUX', 0, 0);
+        octx.restore();
+        octx.restore();
+
+        // Центр
+        octx.save();
+        octx.translate(w/2, h/2);
+        octx.strokeStyle = '#ffd700';
+        octx.lineWidth = 3;
+        octx.shadowBlur = 15;
+        octx.shadowColor = 'rgba(255, 215, 0, 0.5)';
+        octx.beginPath();
+        octx.moveTo(0, -120);
+        octx.lineTo(120, 0);
+        octx.lineTo(0, 120);
+        octx.lineTo(-120, 0);
+        octx.closePath();
+        octx.stroke();
+        octx.shadowBlur = 0;
+        octx.fillStyle = '#ffd700';
+        octx.font = 'bold 60px "Georgia", serif';
+        octx.fillText('LUX', 0, 10);
+        octx.fillStyle = '#fff';
+        octx.font = '300 16px sans-serif';
+        octx.fillText('VERSION 10.0', 0, 50);
+        octx.restore();
+
+        window._luxCache = { w: w, h: h, img: offCanvas };
     }
-    ctx.restore();
-
-    // 4. ОГРОМНАЯ НАДПИСЬ LUX ПО БОКАМ (Строго симметрично)
-    ctx.save();
-    // Шрифт подбираем динамически под высоту, но ограничиваем максимум
-    var luxFontSize = Math.min(h * 0.35, 200); 
-    ctx.font = '900 ' + luxFontSize + 'px "Georgia", serif'; 
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    
-    // Градиент золота
-    var goldGrad = ctx.createLinearGradient(0, 0, 0, h);
-    goldGrad.addColorStop(0, '#bf953f');
-    goldGrad.addColorStop(0.5, '#fcf6ba'); 
-    goldGrad.addColorStop(1, '#b38728');
-    ctx.fillStyle = goldGrad;
-
-    // --- ЛЕВЫЙ БОРТ ---
-    ctx.save();
-    // Поворачиваем вокруг точки X=120, Y=центр
-    ctx.translate(120, h/2); 
-    ctx.rotate(-Math.PI / 2); // Вертикально вверх
-    ctx.fillText('LUX', 0, 0);
-    ctx.restore();
-
-    // --- ПРАВЫЙ БОРТ ---
-    ctx.save();
-    // Симметрично: ширина минус те же 120 пикселей от края
-    ctx.translate(w - 120, h/2); 
-    ctx.rotate(Math.PI / 2); // Вертикально вниз (зеркально левому)
-    ctx.fillText('LUX', 0, 0);
-    ctx.restore();
-    
-    ctx.restore();
-
-    // 5. Центральная эмблема (Остаётся как была, она уже по центру)
-    ctx.save();
-    ctx.translate(w/2, h/2);
-    
-    ctx.strokeStyle = '#ffd700';
-    ctx.lineWidth = 3;
-    ctx.shadowBlur = 15;
-    ctx.shadowColor = 'rgba(255, 215, 0, 0.5)';
-    
-    ctx.beginPath();
-    ctx.moveTo(0, -120);
-    ctx.lineTo(120, 0);
-    ctx.lineTo(0, 120);
-    ctx.lineTo(-120, 0);
-    ctx.closePath();
-    ctx.stroke();
-    
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = '#ffd700';
-    ctx.font = 'bold 60px "Georgia", serif';
-    ctx.fillText('LUX', 0, 10);
-    
-    ctx.fillStyle = '#fff';
-    ctx.font = '300 16px sans-serif';
-    ctx.fillText('VERSION 10.0', 0, 50);
-    
-    ctx.restore();
+    ctx.drawImage(window._luxCache.img, 0, 0);
 }
       
     else if(currentTheme === 'hell'){
@@ -13071,19 +13062,33 @@ function renderMtLeaderboards(){
     const global = mtRecords.slice().sort(cmp).slice(0, 10);
 
     function row(r, place) {
-        let cB = '#fff', cG = '#fff';
-        if(window.getTypeColor) {
+    // Используем глобальную функцию цвета, если она доступна
+    let cB = '#fff', cG = '#fff';
+    if (window.getTypeColor) {
+        try {
             const c = window.getTypeColor(r.cat);
-            cB = c.hslBright; cG = c.hslGlow;
-        }
-        return `<div class="lb-row">
-            <span class="lb-place">${place}</span>
-            <span class="lb-cat" style="color:${cB};text-shadow:0 0 8px ${cG}">${r.cat}</span>
-            <span class="lb-name">${esc(r.name || '')}</span>
-            <span class="lb-time">${r.score}</span>
-            <span class="lb-date">${new Date(r.date).toLocaleDateString()}</span>
-        </div>`;
+            cB = c.hslBright; 
+            cG = c.hslGlow;
+        } catch(e){}
+    } else {
+        // Фоллбэк расчет цвета, если глобальной функции нет
+        const code = String(r.cat||'').toUpperCase();
+        const iE='IDAE'.indexOf(code[0]), iO='SMHN'.indexOf(code[1]), iA='TLCF'.indexOf(code[2]), iC='WPUJ'.indexOf(code[3]), iN='BRZV'.indexOf(code[5]);
+        const idx = (iE>=0?iE:0)*64 + (iO>=0?iO:0)*16 + (iA>=0?iA:0)*4 + (iC>=0?iC:0);
+        const hue = Math.round(idx/256*360);
+        const li = [58,45,35,25][(iN>=0?iN:1)] || 45;
+        cB = 'hsl('+hue+',82%,'+(li+14)+'%)';
+        cG = 'hsl('+hue+',92%,'+(li+16)+'%)';
     }
+    
+    return `<div class="lb-row">
+    <span class="lb-place">${place}</span>
+    <span class="lb-cat" style="color:${cB};text-shadow:0 0 8px ${cG}">${r.cat}</span>
+    <span class="lb-name">${esc(r.name || '')}</span>
+    <span class="lb-time">${r.score}</span>
+    <span class="lb-date">${new Date(r.date).toLocaleDateString()}</span>
+    </div>`;
+}
 
     catList.innerHTML = forCat.length ? forCat.map((r, i) => row(r, i + 1)).join('') : `<div class="lb-row"><span class="lb-date">${t('noRec')}</span></div>`;
     globalList.innerHTML = global.length ? global.map((r, i) => row(r, i + 1)).join('') : `<div class="lb-row"><span class="lb-date">${t('noRec')}</span></div>`;
@@ -14280,307 +14285,188 @@ if(sel)sel.addEventListener('change',function(){
 <script>
 (function(){
 'use strict';
-
-/* ============================================================
-   1. ПЕРЕВОДЫ (5 ЯЗЫКОВ)
-   ============================================================ */
 var P = 'qftm1024_';
 function L(){ var l=localStorage.getItem(P+'lang'); return (l&&['ru','en','es','fr','zh'].indexOf(l)>=0)?l:'en'; }
-
 var TXT = {
-    welcomeTitle: {
-        ru: "Добро пожаловать в QFTM-1024",
-        en: "Welcome to QFTM-1024",
-        es: "Bienvenido a QFTM-1024",
-        fr: "Bienvenue sur QFTM-1024",
-        zh: "欢迎来到 QFTM-1024"
-    },
-    welcomeDesc: {
-        ru: "Научная альтернатива MBTI на базе Big Five. 1024 уникальных профилей, процедурные котики и глубокий анализ совместимости.",
-        en: "Scientific MBTI alternative based on Big Five. 1024 unique profiles, procedural cats, and deep compatibility analysis.",
-        es: "Alternativa científica a MBTI basada en Big Five. 1024 perfiles únicos, gatos procedurales y análisis de compatibilidad.",
-        fr: "Alternative scientifique au MBTI basée sur le Big Five. 1024 profils uniques, chats procéduraux et analyse de compatibilité.",
-        zh: "基于大五人格的 MBTI 科学替代方案。1024 种独特档案、程序化猫咪和深度兼容性分析。"
-    },
-    recommend: {
-        ru: "Рекомендуем пройти проверенный научный опросник IPIP-NEO-120 ниже. Он точен и адаптирован специально для этой системы.",
-        en: "We recommend taking the validated IPIP-NEO-120 scientific questionnaire below. It is accurate and adapted specifically for this system.",
-        es: "Recomendamos realizar el cuestionario científico validado IPIP-NEO-120 a continuación. Es preciso y adaptado para este sistema.",
-        fr: "Nous recommandons de passer le questionnaire scientifique validé IPIP-NEO-120 ci-dessous. Il est précis et adapté à ce système.",
-        zh: "建议完成下方经过验证的 IPIP-NEO-120 科学问卷。它准确且专为本系统调整。"
-    },
-    scrollDown: {
-        ru: "Начать тест",
-        en: "Start Test",
-        es: "Iniciar Test",
-        fr: "Commencer le Test",
-        zh: "开始测试"
-    },
-    academy: {
-        ru: "🎓 QFTM Academy: 1024 типа",
-        en: "🎓 QFTM Academy: 1024 types",
-        es: "🎓 QFTM Academy: 1024 tipos",
-        fr: "🎓 QFTM Academy : 1024 types",
-        zh: "🎓 QFTM 学院：1024 类型"
-    },
-    likert: {
-        ru: ["Совершенно не про меня", "Скорее не про меня", "И да, и нет", "Скорее про меня", "Точно про меня"],
-        en: ["Not me at all", "Not really me", "Neutral", "Somewhat me", "Exactly me"],
-        es: ["No soy yo", "Poco yo", "Neutral", "Algo yo", "Totalmente yo"],
-        fr: ["Pas moi du tout", "Plutôt pas moi", "Neutre", "Plutôt moi", "Tout à fait moi"],
-        zh: ["完全不是我", "不太像我", "中立", "有点像我", "完全是我"]
-    }
+welcomeTitle: {
+ru: "Добро пожаловать в QFTM-1024",
+en: "Welcome to QFTM-1024",
+es: "Bienvenido a QFTM-1024",
+fr: "Bienvenue sur QFTM-1024",
+zh: "欢迎来到 QFTM-1024"
+},
+welcomeDesc: {
+ru: "Научная альтернатива MBTI на базе Big Five. 1024 уникальных профилей, процедурные котики и глубокий анализ совместимости.",
+en: "Scientific MBTI alternative based on Big Five. 1024 unique profiles, procedural cats, and deep compatibility analysis.",
+es: "Alternativa científica a MBTI basada en Big Five. 1024 perfiles únicos, gatos procedurales y análisis de compatibilidad.",
+fr: "Alternative scientifique au MBTI basée sur le Big Five. 1024 profils uniques, chats procéduraux et analyse de compatibilité.",
+zh: "基于大五人格的 MBTI 科学替代方案。1024 种独特档案、程序化猫咪和深度兼容性分析。"
+},
+recommend: {
+ru: "Рекомендуем пройти проверенный научный опросник IPIP-NEO-120 ниже. Он точен и адаптирован специально для этой системы.",
+en: "We recommend taking the validated IPIP-NEO-120 scientific questionnaire below. It is accurate and adapted specifically for this system.",
+es: "Recomendamos realizar el cuestionario científico validado IPIP-NEO-120 a continuación. Es preciso y adaptado para este sistema.",
+fr: "Nous recommandons de passer le questionnaire scientifique validé IPIP-NEO-120 ci-dessous. Il est précis et adapté à ce système.",
+zh: "建议完成下方经过验证的 IPIP-NEO-120 科学问卷。它准确且专为本系统调整。"
+},
+scrollDown: {
+ru: "Начать тест",
+en: "Start Test",
+es: "Iniciar Test",
+fr: "Commencer le Test",
+zh: "开始测试"
+},
+academy: {
+ru: "🎓 QFTM Academy: 1024 типа",
+en: "🎓 QFTM Academy: 1024 types",
+es: "🎓 QFTM Academy: 1024 tipos",
+fr: "🎓 QFTM Academy : 1024 types",
+zh: "🎓 QFTM 学院：1024 类型"
+},
+likert: {
+ru: ["Совершенно не про меня", "Скорее не про меня", "И да, и нет", "Скорее про меня", "Точно про меня"],
+en: ["Not me at all", "Not really me", "Neutral", "Somewhat me", "Exactly me"],
+es: ["No soy yo", "Poco yo", "Neutral", "Algo yo", "Totalmente yo"],
+fr: ["Pas moi du tout", "Plutôt pas moi", "Neutre", "Plutôt moi", "Tout à fait moi"],
+zh: ["完全不是我", "不太像我", "中立", "有点像我", "完全是我"]
+}
 };
-
 function t(key){ return (TXT[key] && TXT[key][L()]) || TXT[key]['en'] || key; }
 
-/* ============================================================
-   2. ПРИВЕТСТВИЕ (ТОЛЬКО ДЛЯ ВКЛАДКИ ТЕСТ 120)
-   ============================================================ */
 function injectWelcome() {
-    // Находим контейнер панели теста 120
-    var panelTest = document.getElementById('panel-test120');
-    if(!panelTest || document.getElementById('qftm-welcome')) return;
-
-    var div = document.createElement('div');
-    div.id = 'qftm-welcome';
-    // Стили блока приветствия
-    div.style.cssText = "text-align:center; margin-bottom:24px; padding:20px; background:linear-gradient(135deg, #1a1a2e, #16213e); border-radius:16px; border:1px solid #4a90d944; box-shadow:0 4px 20px rgba(0,0,0,0.3);";
-    
-    div.innerHTML = 
-        '<h2 style="color:#fff; margin:0 0 10px; font-size:1.5rem;" id="wel-title"></h2>' +
-        '<p style="color:#bbb; margin:0 0 15px; font-size:0.95rem; line-height:1.5;" id="wel-desc"></p>' +
-        '<p style="color:#8fd0f5; margin:0 0 20px; font-size:0.9rem; font-weight:600;" id="wel-rec"></p>' +
-        '<div style="display:flex; flex-direction:column; align-items:center; gap:8px;">' +
-            '<span style="color:#ffd93d; font-size:0.8rem; text-transform:uppercase; letter-spacing:1px;" id="wel-scroll-txt"></span>' +
-            '<div style="animation: bounce 2s infinite; color:#fff; font-size:1.5rem;">↓</div>' +
-        '</div>' +
-        '<style>@keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform: translateY(0);} 40% {transform: translateY(-10px);} 60% {transform: translateY(-5px);} }</style>';
-
-    // Вставляем ВНУТРЬ панели теста 120, в самое начало
-    panelTest.insertBefore(div, panelTest.firstChild);
-    updateWelcomeTexts();
+var panelTest = document.getElementById('panel-test120');
+if(!panelTest || document.getElementById('qftm-welcome')) return;
+var div = document.createElement('div');
+div.id = 'qftm-welcome';
+div.style.cssText = "text-align:center; margin-bottom:24px; padding:20px; background:linear-gradient(135deg, #1a1a2e, #16213e); border-radius:16px; border:1px solid #4a90d944; box-shadow:0 4px 20px rgba(0,0,0,0.3);";
+div.innerHTML =
+'<h2 style="color:#fff; margin:0 0 10px; font-size:1.5rem;" id="wel-title"></h2>' +
+'<p style="color:#bbb; margin:0 0 15px; font-size:0.95rem; line-height:1.5;" id="wel-desc"></p>' +
+'<p style="color:#8fd0f5; margin:0 0 20px; font-size:0.9rem; font-weight:600;" id="wel-rec"></p>' +
+'<div style="display:flex; flex-direction:column; align-items:center; gap:8px;">' +
+'<span style="color:#ffd93d; font-size:0.8rem; text-transform:uppercase; letter-spacing:1px;" id="wel-scroll-txt"></span>' +
+'<div style="animation: bounce 2s infinite; color:#fff; font-size:1.5rem;">↓</div>' +
+'</div>' +
+'<style>@keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform: translateY(0);} 40% {transform: translateY(-10px);} 60% {transform: translateY(-5px);} }</style>';
+panelTest.insertBefore(div, panelTest.firstChild);
+updateWelcomeTexts();
 }
 
+// Вынесли в отдельную функцию, чтобы вызывать при смене языка
 function updateWelcomeTexts() {
-    var el = function(id){ return document.getElementById(id); };
-    if(el('wel-title')) el('wel-title').textContent = t('welcomeTitle');
-    if(el('wel-desc')) el('wel-desc').textContent = t('welcomeDesc');
-    if(el('wel-rec')) el('wel-rec').textContent = t('recommend');
-    if(el('wel-scroll-txt')) el('wel-scroll-txt').textContent = t('scrollDown');
+var el = function(id){ return document.getElementById(id); };
+if(el('wel-title')) el('wel-title').textContent = t('welcomeTitle');
+if(el('wel-desc')) el('wel-desc').textContent = t('welcomeDesc');
+if(el('wel-rec')) el('wel-rec').textContent = t('recommend');
+if(el('wel-scroll-txt')) el('wel-scroll-txt').textContent = t('scrollDown');
 }
 
-/* ============================================================
-   3. ОБНОВЛЕНИЕ ШКАЛ ЛАЙКЕРТА (ТЕКСТ ВМЕСТО ЦИФР)
-   ============================================================ */
 function updateLikertScales() {
-    var labels = t('likert');
-    var btns = document.querySelectorAll('.t120-opt');
-    btns.forEach(function(btn){
-        var v = parseInt(btn.getAttribute('data-v'));
-        if(v >= 1 && v <= 5) {
-            if(btn.textContent.trim().length < 3) {
-                btn.textContent = labels[v-1];
-                btn.style.fontSize = "0.7rem";
-                btn.style.lineHeight = "1.2";
-                btn.title = labels[v-1];
-            }
-        }
-    });
-
-    var legend = document.querySelector('.t120-intro span:last-child');
-    if(legend && legend.textContent.indexOf('1 —') >= 0) {
-        legend.innerHTML = labels.map(function(l, i){ return '<b>'+(i+1)+'</b> '+l; }).join(' &nbsp;•&nbsp; ');
-        legend.style.display = "block";
-        legend.style.marginTop = "10px";
-        legend.style.fontSize = "0.8rem";
-        legend.style.color = "#aaa";
-    }
+var labels = t('likert');
+var btns = document.querySelectorAll('.t120-opt');
+btns.forEach(function(btn){
+var v = parseInt(btn.getAttribute('data-v'));
+if(v >= 1 && v <= 5) {
+if(btn.textContent.trim().length < 3) {
+btn.textContent = labels[v-1];
+btn.style.fontSize = "0.7rem";
+btn.style.lineHeight = "1.2";
+btn.title = labels[v-1];
+}
+}
+});
+var legend = document.querySelector('.t120-intro span:last-child');
+if(legend && legend.textContent.indexOf('1 —') >= 0) {
+legend.innerHTML = labels.map(function(l, i){ return '<b>'+(i+1)+'</b> '+l; }).join(' &nbsp;•&nbsp; ');
+legend.style.display = "block";
+legend.style.marginTop = "10px";
+legend.style.fontSize = "0.8rem";
+legend.style.color = "#aaa";
+}
 }
 
-/* ============================================================
-   4. ПЕРЕСТАНОВКА РЕЗУЛЬТАТОВ (КОТИК -> FAMILY -> WARN -> ACADEMY)
-   ============================================================ */
 function rearrangeResults() {
-    var containers = ['resultTest', 'resultQuick', 'resultFull'];
-    
-    containers.forEach(function(id){
-        var box = document.getElementById(id);
-        if(!box || box.children.length === 0) return;
-
-        var typeDiv = box.querySelector('.result-type');
-        var famDiv = box.querySelector('.result-family');
-        var warnDiv = box.querySelector('.mbti-warn');
-        var catWrap = box.querySelector('.cat-wrap');
-        var footer = box.querySelector('.detail-footer');
-        
-        var acadBtn = box.querySelector('.academy-btn');
-        if(!acadBtn) {
-            acadBtn = document.createElement('button');
-            acadBtn.className = 'btn academy-btn';
-            acadBtn.style.cssText = "margin-top:15px; width:100%; background:transparent; border:1px solid #ffd93d; color:#ffd93d;";
-            acadBtn.onclick = function(){ 
-                var b = document.getElementById('btnAllTypes'); 
-                if(b) b.click(); 
-            };
-        }
-        acadBtn.textContent = t('academy');
-
-        if(typeDiv) box.appendChild(typeDiv);
-        if(famDiv) box.appendChild(famDiv);
-        if(catWrap) box.appendChild(catWrap);
-        if(warnDiv) box.appendChild(warnDiv);
-        box.appendChild(acadBtn);
-        if(footer) box.appendChild(footer);
-    });
+var containers = ['resultTest', 'resultQuick', 'resultFull'];
+containers.forEach(function(id){
+var box = document.getElementById(id);
+if(!box || box.children.length === 0) return;
+var typeDiv = box.querySelector('.result-type');
+var famDiv = box.querySelector('.result-family');
+var warnDiv = box.querySelector('.mbti-warn');
+var catWrap = box.querySelector('.cat-wrap');
+var footer = box.querySelector('.detail-footer');
+var acadBtn = box.querySelector('.academy-btn');
+if(!acadBtn) {
+acadBtn = document.createElement('button');
+acadBtn.className = 'btn academy-btn';
+acadBtn.style.cssText = "margin-top:15px; width:100%; background:transparent; border:1px solid #ffd93d; color:#ffd93d;";
+acadBtn.onclick = function(){
+var b = document.getElementById('btnAllTypes');
+if(b) b.click();
+};
+}
+acadBtn.textContent = t('academy');
+if(typeDiv) box.appendChild(typeDiv);
+if(famDiv) box.appendChild(famDiv);
+if(catWrap) box.appendChild(catWrap);
+if(warnDiv) box.appendChild(warnDiv);
+box.appendChild(acadBtn);
+if(footer) box.appendChild(footer);
+});
 }
 
-/* ============================================================
-   5. OCEAN ГРАФИК (ТОЛЬКО ДЛЯ КАРТИНКИ, НЕ ДЛЯ САЙТА)
-      Мы удаляем функцию injectOceanCard, чтобы график не появлялся в DOM.
-      Функция drawOceanRadar остается, так как она нужна для генерации PNG.
-   ============================================================ */
-   
-// Эта функция рисует радар на canvas (используется при экспорте)
-function drawOceanRadar(canvasId, scores) {
-    var c = document.getElementById(canvasId);
-    if(!c) return;
-    var ctx = c.getContext('2d');
-    var w = c.width, h = c.height;
-    var cx = w/2, cy = h/2 + 5;
-    var r = Math.min(w, h)/2 - 15;
-
-    ctx.clearRect(0,0,w,h);
-
-    // Сетка
-    ctx.strokeStyle = '#333';
-    ctx.lineWidth = 1;
-    for(var step=1; step<=4; step++){
-        ctx.beginPath();
-        for(var i=0; i<5; i++){
-            var angle = (Math.PI*2 * i/5) - Math.PI/2;
-            var x = cx + Math.cos(angle) * (r * step/4);
-            var y = cy + Math.sin(angle) * (r * step/4);
-            if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-        }
-        ctx.closePath();
-        ctx.stroke();
-    }
-
-    // Оси и подписи
-    var labels = ['E', 'O', 'A', 'C', 'N'];
-    for(var i=0; i<5; i++){
-        var angle = (Math.PI*2 * i/5) - Math.PI/2;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + Math.cos(angle)*r, cy + Math.sin(angle)*r);
-        ctx.stroke();
-        
-        var lx = cx + Math.cos(angle)*(r+10);
-        var ly = cy + Math.sin(angle)*(r+10);
-        ctx.fillStyle = '#888';
-        ctx.font = '10px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(labels[i], lx, ly);
-    }
-
-    // Данные
-    var vals = [scores.E, scores.O, scores.A, scores.C, scores.N];
-    
-    ctx.beginPath();
-    ctx.fillStyle = 'rgba(34, 211, 238, 0.2)';
-    ctx.strokeStyle = '#22d3ee';
-    ctx.lineWidth = 2;
-
-    for(var i=0; i<5; i++){
-        var angle = (Math.PI*2 * i/5) - Math.PI/2;
-        var val = (vals[i] || 0) / 100;
-        var x = cx + Math.cos(angle) * (r * val);
-        var y = cy + Math.sin(angle) * (r * val);
-        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Точки
-    ctx.fillStyle = '#fff';
-    for(var i=0; i<5; i++){
-        var angle = (Math.PI*2 * i/5) - Math.PI/2;
-        var val = (vals[i] || 0) / 100;
-        var x = cx + Math.cos(angle) * (r * val);
-        var y = cy + Math.sin(angle) * (r * val);
-        ctx.beginPath();
-        ctx.arc(x, y, 2, 0, Math.PI*2);
-        ctx.fill();
-    }
-}
-
-// Функция injectOceanCard УДАЛЕНА/ЗАБЛОКИРОВАНА, чтобы не создавать элементы на сайте.
-// Но мы оставляем логику обновления данных, если вдруг где-то есть скрытый канвас для экспорта.
-function updateOceanData() {
-    // Эта функция теперь ничего не делает визуально на сайте,
-    // но может быть полезна, если вы добавите скрытый canvas для рендера PNG.
-    // Для текущего запроса "убери с сайта" - она просто пустая заглушка.
-}
-
-/* ============================================================
-   6. ГЛАВНЫЙ ЦИКЛ И ХУКИ
-   ============================================================ */
 function runAll() {
-    injectWelcome(); // Теперь вставляет только в panel-test120
-    updateLikertScales();
-    rearrangeResults();
-    // injectOceanCard(); // <-- ЭТА СТРОКА УДАЛЕНА, чтобы убрать график с сайта
-    // updateOceanData(); // <-- Можно оставить, если нужен для скрытого рендера, но сейчас не критично
-    
-    var btns = document.querySelectorAll('.academy-btn');
-    btns.forEach(function(b){ b.textContent = t('academy'); });
+injectWelcome();
+updateWelcomeTexts(); // <-- Добавлен вызов обновления текстов
+updateLikertScales();
+rearrangeResults();
+var btns = document.querySelectorAll('.academy-btn');
+btns.forEach(function(b){ b.textContent = t('academy'); });
 }
 
 if(document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', runAll);
+document.addEventListener('DOMContentLoaded', runAll);
 } else {
-    setTimeout(runAll, 500);
+setTimeout(runAll, 500);
 }
 
 var langSel = document.getElementById('languageSelect');
 if(langSel) {
-    langSel.addEventListener('change', function(){
-        setTimeout(runAll, 300);
-    });
+langSel.addEventListener('change', function(){
+// Увеличена задержка до 400мс, чтобы основной словарь успел переключиться
+setTimeout(function() {
+    runAll(); 
+    updateWelcomeTexts(); // Принудительно обновляем карточку
+}, 400); 
+});
 }
 
 var calcBtns = ['btnTest120Submit', 'btnCalcQuick', 'btnCalcFull'];
 calcBtns.forEach(function(id){
-    var b = document.getElementById(id);
-    if(b) {
-        b.addEventListener('click', function(){
-            setTimeout(function(){
-                rearrangeResults();
-                // injectOceanCard(); // <-- УДАЛЕНО
-                // updateOceanData(); // <-- УДАЛЕНО
-                updateLikertScales();
-            }, 800);
-        });
-    }
+var b = document.getElementById(id);
+if(b) {
+b.addEventListener('click', function(){
+setTimeout(function(){
+rearrangeResults();
+updateLikertScales();
+}, 800);
+});
+}
 });
 
 var _likertTimer = null;
 var observer = new MutationObserver(function(mutations) {
-  mutations.forEach(function(m) {
-    if(m.addedNodes.length) {
-      clearTimeout(_likertTimer);
-      _likertTimer = setTimeout(updateLikertScales, 150); // ← один раз через 150 мс
-    }
-  });
+mutations.forEach(function(m) {
+if(m.addedNodes.length) {
+clearTimeout(_likertTimer);
+_likertTimer = setTimeout(updateLikertScales, 150);
+}
+});
 });
 var testList = document.getElementById('test120List');
 if(testList) {
-    observer.observe(testList, { childList: true, subtree: true });
+observer.observe(testList, { childList: true, subtree: true });
 }
-
 })();
 </script>
 <!-- QFTM UI OVERHAUL END (FIXED) -->
@@ -14788,22 +14674,63 @@ document.getElementById('btnCtsStart').disabled=false;
 
 /* === LEADERBOARDS === */
 function renderLeaderboards(){
-var catTitle=document.getElementById('ctsTopCatTitle');
-var globalTitle=document.getElementById('ctsTopGlobalTitle');
-var catList=document.getElementById('ctsTopCatList');
-var globalList=document.getElementById('ctsTopGlobalList');
-if(!catList)return;
-catTitle.textContent=t('topCat')+': '+ctsCat;
-globalTitle.textContent=t('topGlobal');
-function row(r,place){
-var cB='#fff',cG='#fff';
-if(window.getTypeColor){var c=window.getTypeColor(r.cat);cB=c.hslBright;cG=c.hslGlow;}
-return '<div class="lb-row"><span class="lb-place">'+place+'</span><span class="lb-cat" style="color:'+cB+';text-shadow:0 0 8px '+cG+'">'+r.cat+'</span><span class="lb-name">'+esc(r.name||'')+'</span><span class="lb-time">'+r.score+'</span><span class="lb-date">'+new Date(r.date).toLocaleDateString()+'</span></div>';
-}
-var forCat=ctsRecords.filter(function(r){return r&&r.cat===ctsCat;}).slice(0,10);
-var global=ctsRecords.slice(0,10);
-catList.innerHTML=forCat.length?forCat.map(function(r,i){return row(r,i+1);}).join(''):'<div class="lb-row"><span class="lb-date">'+t('noRec')+'</span></div>';
-globalList.innerHTML=global.length?global.map(function(r,i){return row(r,i+1);}).join(''):'<div class="lb-row"><span class="lb-date">'+t('noRec')+'</span></div>';
+    var catTitle=document.getElementById('ctsTopCatTitle');
+    var globalTitle=document.getElementById('ctsTopGlobalTitle');
+    var catList=document.getElementById('ctsTopCatList');
+    var globalList=document.getElementById('ctsTopGlobalList');
+    if(!catList)return;
+    
+    catTitle.textContent=t('topCat')+': '+ctsCat;
+    globalTitle.textContent=t('topGlobal');
+    
+    // === ИСПРАВЛЕННАЯ ФУНКЦИЯ ROW (ЦВЕТА) ===
+    function row(r, place) {
+        // 1. Пытаемся взять цвет из глобальной функции (она самая надежная)
+        let cB = '#fff', cG = '#fff';
+        
+        if (window.getTypeColor) {
+            try {
+                const c = window.getTypeColor(r.cat);
+                cB = c.hslBright; 
+                cG = c.hslGlow;
+            } catch(e) {}
+        } 
+        
+        // 2. ЗАПАСНОЙ ВАРИАНТ (если глобальной функции вдруг нет)
+        // Считаем цвет вручную по алгоритму QFTM
+        if (cB === '#fff') {
+            const code = String(r.cat || '').toUpperCase();
+            const iE = 'IDAE'.indexOf(code[0]);
+            const iO = 'SMHN'.indexOf(code[1]);
+            const iA = 'TLCF'.indexOf(code[2]);
+            const iC = 'WPUJ'.indexOf(code[3]);
+            const iN = 'BRZV'.indexOf(code[5]);
+            
+            if (iE >= 0 && iO >= 0 && iA >= 0 && iC >= 0 && iN >= 0) {
+                const idx = iE * 64 + iO * 16 + iA * 4 + iC;
+                const hue = Math.round(idx / 256 * 360);
+                const li = [58, 45, 35, 25][iN] || 45;
+                cB = 'hsl(' + hue + ',82%,' + (li + 14) + '%)';
+                cG = 'hsl(' + hue + ',92%,' + (li + 16) + '%)';
+            }
+        }
+
+        return '<div class="lb-row">' +
+            '<span class="lb-place">' + place + '</span>' +
+            '<span class="lb-cat" style="color:' + cB + ';text-shadow:0 0 8px ' + cG + '">' + r.cat + '</span>' +
+            '<span class="lb-name">' + esc(r.name || '') + '</span>' +
+            '<span class="lb-time">' + r.score + '</span>' +
+            '<span class="lb-date">' + new Date(r.date).toLocaleDateString() + '</span>' +
+            '</div>';
+    }
+    // ==========================================
+
+    var forCat=ctsRecords.filter(function(r){return r&&r.cat===ctsCat;}).sort(function(a,b){return b.score-a.score;}).slice(0,10);
+    var global=ctsRecords.slice().sort(function(a,b){return b.score-a.score;}).slice(0,10);
+    
+    // ЭТИ СТРОКИ ОСТАЮТСЯ КАК БЫЛИ (они просто выводят результат функции row на экран)
+    catList.innerHTML=forCat.length?forCat.map(function(r,i){return row(r,i+1);}).join(''):'<div class="lb-row"><span class="lb-date">'+t('noRec')+'</span></div>';
+    globalList.innerHTML=global.length?global.map(function(r,i){return row(r,i+1);}).join(''):'<div class="lb-row"><span class="lb-date">'+t('noRec')+'</span></div>';
 }
 
 function applyCat(val,silent){
