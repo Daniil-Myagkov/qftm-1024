@@ -10836,36 +10836,40 @@ else if(currentTheme === 'love'){
     // НЕТ scheduleAnim() — тема статична!
 }
 
-/* ==================== LUX THEME (HEAVY PREMIUM v3) ==================== */
+/* ==================== LUX THEME (SYMMETRIC PREMIUM v4) ==================== */
 else if(currentTheme === 'lux'){
     // 1. Настройки интерфейса
-    document.documentElement.style.setProperty('--bg', '#000000'); // Чистый черный
+    document.documentElement.style.setProperty('--bg', '#000000'); 
     document.documentElement.style.setProperty('--surface', 'rgba(15, 15, 15, 0.95)');
     document.documentElement.style.setProperty('--border', 'rgba(255, 255, 255, 0.2)');
     document.documentElement.style.setProperty('--text', '#ffffff');
-    document.documentElement.style.setProperty('--accent', '#ffd700'); // Яркое золото
+    document.documentElement.style.setProperty('--accent', '#ffd700'); 
 
-    // 2. Фон: Черный холст
+    // 2. Фон: Чистый черный
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, w, h);
 
-    // 3. БОЛЬШИЕ БЕЛЫЕ РОМБЫ (Сетка по краям)
+    // 3. БЕЛЫЕ РОМБЫ (Сетка по бокам, симметрично)
     ctx.save();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)'; // Более заметный белый
-    ctx.lineWidth = 2; // Толстая линия
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)'; // Чуть ярче белый
+    ctx.lineWidth = 2; 
     
-    var size = 80; // Размер клетки ромба
+    var size = 70; // Размер ячейки ромба
     var cols = Math.ceil(w / size) + 2;
     var rows = Math.ceil(h / size) + 2;
     
+    // Определяем "безопасную зону" в центре (где контент сайта), чтобы не рисовать там ромбы
+    // Например, центр занимает 60% ширины. Значит рисуем только внешние 20% слева и 20% справа.
+    var safeZoneStart = w * 0.20;
+    var safeZoneEnd = w * 0.80;
+
     for(var r = -1; r < rows; r++) {
         for(var c = -1; c < cols; c++) {
-            var x = c * size + ((r % 2) * (size/2));
+            var x = c * size + ((r % 2) * (size/2)); // Смещение для шахматного порядка
             var y = r * size;
             
-            // Рисуем ромбы только по бокам (оставляем центр свободным для контента)
-            // Если X меньше 30% ширины ИЛИ больше 70% ширины
-            if (x > w*0.25 && x < w*0.75) continue;
+            // Пропускаем рисунок, если X попадает в центральную безопасную зону
+            if (x > safeZoneStart && x < safeZoneEnd) continue;
 
             ctx.beginPath();
             ctx.moveTo(x, y - size/2);
@@ -10878,37 +10882,43 @@ else if(currentTheme === 'lux'){
     }
     ctx.restore();
 
-    // 4. ОГРОМНАЯ НАДПИСЬ LUX ПО БОКАМ (Золотая)
+    // 4. ОГРОМНАЯ НАДПИСЬ LUX ПО БОКАМ (Строго симметрично)
     ctx.save();
-    ctx.font = '900 160px "Georgia", serif'; // Очень жирный шрифт
+    // Шрифт подбираем динамически под высоту, но ограничиваем максимум
+    var luxFontSize = Math.min(h * 0.35, 200); 
+    ctx.font = '900 ' + luxFontSize + 'px "Georgia", serif'; 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     
-    // Градиент золота для букв
+    // Градиент золота
     var goldGrad = ctx.createLinearGradient(0, 0, 0, h);
     goldGrad.addColorStop(0, '#bf953f');
-    goldGrad.addColorStop(0.5, '#fcf6ba'); // Блик
+    goldGrad.addColorStop(0.5, '#fcf6ba'); 
     goldGrad.addColorStop(1, '#b38728');
     ctx.fillStyle = goldGrad;
 
-    // Левый бок (Вертикально)
-    ctx.translate(100, h/2); // Отодвигаем от края, чтобы не обрезало
-    ctx.rotate(-Math.PI / 2);
+    // --- ЛЕВЫЙ БОРТ ---
+    ctx.save();
+    // Поворачиваем вокруг точки X=120, Y=центр
+    ctx.translate(120, h/2); 
+    ctx.rotate(-Math.PI / 2); // Вертикально вверх
     ctx.fillText('LUX', 0, 0);
-    
-    // Правый бок (Вертикально)
-    ctx.rotate(Math.PI / 2); // Возврат
-    ctx.translate(w - 200, -h/2); // Переход на правую сторону
-    ctx.rotate(Math.PI / 2);
+    ctx.restore();
+
+    // --- ПРАВЫЙ БОРТ ---
+    ctx.save();
+    // Симметрично: ширина минус те же 120 пикселей от края
+    ctx.translate(w - 120, h/2); 
+    ctx.rotate(Math.PI / 2); // Вертикально вниз (зеркально левому)
     ctx.fillText('LUX', 0, 0);
+    ctx.restore();
     
     ctx.restore();
 
-    // 5. Центральная эмблема (Ромб + Текст)
+    // 5. Центральная эмблема (Остаётся как была, она уже по центру)
     ctx.save();
     ctx.translate(w/2, h/2);
     
-    // Большой золотой ромб в центре
     ctx.strokeStyle = '#ffd700';
     ctx.lineWidth = 3;
     ctx.shadowBlur = 15;
@@ -10922,7 +10932,6 @@ else if(currentTheme === 'lux'){
     ctx.closePath();
     ctx.stroke();
     
-    // Текст внутри
     ctx.shadowBlur = 0;
     ctx.fillStyle = '#ffd700';
     ctx.font = 'bold 60px "Georgia", serif';
