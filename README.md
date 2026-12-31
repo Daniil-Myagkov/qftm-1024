@@ -2,6 +2,8 @@
 
 **Quadrotomy Factor Typology Model** — a scientific personality typing system built on the Big Five (IPIP-NEO facets), producing **1024 unique profiles** instead of MBTI's 16. Includes a built-in test, a dynamics calendar, procedural cat avatars, ten compatibility formulas (UF-1…UF-10), the EDC-3 life-priority calculator, and an interactive Academy.
 
+**Project created: October 17, 2026.**
+
 ### The Only Typology System with Near-Absolute Uniqueness
 QFTM-1024 is the only test in the world that generates a mathematically unique psychological fingerprint. When combining the core personality profile with all additional modules (Life Priorities, Attachment, Partner Warmth, and Gratitude), the system yields exactly **167,385,497,600,000 (over 167 trillion)** distinct identity combinations.
 
