@@ -2160,7 +2160,7 @@ animation: fadeInUp 0.3s ease;
 (function() {
   const AUTHOR = 'Daniil Vasilievich Myagkov';
   const AUTHOR_RU = 'Мягков Даниил Васильевич';
-  const VERSION = '8.1';
+  const VERSION = '10.0';
   const RIGHTS_YEAR = 'October 17, 2026';
 
   // ===== Storage with migration from old fftm1024_* keys =====
@@ -7790,7 +7790,7 @@ FR:{en:'Friends',ru:'Друзья',es:'Amigos',fr:'Amis',zh:'朋友'},
 ST:{en:'Social',ru:'Социум',es:'Social',fr:'Social',zh:'社交'},
 HO:{en:'Hobby',ru:'Хобби',es:'Aficiones',fr:'Loisirs',zh:'爱好'},
 GR:{en:'Growth',ru:'Рост',es:'Crecimiento',fr:'Croissance',zh:'成长'},
-SX:{en:'Sex',ru:'Секс',es:'Sexo',fr:'Sexe',zh:'性'}};
+SX:{en:'Intimacy',ru:'Близость',es:'Intimidad',fr:'Intimité',zh:'亲密'}
 var ESS={
 BD:{en:'Body — health, sleep, energy, sport, feeling good',ru:'Тело — здоровье, сон, энергия, спорт, самочувствие',es:'Cuerpo — salud, sueño, energía, deporte, bienestar',fr:'Corps — santé, sommeil, énergie, sport, forme',zh:'身体——健康、睡眠、能量、运动、状态'},
 CA:{en:'Career — work, profession, growth, status, recognition',ru:'Карьера — работа, профессия, рост, статус, признание',es:'Carrera — trabajo, profesión, crecimiento, estatus, reconocimiento',fr:'Carrière — travail, profession, croissance, statut, reconnaissance',zh:'事业——工作、职业、成长、地位、认可'},
@@ -7801,7 +7801,11 @@ FR:{en:'Friends — close people you trust, shared history, support',ru:'Дру�
 ST:{en:'Social — networking, new acquaintances, parties, being part of the scene',ru:'Социум — нетворкинг, новые знакомства, тусовки, быть «в теме»',es:'Social — networking, nuevos conocidos, fiestas, estar en el ambiente',fr:'Social — réseau, nouvelles connaissances, soirées, être dans le milieu',zh:'社交——人脉、新认识的人、聚会、融入圈子'},
 HO:{en:'Hobby — rest, joy, personal time, doing what you love',ru:'Хобби — отдых, радость, личное время, любимые занятия',es:'Aficiones — descanso, alegría, tiempo personal, pasatiempos',fr:'Loisirs — repos, joie, temps personnel, passions',zh:'爱好——休息、快乐、个人时间、喜爱之事'},
 GR:{en:'Growth — self-knowledge, therapy, learning, mental development',ru:'Рост — самопознание, терапия, обучение новому, ментальное развитие',es:'Crecimiento — autoconocimiento, terapia, aprendizaje, desarrollo mental',fr:'Croissance — connaissance de soi, thérapie, apprentissage, développement mental',zh:'成长——自我认识、疗愈、学习、心智发展'},
-SX:{en:'Sex — physical desire, passion, frequency, sexual satisfaction',ru:'Секс — физическое желание, страсть, частота, сексуальное удовлетворение',es:'Sexo — deseo físico, pasión, frecuencia, satisfacción sexual',fr:'Sexe — désir physique, passion, fréquence, satisfaction sexuelle',zh:'性——身体欲望、激情、频率、性满足'}};
+SX:{en:'Intimacy — romantic closeness, tenderness, emotional connection with your partner',
+ru:'Близость — романтическая нежность, эмоциональная связь с партнёром',
+es:'Intimidad — cercanía romántica, ternura, conexión emocional con la pareja',
+fr:'Intimité — proximité romantique, tendresse, connexion émotionnelle avec le partenaire',
+zh:'亲密——浪漫亲近、温柔、与伴侣的情感联结'}
 var JOY={
 BD:{en:'lightness, stamina, clear head',ru:'лёгкость в теле, выносливость, ясная голова',es:'ligereza, resistencia, mente clara',fr:'légèreté, endurance, tête claire',zh:'轻盈、耐力、头脑清晰'},
 CA:{en:'growth, recognition, power of your work',ru:'рост, признание, ощущение силы своего дела',es:'crecimiento, reconocimiento, fuerza de tu obra',fr:'croissance, reconnaissance, force de ton œuvre',zh:'成长、认可、事业的力量'},
@@ -7813,7 +7817,11 @@ FR:{en:'trust, shared history, safety to be yourself',ru:'доверие, общ
 ST:{en:'new faces, novelty adrenaline, wide network',ru:'новые лица, адреналин новизны, широкая сеть',es:'caras nuevas, adrenalina, red amplia',fr:'visages nouveaux, adrénaline, large réseau',zh:'新面孔、新奇肾上腺素、广网'},
 HO:{en:'flow, thrill, freedom of your world',ru:'поток, кайф, свобода своего мира',es:'flujo, placer, libertad de tu mundo',fr:'flux, plaisir, liberté de ton monde',zh:'心流、快感、自己世界的自由'},
 GR:{en:'clarity about yourself, inner peace, wisdom',ru:'ясность о себе, мир с собой, мудрость',es:'claridad sobre ti, paz interior, sabiduría',fr:'clarté sur toi, paix intérieure, sagesse',zh:'自我清晰、内在和平、智慧'},
-SX:{en:'pleasure, release, vitality, deep connection through body',ru:'удовольствие, разрядка, витальность, глубокая связь через тело',es:'placer, liberación, vitalidad, conexión profunda a través del cuerpo',fr:'plaisir, libération, vitalité, connexion profonde par le corps',zh:'愉悦、释放、活力、通过身体的深度联结'}};
+SX:{en:'tenderness, romance, deep emotional connection, warmth together',
+ru:'нежность, романтика, глубокая эмоциональная связь, тепло вдвоём',
+es:'ternura, romance, conexión emocional profunda, calidez juntos',
+fr:'tendresse, romance, connexion émotionnelle profonde, chaleur ensemble',
+zh:'温柔、浪漫、深厚情感联结、彼此的温暖'}
 var GRIEF={
 BD:{en:'pain, fatigue, illness, fear of losing shape',ru:'боль, усталость, болезни и страх потерять форму',es:'dolor, fatiga, enfermedad, miedo a perder forma',fr:'douleur, fatigue, maladie, peur de perdre la forme',zh:'疼痛、疲劳、疾病、怕失去状态'},
 CA:{en:'burnout, deadlines, life passing by the office',ru:'выгорание, дедлайны, жизнь мимо офиса',es:'burnout, plazos, vida junto a la oficina',fr:'burnout, échéances, vie à côté du bureau',zh:'倦怠、截止日、错过生活'},
@@ -7825,7 +7833,11 @@ FR:{en:'betrayal hits harder the closer the person; carrying friends’ crises t
 ST:{en:'small-talk hangover, crowd fatigue, shallow ties, performance pressure',ru:'болтовня ни о чём, толпа выматывает, поверхностные связи, давление «быть на виду»',es:'charla trivial, fatiga de multitudes, lazos superficiales, presión de aparecer',fr:'small talk, fatigue des foules, liens superficiels, pression de paraître',zh:'闲聊宿醉、人群疲劳、浅层关系、“被看见”的压力'},
 HO:{en:'guilt over rest, procrastination, “useless” doubts',ru:'вина за отдых, прокрастинация, сомнения «это бесполезно»',es:'culpa por descansar, procrastinación, dudas',fr:'culpabilité du repos, procrastination, doutes',zh:'休息内疚、拖延、“无用”怀疑'},
 GR:{en:'painful insights, long trauma work, loneliness of the path',ru:'больные инсайты, долгая работа с травмами, одиночество пути',es:'insights dolorosos, trabajo largo con heridas, soledad',fr:'insights douloureux, long travail des blessures, solitude',zh:'痛苦洞察、漫长创伤工作、孤独'},
-SX:{en:'rejection, mismatched desire, performance anxiety, routine killing spark',ru:'отказ, несовпадение желаний, тревога «не справиться», рутина убивает искру',es:'rechazo, deseo desincronizado, ansiedad de rendimiento, rutina mata la chispa',fr:'rejet, désir désynchronisé, anxiété de performance, routine tue l’étincelle',zh:'拒绝、欲望不同步、表现焦虑、例行公事扼杀火花'}};
+SX:{en:'misunderstandings, lack of attention, fading romance, emotional distance',
+ru:'недопонимание, нехватка внимания, угасание романтики, эмоциональная дистанция',
+es:'malentendidos, falta de atención, romance que se apaga, distancia emocional',
+fr:'malentendus, manque d\'attention, romance qui s\'éteint, distance émotionnelle',
+zh:'误解、缺乏关注、浪漫消退、情感距离'}
 var DETAIL={
 BD:{what:{en:'Your physical self: health, sleep, energy, sport, how you feel in your body.',ru:'Ваше физическое «я»: здоровье, сон, энергия, спорт, то, как вы ощущаете себя в теле.',es:'Tu yo físico: salud, sueño, energía, deporte, cómo te sientes en tu cuerpo.',fr:'Votre « moi » physique : santé, sommeil, énergie, sport, comment vous vous sentez.',zh:'你的身体自我：健康、睡眠、能量、运动、身体感受。'},hi:{en:'High = you invest in your body and feel alive when it’s strong.',ru:'Высоко = вы вкладываетесь в тело и чувствуете себя живым, когда оно сильное.',es:'Alto = inviertes en tu cuerpo y te sientes vivo cuando está fuerte.',fr:'Haut = vous investissez dans votre corps et vous sentez vivant quand il est fort.',zh:'高 = 你投资身体，身体强健时感到有活力。'},lo:{en:'Low = body is background noise; you spend energy elsewhere.',ru:'Низко = тело для вас фон; энергию вы тратите на другое.',es:'Bajo = el cuerpo es ruido de fondo; gastas energía en otra cosa.',fr:'Bas = le corps est un bruit de fond ; vous dépensez l’énergie ailleurs.',zh:'低 = 身体是背景；你把能量花在别处。'}},
 CA:{what:{en:'Your work, profession, career ladder, status and recognition.',ru:'Ваша работа, профессия, карьерная лестница, статус и признание.',es:'Tu trabajo, profesión, escalera laboral, estatus y reconocimiento.',fr:'Votre travail, profession, échelle de carrière, statut et reconnaissance.',zh:'你的工作、职业、职业阶梯、地位与认可。'},hi:{en:'High = your job is part of your identity and a source of pride.',ru:'Высоко = работа — часть вашей личности и предмет гордости.',es:'Alto = tu trabajo es parte de tu identidad y motivo de orgullo.',fr:'Haut = votre travail fait partie de votre identité et est une fierté.',zh:'高 = 工作是身份的一部分，是骄傲来源。'},lo:{en:'Low = work is just a way to earn, not who you are.',ru:'Низко = работа лишь способ заработать, а не то, кто вы есть.',es:'Bajo = el trabajo es solo un modo de ganar, no quién eres.',fr:'Bas = le travail est juste un moyen de gagner, pas qui tu es.',zh:'低 = 工作只是赚钱方式，不是你是谁。'}},
@@ -7837,7 +7849,24 @@ FR:{what:{en:'Close friends you trust deeply, shared history and mutual support.
 ST:{what:{en:'Wider social life: networking, new acquaintances, parties, being part of the scene.',ru:'Широкая социальная жизнь: нетворкинг, новые знакомства, тусовки, быть «в теме».',es:'Vida social amplia: networking, nuevos conocidos, fiestas, estar en el ambiente.',fr:'Vie sociale large : réseau, nouvelles connaissances, soirées, être dans le milieu.',zh:'更广的社交生活：人脉、新认识的人、聚会、融入圈子。'},hi:{en:'High = you gain energy from meeting new people and being around; being part of a community matters.',ru:'Высоко = вы заряжаетесь от новых людей и движухи; важно быть частью сообщества.',es:'Alto = ganas energía al conocer gente nueva; importa ser parte de una comunidad.',fr:'Haut = vous gagnez de l’énergie en rencontrant des gens ; faire partie d’une communauté compte.',zh:'高 = 你从结识新人中获得能量；成为社群一部分很重要。'},lo:{en:'Low = a small circle or solitude is enough; noisy crowds drain you rather than energize.',ru:'Низко = достаточно узкого круга или одиночества; шумные компании истощают, а не радуют.',es:'Bajo = un círculo pequeño o la soledad bastan; las multitudes te agotan.',fr:'Bas = un petit cercle ou la solitude suffisent ; les foules vous épuisent.',zh:'低 = 小圈子或独处就够了；喧闹人群让你耗尽而非充电。'}},
 HO:{what:{en:'Rest, joy and personal time: hobbies and doing what you love.',ru:'Отдых, радость и личное время: хобби и любимые занятия.',es:'Descanso, alegría y tiempo personal: aficiones y lo que amas.',fr:'Repos, joie et temps personnel : loisirs et ce que vous aimez.',zh:'休息、快乐与个人时间：爱好与喜爱之事。'},hi:{en:'High = personal joy and free time are essential to you.',ru:'Высоко = личная радость и свободное время для вас необходимы.',es:'Alto = la alegría personal y el tiempo libre te son esenciales.',fr:'Haut = la joie personnelle et le temps libre vous sont essentiels.',zh:'高 = 个人快乐与空闲时间对你不可或缺。'},lo:{en:'Low = you put duties or other domains before leisure.',ru:'Низко = вы ставите дела или другие сферы выше отдыха.',es:'Bajo = pones deberes u otros dominios antes del ocio.',fr:'Bas = vous placez les devoirs ou d’autres domaines avant les loisirs.',zh:'低 = 你把责任或其他领域置于休闲之前。'}},
 GR:{what:{en:'Self-knowledge, therapy, learning new things and mental development.',ru:'Самопознание, терапия, обучение новому и ментальное развитие.',es:'Autoconocimiento, terapia, aprendizaje y desarrollo mental.',fr:'Connaissance de soi, thérapie, apprentissage et développement mental.',zh:'自我认识、疗愈、学习与心智发展。'},hi:{en:'High = improving yourself is a priority. You analyze, learn, and consciously change your character.',ru:'Высоко = вам важно постоянно улучшать себя. Вы анализируете, учитесь и сознательно меняете характер.',es:'Alto = mejorar tú mismo es prioridad. Analizas, aprendes y cambias conscientemente.',fr:'Haut = vous améliorer est une priorité. Vous analysez, apprenez et changez consciemment.',zh:'高 = 提升自我是优先事项。你分析、学习并有意识地改变性格。'},lo:{en:'Low = you accept yourself as you are. No need to “fix” your head or seek deeper meaning. You prefer to live and act directly.',ru:'Низко = вы принимаете себя таким, какой есть. Не нужно «чинить» голову или искать глубинные смыслы. Предпочитаете жить и действовать напрямую.',es:'Bajo = te aceptas tal como eres. No necesitas “arreglar” tu cabeza ni buscar sentido profundo. Prefieres vivir y actuar directamente.',fr:'Bas = vous vous acceptez tel que vous êtes. Pas besoin de « réparer » votre tête ni de chercher un sens profond. Vous préférez vivre et agir directement.',zh:'低 = 你接受真实的自己。无需“修复”大脑或追寻深层意义。你偏好直接生活和行动。'}},
-SX:{what:{en:'Physical desire, passion, frequency and sexual satisfaction.',ru:'Физическое желание, страсть, частота и сексуальное удовлетворение.',es:'Deseo físico, pasión, frecuencia y satisfacción sexual.',fr:'Désir physique, passion, fréquence et satisfaction sexuelle.',zh:'身体欲望、激情、频率与性满足。'},hi:{en:'High = sex is a vital source of energy, connection and pleasure for you.',ru:'Высоко = секс для вас жизненно важный источник энергии, связи и удовольствия.',es:'Alto = el sexo es una fuente vital de energía, conexión y placer.',fr:'Haut = le sexe est une source vitale d’énergie, de connexion et de plaisir.',zh:'高 = 性对你而言是能量、联结与愉悦的重要来源。'},lo:{en:'Low = sex is not a priority right now; other forms of closeness matter more.',ru:'Низко = секс сейчас не приоритет; другие формы близости важнее.',es:'Bajo = el sexo no es prioridad ahora; otras formas de cercanía importan más.',fr:'Bas = le sexe n’est pas une priorité ; d’autres formes de proximité comptent davantage.',zh:'低 = 眼下性不是优先；其他形式的亲密更重要。'}}};
+SX:{what:{
+en:'Romantic closeness, tenderness and emotional intimacy with your partner.',
+ru:'Романтическая нежность, эмоциональная близость с партнёром.',
+es:'Cercanía romántica, ternura e intimidad emocional con la pareja.',
+fr:'Proximité romantique, tendresse et intimité émotionnelle avec le partenaire.',
+zh:'与伴侣的浪漫亲近、温柔与情感亲密。'},
+hi:{
+en:'High = romantic closeness is a vital source of connection for you.',
+ru:'Высоко = романтическая близость жизненно важна для вас.',
+es:'Alto = la cercanía romántica es una fuente vital de conexión.',
+fr:'Haut = la proximité romantique est une source vitale de connexion.',
+zh:'高 = 浪漫亲密是你联结的重要来源。'},
+lo:{
+en:'Low = romance is not a priority right now; other forms of closeness matter more.',
+ru:'Низко = романтика сейчас не приоритет; другие формы близости важнее.',
+es:'Bajo = el romance no es prioridad ahora; otras formas de cercanía importan más.',
+fr:'Bas = la romance n\'est pas une priorité ; d\'autres formes de proximité comptent davantage.',
+zh:'低 = 眼下浪漫不是优先；其他形式的亲密更重要。'}}
 var TPL={
 r1:{en:'Which of these is more important to you RIGHT NOW?',ru:'Что из этого для тебя важнее ПРЯМО СЕЙЧАС?',es:'¿Cuál de estos es más importante para ti AHORA?',fr:'Lequel est le plus important pour vous MAINTENANT ?',zh:'此刻哪个对你更重要？'},
 r2:{en:'Imagine your next year: which one will you put more energy into?',ru:'Представь свой следующий год: во что ты вложишь больше сил?',es:'Imagina tu próximo año: ¿en cuál pondrás más energía?',fr:'Imaginez votre prochaine année : auquel consacrerez-vous le plus d’énergie ?',zh:'想象你的下一年：你会把更多精力投入哪个？'}};
@@ -8553,7 +8582,7 @@ const st=document.createElement('style');
 st.textContent='.q7-hopt{flex:1;min-width:110px;text-align:center;background:#1c1c1c;border:1px solid #3a3a3a;color:#bbb;border-radius:10px;padding:8px 6px;font-size:0.74rem;cursor:pointer;transition:all .15s;}.q7-hopt:hover{border-color:#8fd0f5;color:#fff;}.q7-hopt.sel{background:#4a90d9;border-color:#4a90d9;color:#000;font-weight:800;box-shadow:0 0 12px rgba(74,144,217,.4);}.q7-legend{background:#101826;border:1px solid #4a90d944;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:0.74rem;color:#cfe2ff;line-height:1.7;}.q7-legend b{color:#fff;}.q7-ptabs{display:flex;gap:8px;margin:10px 0;}.q7-ptabs .btn{flex:1;}#q7TopScore{text-align:center;background:linear-gradient(135deg,#101826,#0f1a12);border:1px solid #4a90d9;border-radius:16px;padding:14px 16px;margin:0 0 14px;}#q7TopScore .q7ts-num{font-size:2.6rem;font-weight:900;letter-spacing:.04em;line-height:1.1;}#q7TopScore .q7ts-verdict{font-size:1rem;font-weight:800;margin-top:2px;}#q7TopScore .q7ts-chips{margin-top:6px;font-size:0.72rem;color:#9bb8d8;}.q7-edc-legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 10px;background:#151228;border:1px solid #8b5cff44;border-radius:10px;padding:8px 12px;margin:8px 0;font-size:0.72rem;color:#e6dcff;}.q7-edc-legend b{color:#c9b6ff;font-family:ui-monospace,monospace;}';
 document.head.appendChild(st);
 const TXT={
-title:{ru:'🧪 QFTM 8.1 · Расширенная совместимость',en:'🧪 QFTM 8.1 · Extended compatibility',es:'🧪 QFTM 8.1 · Compatibilidad extendida',fr:'🧪 QFTM 8.1 · Compatibilité étendue',zh:'🧪 QFTM 8.1 · 扩展兼容性'},
+title:{ru:'🧪 QFTM 10.0 · Расширенная совместимость',en:'🧪 QFTM 10.0 · Extended compatibility',es:'🧪 QFTM 10.0 · Compatibilidad extendida',fr:'🧪 QFTM 10.0 · Compatibilité étendue',zh:'🧪 QFTM 10.0 · 扩展兼容性'},
 note:{ru:'Экспериментальный слой поверх UF-1…UF-6. Каждый модуль = карточка с полосой 0–100 и вкладом в пунктах; всё пересчитывается сразу. Не клинический вердикт.',en:'Experimental layer above UF-1…UF-6. Each module = a 0–100 bar card with a point contribution; everything recalculates instantly. Not a clinical verdict.',es:'Capa experimental; cada módulo es una tarjeta con barra y aporte en puntos.',fr:'Couche expérimentale ; chaque module est une carte avec barre et apport en points.',zh:'实验层；每个模块为带条和分数贡献的卡片。'},
 partnerA:{ru:'Партнёр A',en:'Partner A',es:'Pareja A',fr:'Partenaire A',zh:'伴侣 A'},
 partnerB:{ru:'Партнёр B',en:'Partner B',es:'Pareja B',fr:'Partenaire B',zh:'伴侣 B'},
@@ -8566,7 +8595,7 @@ saved:{ru:'Сохранено локально на этом устройств�
 incomplete:{ru:'Отвечены не все пункты. Первый пустой:',en:'Not all items answered. First empty:',es:'Faltan respuestas:',fr:'Items manquants :',zh:'尚有未答：'},
 needBase:{ru:'Сначала рассчитай совместимость кнопкой выше.',en:'Calculate compatibility first using the button above.',es:'Calcula primero la compatibilidad.',fr:'Calcule d’abord la compatibilité.',zh:'请先计算兼容性。'},
 base:{ru:'Базовый QCI',en:'Base QCI',es:'QCI base',fr:'QCI de base',zh:'基础 QCI'},
-final:{ru:'Итог QFTM 8.1',en:'QFTM 8.1 final',es:'Resultado 8.1',fr:'Résultat 8.1',zh:'8.1 结果'},
+final:{ru:'Итог QFTM 10.0',en:'QFTM 10.0 final',es:'Resultado 10.0',fr:'Résultat 10.0',zh:'10.0 结果'},
 overallBase:{ru:'Общий синтез (QCI)',en:'Overall synthesis (QCI)',es:'Síntesis global (QCI)',fr:'Synthèse globale (QCI)',zh:'总体合成 (QCI)'},
 compatCardTitle:{ru:'Карточка совместимости',en:'Compatibility card',es:'Tarjeta de compatibilidad',fr:'Carte de compatibilité',zh:'兼容性卡片'},
 overallUf6:{ru:'Общий синтез (QCI) — с UF-6',en:'Overall synthesis (QCI) — with UF-6',es:'Síntesis (QCI) — con UF-6',fr:'Synthèse (QCI) — avec UF-6',zh:'总体合成（含 UF-6）'},
@@ -9065,7 +9094,7 @@ const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
 const ctx=canvas.getContext('2d');
 ctx.fillStyle='#0a0a0a';ctx.fillRect(0,0,W,H);
 ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='700 34px "Segoe UI",Inter,system-ui,sans-serif';
-ctx.fillText('QFTM-1024 • v8.1 · '+pick(TXT.compatCardTitle),W/2,56);
+ctx.fillText('QFTM-1024 • v10.0 · '+pick(TXT.compatCardTitle),W/2,56);
 ctx.drawImage(imgA,40,90,440,440);ctx.drawImage(imgB,520,90,440,440);
 ctx.font='700 26px "Segoe UI",Inter,system-ui,sans-serif';
 ctx.fillStyle='#8fd0f5';ctx.fillText((nameA?nameA+' • ':'')+codes.A,260,570);
@@ -9092,8 +9121,8 @@ else if(state.lop.A&&state.lop.B&&lopValid(state.lop.A))sub+=state.lop.A.code+'�
 if(R75&&R75.ark)sub+='  '+R75.ark.tA+'×'+R75.ark.tB;
 ctx.fillText(pick(TXT.base)+' '+R.base.toFixed(3)+(dl7.length?'  ·  '+dl7.join('  '):'')+(sub?'  ·  '+sub:''),W/2,y+10);
 ctx.fillStyle='#666';ctx.font='600 16px "Segoe UI",Inter,system-ui,sans-serif';
-ctx.fillText('© Daniil Vasilievich Myagkov • QFTM-1024 v8.1',W/2,H-24);
-canvas.toBlob(function(b){if(b)dl(b,'QFTM-8.1-couple-'+codes.A+'-'+codes.B+'.png');},'image/png');
+ctx.fillText('© Daniil Vasilievich Myagkov • QFTM-1024 v10.0',W/2,H-24);
+canvas.toBlob(function(b){if(b)dl(b,'QFTM-10.0-couple-'+codes.A+'-'+codes.B+'.png');},'image/png');
 }catch(e){alert('PNG error: '+e.message);}
 }
 function hookExport(){const old=document.getElementById('btnCompatExport');if(!old)return;
@@ -9334,11 +9363,11 @@ zh:"当知道伴侣也醒了且在附近时，早晨的咖啡或早餐更美味�
 
 // ===== SPHERE 2: THE PARTNER THEMSELVES (17-32) =====
 {s:'rel',
-ru:"Я ценю тело моего партнёра таким, какое оно есть сейчас, со всеми его особенностями.",
-en:"I value my partner's body as it is right now, with all its features.",
-es:"Valoro el cuerpo de mi pareja tal como es ahora, con todas sus características.",
-fr:"Je valorise le corps de mon partenaire tel qu'il est maintenant, avec toutes ses particularités.",
-zh:"我珍视伴侣现在的身体，包括所有特征。"},
+ru:"Я ценю моего партнёра таким, какой он есть сейчас, со всеми его особенностями.",
+en:"I value my partner as they are right now, with all their features.",
+es:"Valoro a mi pareja tal como es ahora, con todas sus características.",
+fr:"Je valorise mon partenaire tel qu'il est maintenant, avec toutes ses particularités.",
+zh:"我珍视伴侣现在的样子，包括所有特征。"},
 {s:'rel',
 ru:"Мне нравится слушать голос партнёра, даже если он говорит банальные вещи.",
 en:"I like listening to my partner's voice, even if they say banal things.",
@@ -9941,7 +9970,7 @@ var T={
  ctr:{ru:'Вклад',en:'Contribution',es:'Aporte',fr:'Contribution',zh:'贡献'},
  pts:{ru:'пункта',en:'points',es:'puntos',fr:'points',zh:'分'},
  dlt:{ru:'Вклад в QCI',en:'Contribution to QCI',es:'Aporte al QCI',fr:'Apport au QCI',zh:'对QCI贡献'},
- fin:{ru:'Итог QFTM 8.1',en:'QFTM 8.1 final',es:'Resultado 8.1',fr:'Résultat 8.1',zh:'8.1结果'},
+ fin:{ru:'Итог QFTM 10.0',en:'QFTM 10.0 final',es:'Resultado 10.0',fr:'Résultat 10.0',zh:'10.0结果'},
  base:{ru:'Базовый QCI',en:'Base QCI',es:'QCI base',fr:'QCI de base',zh:'基础QCI'},
  pA:{ru:'Партнёр A',en:'Partner A',es:'Pareja A',fr:'Partenaire A',zh:'伴侣A'},
  pB:{ru:'Партнёр B',en:'Partner B',es:'Pareja B',fr:'Partenaire B',zh:'伴侣B'},
@@ -10480,6 +10509,8 @@ var THEMES = [
     {id: 'vaporwave', name: {ru:'Vaporwave', en:'Vaporwave'}},
     {id: 'ocean', name: {ru:'Море', en:'Ocean'}},
     {id: 'christmas', name: {ru:'Новогодний', en:'Christmas'}}
+    {id: 'love', name: {ru:'💖 Love', en:'💖 Love'}},
+    {id: 'lux', name: {ru:'👑 Lux (v10.0)', en:'👑 Lux (v10.0)'}}
 ];
 if(hellUnlocked) THEMES.push({id: 'hell', name: {ru:'🔥 Hell (Секрет)', en:'🔥 Hell (Secret)'}});
 
@@ -10712,6 +10743,144 @@ function drawTheme(){
         drawTree(w*0.88, h*0.8, Math.min(w,h)*0.0045);
         drawTree(w*0.5, h*0.95, Math.min(w,h)*0.006);
     }
+
+/* ==================== LOVE THEME ==================== */
+else if(currentTheme === 'love'){
+    document.documentElement.style.setProperty('--bg', '#050008');
+    document.documentElement.style.setProperty('--surface', 'rgba(20, 0, 15, 0.85)');
+    document.documentElement.style.setProperty('--border', 'rgba(255, 20, 147, 0.3)');
+    document.documentElement.style.setProperty('--accent', '#ff69b4');
+    
+    // Глубокий черный фон с легким розовым градиентом снизу
+    var bg = ctx.createRadialGradient(w/2, h, 0, w/2, h, h*1.2);
+    bg.addColorStop(0, '#1a0010');
+    bg.addColorStop(1, '#000000');
+    ctx.fillStyle = bg; 
+    ctx.fillRect(0,0,w,h);
+    
+    // Рисуем плавающие неоновые сердечки
+    var t = Date.now() * 0.001;
+    ctx.save();
+    ctx.shadowBlur = 15;
+    ctx.shadowColor = '#ff1493';
+    ctx.fillStyle = '#ff69b4';
+    
+    for(var i=0; i<35; i++){
+        // Псевдо-случайная позиция на основе индекса и времени
+        var seed = i * 137.508; 
+        var x = (Math.sin(seed) * 0.5 + 0.5) * w;
+        var yBase = (Math.cos(seed * 0.7) * 0.5 + 0.5) * h;
+        // Плавное движение вверх
+        var y = (yBase - (t * 20 * (0.5 + (i%5)*0.2)) % (h + 100));
+        if(y < -50) y += h + 100; 
+        
+        var size = 4 + (i % 6) * 2;
+        var alpha = 0.3 + Math.sin(t * 2 + i) * 0.2;
+        
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        // Простая кривая Безье для сердца
+        var topCurveHeight = size * 0.3;
+        ctx.moveTo(x, y + topCurveHeight);
+        ctx.bezierCurveTo(x, y, x - size/2, y, x - size/2, y + topCurveHeight);
+        ctx.bezierCurveTo(x - size/2, y + (size + topCurveHeight)/2, x, y + size, x, y + size);
+        ctx.bezierCurveTo(x, y + size, x + size/2, y + (size + topCurveHeight)/2, x + size/2, y + topCurveHeight);
+        ctx.bezierCurveTo(x + size/2, y, x, y, x, y + topCurveHeight);
+        ctx.fill();
+    }
+    ctx.restore();
+    
+    // Неоновая надпись LOVE по центру (полупрозрачная, как водяной знак)
+    ctx.save();
+    ctx.translate(w/2, h/2);
+    ctx.shadowBlur = 40;
+    ctx.shadowColor = '#ff0080';
+    ctx.fillStyle = 'rgba(255, 20, 147, 0.08)';
+    ctx.font = '900 ' + Math.min(w*0.25, 280) + 'px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('LOVE', 0, 0);
+    // Второй слой для яркости контура
+    ctx.strokeStyle = 'rgba(255, 105, 180, 0.15)';
+    ctx.lineWidth = 4;
+    ctx.strokeText('LOVE', 0, 0);
+    ctx.restore();
+    
+    scheduleAnim(); // Запускаем анимацию
+}
+
+/* ==================== LUX THEME (v10.0) ==================== */
+else if(currentTheme === 'lux'){
+    document.documentElement.style.setProperty('--bg', '#080705');
+    document.documentElement.style.setProperty('--surface', 'rgba(15, 12, 8, 0.92)');
+    document.documentElement.style.setProperty('--border', 'rgba(212, 175, 55, 0.4)');
+    document.documentElement.style.setProperty('--text', '#f0e6d2');
+    document.documentElement.style.setProperty('--accent', '#d4af37');
+    
+    // Премиальный темно-золотой фон
+    var bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, '#0a0806');
+    bg.addColorStop(0.5, '#14100a');
+    bg.addColorStop(1, '#050403');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0,0,w,h);
+    
+    // Золотые частицы (пыль)
+    var t = Date.now() * 0.0005;
+    ctx.save();
+    for(var i=0; i<60; i++){
+        var px = (Math.sin(i*43.7 + t) * 0.5 + 0.5) * w;
+        var py = (Math.cos(i*29.3 + t*0.7) * 0.5 + 0.5) * h;
+        var sz = 1 + Math.sin(i + t*3) * 1.5;
+        var al = 0.2 + Math.sin(i*2 + t*4) * 0.3;
+        
+        ctx.fillStyle = i%3===0 ? '#fff8dc' : '#d4af37';
+        ctx.globalAlpha = Math.max(0, al);
+        ctx.beginPath();
+        ctx.arc(px, py, Math.max(0.5, sz), 0, Math.PI*2);
+        ctx.fill();
+    }
+    ctx.restore();
+    
+    // Тонкая золотая рамка с двойным контуром (эффект гравировки)
+    ctx.save();
+    ctx.strokeStyle = '#d4af37';
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.3;
+    ctx.strokeRect(30, 30, w-60, h-60);
+    ctx.globalAlpha = 0.15;
+    ctx.strokeRect(38, 38, w-76, h-76);
+    
+    // Угловые декоративные элементы
+    var corner = 60;
+    ctx.globalAlpha = 0.4;
+    ctx.lineWidth = 2;
+    // Верх-лево
+    ctx.beginPath(); ctx.moveTo(30, 30+corner); ctx.lineTo(30, 30); ctx.lineTo(30+corner, 30); ctx.stroke();
+    // Верх-право
+    ctx.beginPath(); ctx.moveTo(w-30-corner, 30); ctx.lineTo(w-30, 30); ctx.lineTo(w-30, 30+corner); ctx.stroke();
+    // Низ-лево
+    ctx.beginPath(); ctx.moveTo(30, h-30-corner); ctx.lineTo(30, h-30); ctx.lineTo(30+corner, h-30); ctx.stroke();
+    // Низ-право
+    ctx.beginPath(); ctx.moveTo(w-30-corner, h-30); ctx.lineTo(w-30, h-30); ctx.lineTo(w-30, h-30-corner); ctx.stroke();
+    ctx.restore();
+    
+    // Надпись v10.0 LUX (водяной знак)
+    ctx.save();
+    ctx.translate(w/2, h*0.88);
+    ctx.shadowBlur = 20;
+    ctx.shadowColor = 'rgba(212, 175, 55, 0.4)';
+    ctx.fillStyle = 'rgba(212, 175, 55, 0.06)';
+    ctx.font = '700 ' + Math.min(w*0.08, 64) + 'px "Segoe UI", serif';
+    ctx.textAlign = 'center';
+    ctx.letterSpacing = '8px';
+    ctx.fillText('LUX · v10.0', 0, 0);
+    ctx.restore();
+    
+    // Легкое мерцание золота
+    scheduleAnim();
+}
+      
     else if(currentTheme === 'hell'){
         document.documentElement.style.setProperty('--bg', 'transparent');
         document.documentElement.style.setProperty('--text', '#ffcccc');
@@ -12534,7 +12703,7 @@ function Jset(k,v){try{localStorage.setItem(P+k,JSON.stringify(v));}catch(e){}}
 
 // Тексты (локализация)
 const TXT = {
-    tab: {ru:'🔢 Таблица', en:'🔢 Multiply', es:'🔢 Tabla', fr:'🔢 Table', zh:'🔢 乘法'},
+    tab: {ru:'🔢 Таблица умножения', en:'🔢 Multiplication Table', es:'🔢 Tabla de multiplicar', fr:'🔢 Table de multiplication', zh:'🔢 乘法表'},
     title: {ru:'Таблица умножения (3–9)', en:'Multiplication Table (3–9)', es:'Tabla de multiplicar (3–9)', fr:'Table de multiplication (3–9)', zh:'乘法表 (3–9)'},
     start: {ru:'▶ Старт', en:'▶ Start', es:'▶ Iniciar', fr:'▶ Démarrer', zh:'▶ 开始'},
     reset: {ru:'↺ Сброс', en:'↺ Reset', es:'↺ Reiniciar', fr:'↺ Réinitialiser', zh:'↺ 重置'},
@@ -13796,7 +13965,12 @@ var LES={
  }
 };
 
-var FAM=['ISTJ','ISFJ','ESTJ','ESFJ','ISTP','ISFP','ESTP','ESFP','INTJ','INTP','ENTJ','ENTP','INFJ','INFP','ENFJ','ENFP'];
+var FAM=[
+'INTJ','INTP','ENTJ','ENTP',
+'INFJ','INFP','ENFJ','ENFP',
+'ISFP','ISTP','ESFP','ESTP',
+'ISFJ','ISTJ','ESFJ','ESTJ'
+];
 var LET=[['I','D','A','E'],['S','M','H','N'],['T','L','C','F'],['W','P','U','J'],['B','R','Z','V']];
 function codeFor(f){function r(n){return Math.floor(Math.random()*n);}return LET[0][(f[0]==='I'?0:2)+r(2)]+LET[1][(f[1]==='S'?0:2)+r(2)]+LET[2][(f[2]==='T'?0:2)+r(2)]+LET[3][(f[3]==='P'?0:2)+r(2)]+'-'+LET[4][r(4)];}
 function cleanCat(code,size){
@@ -13852,7 +14026,7 @@ function renderQuiz(b){
   return;
  }
  var q=st.qs[st.qi];
- var opts=FAM.slice().sort(function(){return Math.random()-0.5;});
+ var opts=FAM.slice(); // Не перемешиваем, берём фиксированный порядок из массива
  var h='<h3 class="acd-t" style="color:#8fd0f5;text-align:center">'+pick(T.quizT)+'</h3>'+
   '<div class="acd-qno">'+pick(T.qOf)+' '+(st.qi+1)+' / 5</div>'+
   '<div class="acd-qcat">'+cleanCat(q.code,200)+'</div><div class="acd-opts">';
@@ -14347,6 +14521,251 @@ if(testList) {
 })();
 </script>
 <!-- QFTM UI OVERHAUL END (FIXED) -->
+
+  <!-- QFTM CAT TYPE SEARCH GAME START -->
+<script>
+(function(){
+'use strict';
+var P='qftm1024_';
+function g(k){try{return localStorage.getItem(P+k);}catch(e){return null;}}
+function s(k,v){try{localStorage.setItem(P+k,v);}catch(e){}}
+function J(k,d){try{var v=g(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function W(k,v){try{localStorage.setItem(P+k,JSON.stringify(v));}catch(e){}}
+function L(){var l=g('lang');return (l&&['ru','en','es','fr','zh'].indexOf(l)>=0)?l:'en';}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+/* === FIXED MATRIX (matches Academy) === */
+var MATRIX=[
+'INTJ','INTP','ENTJ','ENTP',
+'INFJ','INFP','ENFJ','ENFP',
+'ISFP','ISTP','ESFP','ESTP',
+'ISFJ','ISTJ','ESFJ','ESTJ'
+];
+
+var TXT={
+tab:{ru:'🐱 Поиск типа',en:'🐱 Cat Type Search',es:'🐱 Buscar tipo',fr:'🐱 Chercher type',zh:'🐱 找猫咪类型'},
+title:{ru:'Поиск типа кота (60 сек)',en:'Cat Type Search (60 sec)',es:'Buscar tipo de gato (60s)',fr:'Recherche de type (60s)',zh:'猫咪类型搜索（60秒）'},
+start:{ru:'▶ Старт',en:'▶ Start',es:'▶ Iniciar',fr:'▶ Démarrer',zh:'▶ 开始'},
+reset:{ru:'↺ Сброс',en:'↺ Reset',es:'↺ Reiniciar',fr:'↺ Réinitialiser',zh:'↺ 重置'},
+time:{ru:'Время',en:'Time',es:'Tiempo',fr:'Temps',zh:'时间'},
+score:{ru:'Счёт',en:'Score',es:'Puntos',fr:'Score',zh:'分数'},
+best:{ru:'Рекорд',en:'Best',es:'Mejor',fr:'Record',zh:'最佳'},
+find:{ru:'Найди этого кота!',en:'Find this cat!',es:'¡Encuentra este gato!',fr:'Trouvez ce chat !',zh:'找到这只猫！'},
+gameOver:{ru:'Время вышло!',en:'Time is up!',es:'¡Se acabó el tiempo!',fr:'Temps écoulé !',zh:'时间到！'},
+congrats:{ru:'Твой котик поздравляет:',en:'Your cat congratulates you:',es:'Tu gato te felicita:',fr:'Ton chat te félicite :',zh:'你的猫咪祝贺你：'},
+noRec:{ru:'Нет рекордов',en:'No records',es:'Sin récords',fr:'Pas de records',zh:'无记录'},
+topCat:{ru:'Топ-10 котика',en:'Top 10 Cat',es:'Top 10 Gato',fr:'Top 10 Chat',zh:'猫咪 Top 10'},
+topGlobal:{ru:'Топ-10 общий',en:'Top 10 Global',es:'Top 10 Global',fr:'Top 10 Global',zh:'全球 Top 10'},
+clear:{ru:'🗑 Очистить',en:'🗑 Clear',es:'🗑 Borrar',fr:'🗑 Effacer',zh:'🗑 清除'},
+export:{ru:'⬇ Экспорт',en:'⬇ Export',es:'⬇ Exportar',fr:'⬇ Exporter',zh:'⬇ 导出'},
+import:{ru:'⬆ Импорт',en:'⬆ Import',es:'⬆ Importer',fr:'⬆ Importer',zh:'⬆ 导入'},
+confirmClear:{ru:'Удалить все рекорды поиска типа?',en:'Clear all Cat Type Search records?',es:'¿Borrar todos los récords?',fr:'Effacer tous les records ?',zh:'清除所有记录？'},
+cat:{ru:'Котик',en:'Cat',es:'Gato',fr:'Chat',zh:'猫咪'},
+random:{ru:'🎲 Случайный',en:'🎲 Random',es:'🎲 Aleatorio',fr:'🎲 Aléatoire',zh:'🎲 随机'},
+apply:{ru:'Применить',en:'Apply',es:'Aplicar',fr:'Appliquer',zh:'应用'},
+invalid:{ru:'Неверный код',en:'Invalid code',es:'Código inválido',fr:'Code invalide',zh:'无效代码'}
+};
+function t(k){return (TXT[k]&&TXT[k][L()])||TXT[k]['en']||k;}
+
+/* === STATE === */
+var ctsCat=g('cts_cat')||'';
+var ctsHigh=parseInt(g('cts_high')||'0',10);
+var ctsRecords=J('cts_records',[]);
+var ctsPlaying=false;
+var ctsScore=0;
+var ctsTimeLeft=60;
+var ctsInterval=null;
+var ctsTarget=null;
+
+function isValid(c){return /^[IDAE][SMHN][TLCF][WPUJ]-[BRZV]$/.test(String(c||'').toUpperCase());}
+function rndCode(){var A='IDAE',B='SMHN',C='TLCF',D='WPUJ',E='BRZV';function r(x){return x[Math.floor(Math.random()*4)];}return r(A)+r(B)+r(C)+r(D)+'-'+r(E);}
+function getPlayerName(){if(window.getPlayerName)return window.getPlayerName();var inp=document.getElementById('playerNameInput');if(inp&&inp.value.trim())return inp.value.trim();return 'Anon';}
+function getCatHTML(code,size,name){if(window.QFTM_CATSVG){try{return window.QFTM_CATSVG(code,size,name||'');}catch(e){}}var col=window.getTypeColor?window.getTypeColor(code).hsl:'#888';return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'"><rect width="100" height="100" rx="14" fill="#111"/><circle cx="50" cy="50" r="30" fill="'+col+'"/><text x="50" y="90" font-size="10" fill="#fff" text-anchor="middle">'+code+'</text></svg>';}
+
+/* === INIT UI === */
+function initUI(){
+var sub=document.querySelector('.games-subtabs');
+if(!sub){setTimeout(initUI,500);return;}
+if(!document.getElementById('btnGameCts')){
+var btn=document.createElement('button');
+btn.className='gsub';btn.id='btnGameCts';btn.setAttribute('data-game','cts');btn.textContent=t('tab');
+sub.appendChild(btn);
+btn.addEventListener('click',function(){
+document.querySelectorAll('.gsub').forEach(function(x){x.classList.remove('active');});
+document.querySelectorAll('.game-section').forEach(function(x){x.classList.remove('active');});
+btn.classList.add('active');
+document.getElementById('game-cts').classList.add('active');
+renderLeaderboards();
+});
+}
+var panel=document.getElementById('panel-games');
+if(panel&&!document.getElementById('game-cts')){
+var sec=document.createElement('div');sec.className='game-section';sec.id='game-cts';
+sec.innerHTML='<div class="game-controls"><label>'+t('cat')+'</label><input id="ctsCatInput" class="cat-in" value="'+esc(ctsCat)+'" spellcheck="false" autocomplete="off" maxlength="6"><button class="btn btn-outline" id="btnCtsRandom">'+t('random')+'</button><button class="btn btn-outline" id="btnCtsApply">'+t('apply')+'</button><button class="btn" id="btnCtsStart">'+t('start')+'</button><button class="btn btn-outline" id="btnCtsReset">'+t('reset')+'</button><button class="btn btn-outline" id="btnCtsClear">'+t('clear')+'</button><button class="btn btn-outline" id="btnCtsExport">'+t('export')+'</button><button class="btn btn-outline" id="btnCtsImport">'+t('import')+'</button><input type="file" id="ctsImportFile" accept=".json,application/json" style="display:none;"></div>'+
+'<div class="game-stats"><div class="gs"><small>'+t('time')+'</small><span id="ctsTimer">60</span></div><div class="gs"><small>'+t('score')+'</small><span id="ctsScore">0</span></div><div class="gs"><small>'+t('best')+'</small><span id="ctsHigh">'+ctsHigh+'</span></div></div>'+
+'<div style="text-align:center;margin:16px 0;"><div id="ctsPrompt" style="font-size:1.1rem;color:#ffd93d;font-weight:700;margin-bottom:12px;">—</div><div id="ctsTargetCat" style="margin:0 auto 16px;width:180px;height:180px;"></div><div id="ctsGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:420px;margin:0 auto;"></div></div>'+
+'<div class="result-section" id="ctsResult"></div>'+
+'<div class="game-leaderboards"><h3 id="ctsTopCatTitle"></h3><div class="leaderboard-list" id="ctsTopCatList"></div><h3 id="ctsTopGlobalTitle"></h3><div class="leaderboard-list" id="ctsTopGlobalList"></div></div>';
+panel.appendChild(sec);
+bindEvents();
+}
+}
+
+/* === GAME LOGIC === */
+function nextRound(){
+var targetFamily=MATRIX[Math.floor(Math.random()*MATRIX.length)];
+ctsTarget=targetFamily;
+document.getElementById('ctsPrompt').textContent=t('find')+' '+targetFamily;
+document.getElementById('ctsTargetCat').innerHTML=getCatHTML(targetFamily+'-B',180,'');
+var grid=document.getElementById('ctsGrid');
+grid.innerHTML='';
+// Shuffle matrix for buttons
+var shuffled=MATRIX.slice().sort(function(){return Math.random()-0.5;});
+shuffled.forEach(function(fam){
+var btn=document.createElement('button');
+btn.type='button';
+btn.style.cssText='padding:12px 4px;border-radius:10px;border:2px solid #333;background:#141414;color:#fff;font:800 0.82rem ui-monospace,Menlo,Consolas,monospace;cursor:pointer;transition:all 0.15s;';
+btn.textContent=fam;
+btn.addEventListener('click',function(){handleAnswer(fam,btn);});
+btn.addEventListener('mouseenter',function(){btn.style.borderColor='#8fd0f5';});
+btn.addEventListener('mouseleave',function(){if(!btn.classList.contains('ok')&&!btn.classList.contains('bad'))btn.style.borderColor='#333';});
+grid.appendChild(btn);
+});
+}
+
+function handleAnswer(fam,btn){
+if(!ctsPlaying)return;
+if(fam===ctsTarget){
+ctsScore+=200;
+btn.classList.add('ok');btn.style.borderColor='#3ddc84';btn.style.background='#12291a';btn.style.color='#3ddc84';
+}else{
+ctsScore=Math.max(0,ctsScore-100);
+btn.classList.add('bad');btn.style.borderColor='#ff5c5c';btn.style.background='#2a1414';btn.style.color='#ff5c5c';
+}
+document.getElementById('ctsScore').textContent=ctsScore;
+if(ctsScore>ctsHigh){ctsHigh=ctsScore;s('cts_high',String(ctsHigh));document.getElementById('ctsHigh').textContent=ctsHigh;}
+// Small delay before next round
+setTimeout(function(){if(ctsPlaying)nextRound();},250);
+}
+
+function startGame(){
+if(ctsPlaying)return;
+if(!isValid(ctsCat)){var last=g('last_cat');ctsCat=isValid(last)?last:rndCode();s('cts_cat',ctsCat);var inp=document.getElementById('ctsCatInput');if(inp)inp.value=ctsCat;}
+ctsPlaying=true;ctsScore=0;ctsTimeLeft=60;
+document.getElementById('ctsScore').textContent='0';
+document.getElementById('ctsTimer').textContent='60';
+document.getElementById('ctsResult').innerHTML='';
+document.getElementById('btnCtsStart').disabled=true;
+nextRound();
+ctsInterval=setInterval(function(){
+ctsTimeLeft--;
+document.getElementById('ctsTimer').textContent=ctsTimeLeft;
+if(ctsTimeLeft<=0)endGame();
+},1000);
+}
+
+function endGame(){
+clearInterval(ctsInterval);ctsPlaying=false;
+document.getElementById('btnCtsStart').disabled=false;
+var rec={cat:ctsCat,name:getPlayerName(),score:ctsScore,date:new Date().toISOString()};
+ctsRecords.push(rec);
+ctsRecords.sort(function(a,b){return b.score-a.score;});
+if(ctsRecords.length>100)ctsRecords=ctsRecords.slice(0,100);
+W('cts_records',ctsRecords);
+renderLeaderboards();
+var cBright='#fff',cGlow='#fff';
+if(window.getTypeColor){var c=window.getTypeColor(ctsCat);cBright=c.hslBright;cGlow=c.hslGlow;}
+document.getElementById('ctsResult').innerHTML='<div class="result-type" style="color:'+cBright+';text-shadow:0 0 10px '+cGlow+';">'+t('gameOver')+'</div><div class="result-family">'+t('score')+': <strong>'+ctsScore+'</strong></div><div class="cat-wrap"><div class="cat-svg" style="width:180px">'+getCatHTML(ctsCat,180,rec.name)+'</div><div class="detail-desc">'+t('congrats')+'</div></div>';
+document.getElementById('ctsPrompt').textContent='—';
+document.getElementById('ctsTargetCat').innerHTML='';
+document.getElementById('ctsGrid').innerHTML='';
+}
+
+function resetGame(){
+if(ctsInterval)clearInterval(ctsInterval);
+ctsPlaying=false;ctsScore=0;ctsTimeLeft=60;
+document.getElementById('ctsTimer').textContent='60';
+document.getElementById('ctsScore').textContent='0';
+document.getElementById('ctsResult').innerHTML='';
+document.getElementById('ctsPrompt').textContent='—';
+document.getElementById('ctsTargetCat').innerHTML='';
+document.getElementById('ctsGrid').innerHTML='';
+document.getElementById('btnCtsStart').disabled=false;
+}
+
+/* === LEADERBOARDS === */
+function renderLeaderboards(){
+var catTitle=document.getElementById('ctsTopCatTitle');
+var globalTitle=document.getElementById('ctsTopGlobalTitle');
+var catList=document.getElementById('ctsTopCatList');
+var globalList=document.getElementById('ctsTopGlobalList');
+if(!catList)return;
+catTitle.textContent=t('topCat')+': '+ctsCat;
+globalTitle.textContent=t('topGlobal');
+function row(r,place){
+var cB='#fff',cG='#fff';
+if(window.getTypeColor){var c=window.getTypeColor(r.cat);cB=c.hslBright;cG=c.hslGlow;}
+return '<div class="lb-row"><span class="lb-place">'+place+'</span><span class="lb-cat" style="color:'+cB+';text-shadow:0 0 8px '+cG+'">'+r.cat+'</span><span class="lb-name">'+esc(r.name||'')+'</span><span class="lb-time">'+r.score+'</span><span class="lb-date">'+new Date(r.date).toLocaleDateString()+'</span></div>';
+}
+var forCat=ctsRecords.filter(function(r){return r&&r.cat===ctsCat;}).slice(0,10);
+var global=ctsRecords.slice(0,10);
+catList.innerHTML=forCat.length?forCat.map(function(r,i){return row(r,i+1);}).join(''):'<div class="lb-row"><span class="lb-date">'+t('noRec')+'</span></div>';
+globalList.innerHTML=global.length?global.map(function(r,i){return row(r,i+1);}).join(''):'<div class="lb-row"><span class="lb-date">'+t('noRec')+'</span></div>';
+}
+
+function applyCat(val,silent){
+var v=String(val||'').toUpperCase().trim();
+if(!isValid(v)){if(!silent)alert(t('invalid'));return false;}
+ctsCat=v;s('cts_cat',ctsCat);
+var inp=document.getElementById('ctsCatInput');if(inp)inp.value=ctsCat;
+renderLeaderboards();return true;
+}
+
+/* === EVENTS === */
+function bindEvents(){
+document.getElementById('btnCtsStart').addEventListener('click',startGame);
+document.getElementById('btnCtsReset').addEventListener('click',resetGame);
+document.getElementById('btnCtsRandom').addEventListener('click',function(){applyCat(rndCode());});
+document.getElementById('btnCtsApply').addEventListener('click',function(){applyCat(document.getElementById('ctsCatInput').value);});
+document.getElementById('btnCtsClear').addEventListener('click',function(){if(confirm(t('confirmClear'))){ctsRecords=[];W('cts_records',ctsRecords);renderLeaderboards();}});
+document.getElementById('btnCtsExport').addEventListener('click',function(){
+var blob=new Blob([JSON.stringify({app:'QFTM-1024 CatTypeSearch',records:ctsRecords},null,2)],{type:'application/json'});
+var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='qftm1024_cts_records.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);
+});
+document.getElementById('btnCtsImport').addEventListener('click',function(){document.getElementById('ctsImportFile').click();});
+document.getElementById('ctsImportFile').addEventListener('change',function(e){
+var file=e.target.files[0];if(!file)return;
+var reader=new FileReader();
+reader.onload=function(ev){
+try{var data=JSON.parse(ev.target.result);var arr=Array.isArray(data)?data:(data.records||[]);
+var valid=arr.filter(function(r){return r&&typeof r.score==='number'&&r.cat&&r.date;});
+valid.forEach(function(r){ctsRecords.push(r);});
+W('cts_records',ctsRecords);renderLeaderboards();alert('OK: '+valid.length);
+}catch(err){alert('Error: '+err.message);}
+};reader.readAsText(file);this.value='';
+});
+if(!isValid(ctsCat)){var last=g('last_cat');ctsCat=isValid(last)?last:'INLW-Z';s('cts_cat',ctsCat);}
+document.getElementById('ctsCatInput').value=ctsCat;
+document.getElementById('ctsHigh').textContent=ctsHigh;
+renderLeaderboards();
+}
+
+/* === LANGUAGE HOOK === */
+var sel=document.getElementById('languageSelect');
+if(sel)sel.addEventListener('change',function(){
+var btn=document.getElementById('btnGameCts');if(btn)btn.textContent=t('tab');
+if(document.getElementById('game-cts')&&document.getElementById('game-cts').classList.contains('active')){
+// Re-render labels
+var prompt=document.getElementById('ctsPrompt');
+if(prompt&&prompt.textContent!=='—')prompt.textContent=t('find')+' '+ctsTarget;
+renderLeaderboards();
+}
+});
+
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initUI);else initUI();
+})();
+</script>
+<!-- QFTM CAT TYPE SEARCH GAME END -->
   
 </body>
 </html>
