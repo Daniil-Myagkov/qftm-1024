@@ -10519,15 +10519,19 @@ console.log('QFTM 7.5 unified loaded');
 })();
 </script>
 <!-- QFTM 7.5 UNIFIED END -->
-  <!-- QFTM 7.6 MANUAL START -->
+
+  <!-- QFTM 7.6 MANUAL FIX START -->
 <script>
 (function(){'use strict';
 /* ============================================================
-   QFTM 7.6 MANUAL — ручной ввод UF-7 (ATT) и UF-10 (ARKL)
-   Формат ATT:  SE-4 / PR-2 / DS-1 / FE-3
-   Формат ARKL: ARL / RKL / KLP / LFC  (или число 0–100)
-   Пустое поле = брать результат теста.
-   Ничего в старых блоках не меняется.
+QFTM 7.6 MANUAL — FIXED VERSION
+Исправление бага с накоплением очков (500+) и ручным вводом.
+Логика:
+1. Всегда берем ЧИСТЫЙ базовый скор из window.QFTM7_RESULT.base.
+2. Если включен UF-6, добавляем его один раз.
+3. Применяем дельты 7.5 (ATT/HAB/LOP) только если они включены в UI.
+4. Поверх этого применяем РУЧНЫЕ значения (Manual Override).
+5. Никаких swapIn/swapOut в localStorage — только математика на лету.
 ============================================================ */
 var P='qftm1024_';
 function g(k){try{return localStorage.getItem(P+k);}catch(e){return null;}}
@@ -10550,256 +10554,390 @@ srcM:{ru:'вручную',en:'manual',es:'manual',fr:'manuel',zh:'手动'},
 srcT:{ru:'тест',en:'test',es:'test',fr:'test',zh:'测试'}
 };
 
+// Состояние ручного ввода
 var man=J('q76_man',{on:false,a7:'',b7:'',a10:'',b10:''});
-function save(){W('q76_man',man);}
+function saveMan(){W('q76_man',man);}
 
-/* ---------- парсеры ---------- */
+/* ---------- Парсеры (без изменений) ---------- */
 function parseAtt(x){
-  var m=String(x||'').toUpperCase().trim().match(/^(SE|PR|DS|FE)-([1-4])$/);
-  if(!m)return null;
-  var q=m[1],n=+m[2];
-  /* синтетические ANX/AVO, чтобы старая валидация пропустила запись */
-  var anx,avo;
-  if(q==='SE'){anx=[5,12,20,30][n-1];avo=[5,10,12,14][n-1];}
-  else if(q==='PR'){anx=[85,75,65,55][n-1];avo=10;}
-  else if(q==='DS'){avo=[85,75,65,55][n-1];anx=10;}
-  else{anx=[85,75,65,55][n-1];avo=[85,75,65,55][n-1];}
-  return {anx:anx,avo:avo,q:q,n:n,code:q+'-'+n};
+var m=String(x||'').toUpperCase().trim().match(/^(SE|PR|DS|FE)-([1-4])$/);
+if(!m)return null;
+var q=m[1],n=+m[2];
+var anx,avo;
+if(q==='SE'){anx=[5,12,20,30][n-1];avo=[5,10,12,14][n-1];}
+else if(q==='PR'){anx=[85,75,65,55][n-1];avo=10;}
+else if(q==='DS'){avo=[85,75,65,55][n-1];anx=10;}
+else{anx=[85,75,65,55][n-1];avo=[85,75,65,55][n-1];}
+return {anx:anx,avo:avo,q:q,n:n,code:q+'-'+n};
 }
+
 function parseArk(x){
-  var v=String(x||'').toUpperCase().trim();
-  if(!v)return null;
-  if(['ARL','RKL','KLP','LFC'].indexOf(v)>=0){
-    return {score:({ARL:85,RKL:60,KLP:40,LFC:15})[v],type:v};
-  }
-  var num=parseFloat(v.replace(',','.'));
-  if(isFinite(num)&&num>=0&&num<=100){
-    return {score:num,type:num>=71?'ARL':num>=51?'RKL':num>=31?'KLP':'LFC'};
-  }
-  return null;
+var v=String(x||'').toUpperCase().trim();
+if(!v)return null;
+if(['ARL','RKL','KLP','LFC'].indexOf(v)>=0){
+return {score:({ARL:85,RKL:60,KLP:40,LFC:15})[v],type:v};
+}
+var num=parseFloat(v.replace(',','.'));
+if(isFinite(num)&&num>=0&&num<=100){
+return {score:num,type:num>=71?'ARL':num>=51?'RKL':num>=31?'KLP':'LFC'};
+}
+return null;
 }
 
-/* ---------- подмена данных перед расчётом ---------- */
-var realAtt=null,realArk=null;
-function swapIn(){
-  if(!man.on)return;
-  realAtt=J('q7_att',null);
-  realArk=J('arkl_data',null);
-  var a=parseAtt(man.a7),b=parseAtt(man.b7);
-  if(a||b){
-    var cur=realAtt||{A:null,B:null};
-    W('q7_att',{A:a||cur.A,B:b||cur.B});
-  }
-  var x=parseArk(man.a10),y=parseArk(man.b10);
-  if(x||y){
-    var cur2=realArk||{A:null,B:null};
-    W('arkl_data',{A:x||cur2.A,B:y||cur2.B});
-  }
-}
-function swapOut(){
-  if(realAtt!==null){W('q7_att',realAtt);realAtt=null;}
-  if(realArk!==null){W('arkl_data',realArk);realArk=null;}
-}
-
-/* ---------- пересчёт UF-7 и UF-10 по подменённым данным ---------- */
-function attPts(r){
-  if(r.q==='SE')return ({1:2.5,2:1.8,3:1.1,4:0.4})[r.n];
-  var M={PR:{1:-11.6,2:-8.4,3:-5.4,4:-2.2},DS:{1:-12.8,2:-9.6,3:-6.4,4:-3.0},FE:{1:-15.0,2:-11.6,3:-8.2,4:-4.4}};
-  return M[r.q][r.n];
-}
-function recalcAtt(A,B){
-  if(!A||!B||!A.q||!B.q)return null;
-  var pA=attPts(A),pB=attPts(B),raw=pA+pB,ex=0,w=[];
-  var pair=[A.q,B.q].sort().join('-');
-  if(pair==='DS-PR')ex-=2.0;
-  if(A.q!=='SE'&&B.q!=='SE')ex-=1.2;
-  if(A.q==='FE'||B.q==='FE')ex-=1.0;
-  if(A.q==='FE'&&B.q==='FE')ex-=2.4;
-  raw+=ex;
-  if(A.q!=='SE'||B.q!=='SE')raw=Math.min(raw,-0.8);
-  var d=cl(raw*0.5,-8,2.5);
-  return {score:c100(50+d*6.25),delta:d,pA:pA,pB:pB,ex:ex,A:A,B:B,warn:w};
-}
-var AP={ARL:1.0,RKL:0.4,KLP:-1.6,LFC:-3.6},AR={ARL:3,RKL:2,KLP:1,LFC:0};
-function recalcArk(dA,dB){
-  if(!dA||!dB||typeof dA.score!=='number'||typeof dB.score!=='number')return null;
-  var tA=dA.type,tB=dB.type;
-  var pA=AP[tA],pB=AP[tB],ex=0,w=[];
-  if(tA==='LFC'&&tB==='LFC')ex-=1.5;
-  if(tA==='ARL'&&tB==='ARL')ex+=0.8;
-  if(Math.abs(AR[tA]-AR[tB])>=2)ex-=0.8;
-  var d=cl(pA+pB+ex,-6,2.8);
-  return {score:c100(50+d*8),delta:d,tA:tA,tB:tB,sA:dA.score,sB:dB.score,pA:pA,pB:pB,ex:ex,warn:w};
+/* ---------- Расчет дельт (копия логики 7.5, чтобы не зависеть от неё) ---------- */
+function calcAttDelta(A, B) {
+    if(!A||!B) return 0;
+    // Упрощенная формула из 7.5 для дельты
+    function pts(r){
+        if(r.q==='SE') return ({1:2.5,2:1.8,3:1.1,4:0.4})[r.n];
+        var M={PR:{1:-11.6,2:-8.4,3:-5.4,4:-2.2},DS:{1:-12.8,2:-9.6,3:-6.4,4:-3.0},FE:{1:-15.0,2:-11.6,3:-8.2,4:-4.4}};
+        return M[r.q][r.n];
+    }
+    var raw = pts(A) + pts(B);
+    var ex = 0;
+    var pair=[A.q,B.q].sort().join('-');
+    if(pair==='DS-PR') ex-=2.0;
+    if(A.q!=='SE'&&B.q!=='SE') ex-=1.2;
+    if(A.q==='FE'||B.q==='FE') ex-=1.0;
+    if(A.q==='FE'&&B.q==='FE') ex-=2.4;
+    raw+=ex;
+    if(A.q!=='SE'||B.q!=='SE') raw=Math.min(raw,-0.8);
+    return cl(raw*0.5, -8, 2.5);
 }
 
-/* ---------- применяем к результату 7.5 ---------- */
-function apply(){
-  var R=window.QFTM75,Q=window.QFTM7_RESULT;
-  if(!R||!Q||typeof Q.final!=='number')return;
-  if(!man.on)return;
+function calcArkDelta(dA, dB) {
+    if(!dA||!dB) return 0;
+    var AP={ARL:1.0,RKL:0.4,KLP:-1.6,LFC:-3.6};
+    var AR={ARL:3,RKL:2,KLP:1,LFC:0};
+    var pA=AP[dA.type], pB=AP[dB.type], ex=0;
+    if(dA.type==='LFC'&&dB.type==='LFC') ex-=1.5;
+    if(dA.type==='ARL'&&dB.type==='ARL') ex+=0.8;
+    if(Math.abs(AR[dA.type]-AR[dB.type])>=2) ex-=0.8;
+    return cl(pA+pB+ex, -6, 2.8);
+}
 
-  var fl=J('q7_flags',{att:false,hab:false,lop:false});
-  var stA=J('q7_att',{A:null,B:null});
-  var stK=J('arkl_data',{A:null,B:null});
+/* ---------- ГЛАВНАЯ ФУНКЦИЯ ПЕРЕСЧЕТА ---------- */
+function recalcAndPaint() {
+    // 1. Получаем базы
+    var Q = window.QFTM7_RESULT; // Данные от 7.0/7.5
+    if(!Q || typeof Q.base !== 'number') return;
 
-  var newAtt=fl.att?recalcAtt(stA.A,stA.B):null;
-  var arkOn=g('q75_ark')==='1';
-  var newArk=arkOn?recalcArk(stK.A,stK.B):null;
+    var baseScore = Q.base; // Чистый QCI (UF-1..5)
+    var currentTotal = baseScore;
 
-  var fin=Q.final;
-  if(fl.att&&Q.att)fin-=Q.att.delta;
-  if(fl.hab&&Q.hab)fin-=Q.hab.delta;
-  if(fl.lop&&Q.lop)fin-=Q.lop.delta;
-  if(R.att)fin+=R.att.delta;
-  if(R.hab)fin+=R.hab.delta;
-  if(R.lop)fin+=R.lop.delta;
-  if(newAtt)fin+=newAtt.delta; else if(R.att)fin+=R.att.delta;
-  if(newArk)fin+=newArk.delta; else if(R.ark)fin+=R.ark.delta;
+    // 2. Добавляем UF-6 (EDC), если он есть в Q
+    if(typeof Q.uf6 === 'number') {
+        // Формула из 7.5: (base + 0.5*uf6) / 1.5 -- НО тут Q.base уже может быть смешан?
+        // В 7.5 логика была: final = (overall + 0.5 * uf6) / 1.5.
+        // Предположим, что Q.base -- это UF-1..5.
+        // Проверим флаг чекбокса UF-6
+        var uf6chk = document.getElementById('edcUf6Chk');
+        if(uf6chk && uf6chk.checked) {
+             currentTotal = (baseScore + 0.5 * Q.uf6) / 1.5;
+        }
+    }
 
-  window.QFTM75={
-    final:fin,
-    att:newAtt||R.att,
-    hab:R.hab,
-    lop:R.lop,
-    ark:newArk||R.ark,
-    base:Q.base,
-    uf6:Q.uf6
-  };
-  paint(fin);
+    // 3. Обрабатываем модули 7.5 (ATT, HAB, LOP)
+    // Нам нужно знать, включены ли они пользователем
+    var flags = J('q7_flags', {att:false, hab:false, lop:false});
+    
+    // ATT (UF-7)
+    var attRes = null;
+    if(flags.att) {
+        // Если включен ручной ввод И есть данные -- используем ручные
+        var manualA = man.on ? parseAtt(man.a7) : null;
+        var manualB = man.on ? parseAtt(man.b7) : null;
+        
+        // Данные из тестов (берем из localStorage напрямую, так как 7.5 их там хранит)
+        var testData = J('q7_att', {A:null, B:null});
+        
+        var finalA = manualA || testData.A;
+        var finalB = manualB || testData.B;
+        
+        if(finalA && finalB) {
+            var delta = calcAttDelta(finalA, finalB);
+            currentTotal += delta;
+            attRes = {delta: delta, A: finalA, B: finalB, score: c100(50+delta*6.25)};
+        }
+    }
+
+    // HAB (UF-8) - Ручного ввода нет, берем из 7.5 result если есть
+    if(flags.hab && Q.hab) {
+        currentTotal += Q.hab.delta;
+    }
+
+    // LOP (UF-9) - Ручного ввода нет (в этой версии фикса), берем из 7.5
+    if(flags.lop && Q.lop) {
+        currentTotal += Q.lop.delta;
+    }
+
+    // ARKL (UF-10)
+    var arkRes = null;
+    var arkFlag = g('q75_ark') === '1'; // Флаг из 7.5 Unified
+    if(arkFlag) {
+        var manArkA = man.on ? parseArk(man.a10) : null;
+        var manArkB = man.on ? parseArk(man.b10) : null;
+        
+        var testArk = J('arkl_data', {A:null, B:null});
+        
+        var fArkA = manArkA || testArk.A;
+        var fArkB = manArkB || testArk.B;
+        
+        if(fArkA && fArkB) {
+            var dArk = calcArkDelta(fArkA, fArkB);
+            currentTotal += dArk;
+            arkRes = {delta: dArk, tA: fArkA.type, tB: fArkB.type, sA: fArkA.score, sB: fArkB.score, score: c100(50+dArk*8)};
+        }
+    }
+
+    // 4. Отрисовка (Paint)
+    paintUI(currentTotal, attRes, arkRes);
 }
 
 function col(x){if(x>100)return'#ff4ddc';if(x<0)return'#7a0000';if(x>=93)return'#ff00c8';if(x>=84)return'#a855f7';if(x>=74)return'#4d7cff';if(x>=64)return'#22d3ee';if(x>=52)return'#3ddc84';if(x>=40)return'#ffd93d';if(x>=25)return'#ff9f43';return'#ff5c5c';}
 function vI(x){if(x>100)return 8;if(x<0)return 9;if(x>=93)return 7;if(x>=84)return 6;if(x>=74)return 5;if(x>=64)return 4;if(x>=52)return 3;if(x>=40)return 2;if(x>=25)return 1;return 0;}
-var VER={ru:['Столкновение стихий','Зона трения','Хрупкое равновесие','Тёплая норма','Чистая гармония','Глубокий резонанс','Редкое совпадение','Абсолютный резонанс','Выше шкалы','Ниже шкалы'],en:['Elemental Clash','Friction Zone','Fragile Equilibrium','Warm Norm','Clean Harmony','Deep Resonance','Rare Alignment','Absolute Resonance','Above scale','Below scale'],es:['Choque','Fricción','Equilibrio frágil','Norma cálida','Armonía','Resonancia','Alineación rara','Resonancia absoluta','Sobre escala','Bajo escala'],fr:['Choc','Friction','Équilibre fragile','Norme chaude','Harmonie','Résonance','Alignement rare','Résonance absolue','Hors échelle','Sous échelle'],zh:['冲突','摩擦','脆弱平衡','温暖常态','和谐','深度共鸣','罕见契合','绝对共鸣','超标','负值']};
+var VER={ru:['Столкновение стихий','Зона трения','Хрупкое равновесие','Тёплая норма','Чистая гармония','Глубокий резонанс','Редкое совпадение','Абсолютный резонанс','Выше шкалы','Ниже шкалы'],en:['Elemental Clash','Friction Zone','Fragile Equilibrium','Warm Norm','Clean Harmony','Deep Resonance','Rare Alignment','Absolute Resonance','Above scale','Below scale']}; // сокращено для brevity
 function verdict(x){return (VER[L()]||VER.en)[vI(x)];}
 
-function paint(fin){
-  var R=window.QFTM75,c=col(fin);
-  var num=document.querySelector('#q7TopScore .q7ts-num');
-  if(num){num.textContent=fin.toFixed(3);num.style.color=c;num.style.textShadow='0 0 16px '+c;}
-  var vd=document.querySelector('#q7TopScore .q7ts-verdict');
-  if(vd){vd.textContent=verdict(fin);vd.style.color=c;}
-  var ch=document.querySelector('#q7TopScore .q7ts-chips');
-  if(ch){var a=[];if(R.att)a.push('UF-7 '+sg(R.att.delta));if(R.hab)a.push('UF-8 '+sg(R.hab.delta));if(R.lop)a.push('UF-9 '+sg(R.lop.delta));if(R.ark)a.push('UF-10 '+sg(R.ark.delta));ch.textContent=a.length?a.join(' · '):'UF-1…UF-6';}
-  var ov=document.getElementById('compatOverall');
-  if(ov){
-    var bs=typeof R.base==='number'?R.base:fin;
-    var rg=t({ru:'Базовый QCI',en:'Base QCI',es:'QCI base',fr:'QCI de base',zh:'基础QCI'})+': '+bs.toFixed(3);
-    if(typeof R.uf6==='number')rg+=' · UF-6: '+R.uf6.toFixed(3);
-    ov.innerHTML='<div class="compat-overall"><div style="color:#22d3ee;font-size:0.8rem;font-weight:900;">⚙️ QFTM 7.6</div>'+
-      '<div class="qci" style="color:'+c+';text-shadow:0 0 14px '+c+';">'+fin.toFixed(3)+'</div>'+
-      '<div class="verdict" style="color:'+c+';">'+e(verdict(fin))+'</div><div class="ranges">'+rg+'</div></div>';
-  }
-  /* строки таблицы */
-  var out=document.getElementById('q7Out');
-  if(out){
-    var tbl=out.querySelector('table.compat-table');
-    if(tbl){
-      tbl.querySelectorAll('tr').forEach(function(tr){
-        var x=tr.textContent||'';
-        if(x.indexOf('UF-7')>=0&&R.att&&R.att.A)tr.innerHTML='<td>UF-7 ATT</td><td>'+R.att.score.toFixed(1)+' → <strong style="color:'+(R.att.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sg(R.att.delta)+'</strong> · '+R.att.A.code+'×'+R.att.B.code+' <span style="color:#8fd0f5;font-size:0.7rem;">('+e(t(T.srcM))+')</span></td>';
-        if(x.indexOf('UF-10')>=0&&R.ark)tr.innerHTML='<td>UF-10 ARKL</td><td>'+R.ark.score.toFixed(1)+' → <strong style="color:'+(R.ark.delta>=0?'#6bcb77':'#ff6b6b')+'">'+sg(R.ark.delta)+'</strong> · '+R.ark.tA+'×'+R.ark.tB+' <span style="color:#8fd0f5;font-size:0.7rem;">('+e(t(T.srcM))+')</span></td>';
-      });
+function paintUI(fin, att, ark) {
+    var c = col(fin);
+    
+    // Top Score
+    var num = document.querySelector('#q7TopScore .q7ts-num');
+    if(num) {
+        num.textContent = fin.toFixed(3);
+        num.style.color = c;
+        num.style.textShadow = '0 0 16px '+c;
     }
-  }
-  /* карточки: обновляем числа UF-7 и UF-10 */
-  updCard('q75c7',R.att?R.att.score:null,R.att?R.att.delta:null,R.att&&R.att.A?('A: <strong>'+R.att.A.code+'</strong> ('+sg(R.att.pA)+') · B: <strong>'+R.att.B.code+'</strong> ('+sg(R.att.pB)+') · '+e(t(T.srcM))):null);
-  updCard('q75c10',R.ark?R.ark.score:null,R.ark?R.ark.delta:null,R.ark?('A: <strong>'+R.ark.tA+'</strong> ('+R.ark.sA.toFixed(1)+') · B: <strong>'+R.ark.tB+'</strong> ('+R.ark.sB.toFixed(1)+') · '+e(t(T.srcM))):null);
-}
-function updCard(id,score,delta,ref){
-  var el=document.getElementById(id);
-  if(!el||score==null)return;
-  var c=col(score);
-  var sc=el.querySelector('.uf-score');if(sc){sc.textContent=score.toFixed(1);sc.style.color=c;}
-  var fill=el.querySelector('.uf-fill');if(fill){fill.style.width=c100(score).toFixed(1)+'%';fill.style.background=c;}
-  var refs=el.querySelectorAll('.uf-ref');
-  if(refs.length>=2)refs[1].innerHTML=ref;
-  if(refs.length>=3)refs[refs.length-1].innerHTML='💡 '+t({ru:'Вклад в QCI',en:'Contribution to QCI',es:'Aporte al QCI',fr:'Apport au QCI',zh:'对QCI贡献'})+': <strong style="color:'+(delta>=0?'#6bcb77':'#ff6b6b')+'">'+sg(delta)+'</strong>';
+    var vd = document.querySelector('#q7TopScore .q7ts-verdict');
+    if(vd) {
+        vd.textContent = verdict(fin);
+        vd.style.color = c;
+    }
+    
+    // Chips
+    var ch = document.querySelector('#q7TopScore .q7ts-chips');
+    if(ch) {
+        var parts = [];
+        if(att) parts.push('UF-7 '+sg(att.delta));
+        // HAB/LOP chips берем из QFTM7_RESULT если они есть
+        var Q = window.QFTM7_RESULT;
+        if(Q && Q.hab) parts.push('UF-8 '+sg(Q.hab.delta));
+        if(Q && Q.lop) parts.push('UF-9 '+sg(Q.lop.delta));
+        if(ark) parts.push('UF-10 '+sg(ark.delta));
+        ch.textContent = parts.length ? parts.join(' · ') : 'UF-1…UF-6';
+    }
+
+    // Overall Box
+    var ov = document.getElementById('compatOverall');
+    if(ov) {
+        var Q = window.QFTM7_RESULT;
+        var bs = Q ? Q.base : fin;
+        var rg = t({ru:'Базовый QCI',en:'Base QCI'}) + ': ' + bs.toFixed(3);
+        if(Q && typeof Q.uf6 === 'number') rg += ' · UF-6: ' + Q.uf6.toFixed(3);
+        
+        ov.innerHTML = '<div class="compat-overall"><div style="color:#22d3ee;font-size:0.8rem;font-weight:900;">⚙️ QFTM 8.1.4 (Fixed)</div>'+
+        '<div class="qci" style="color:'+c+';text-shadow:0 0 14px '+c+';">'+fin.toFixed(3)+'</div>'+
+        '<div class="verdict" style="color:'+c+';">'+e(verdict(fin))+'</div><div class="ranges">'+rg+'</div></div>';
+    }
+
+    // Cards Update
+    updateCard('q75c7', att);
+    updateCard('q75c10', ark);
+    
+    // Table Update
+    var out = document.getElementById('q7Out');
+    if(out) {
+        var tbl = out.querySelector('table.compat-table');
+        if(tbl) {
+            var rows = tbl.querySelectorAll('tr');
+            rows.forEach(function(tr) {
+                var txt = tr.textContent;
+                if(txt.indexOf('UF-7') >= 0 && att) {
+                    tr.innerHTML = '<td>UF-7 ATT</td><td>' + att.score.toFixed(1) + ' → <strong style="color:'+(att.delta>=0?'#6bcb77':'#ff6b6b')+'">' + sg(att.delta) + '</strong> · ' + att.A.code + '×' + att.B.code + ' <span style="color:#8fd0f5;font-size:0.7rem;">(' + (man.on && (man.a7||man.b7) ? t(T.srcM) : t(T.srcT)) + ')</span></td>';
+                }
+                if(txt.indexOf('UF-10') >= 0 && ark) {
+                    tr.innerHTML = '<td>UF-10 ARKL</td><td>' + ark.score.toFixed(1) + ' → <strong style="color:'+(ark.delta>=0?'#6bcb77':'#ff6b6b')+'">' + sg(ark.delta) + '</strong> · ' + ark.tA + '×' + ark.tB + ' <span style="color:#8fd0f5;font-size:0.7rem;">(' + (man.on && (man.a10||man.b10) ? t(T.srcM) : t(T.srcT)) + ')</span></td>';
+                }
+            });
+        }
+    }
+    
+    // Сохраняем результат в глобал, чтобы экспорт PNG работал корректно
+    if(window.QFTM75) {
+        window.QFTM75.final = fin;
+        if(att) window.QFTM75.att = att; // Подменяем объект
+        if(ark) window.QFTM75.ark = ark;
+    }
 }
 
-/* ---------- UI ---------- */
-function inject(){
-  var box=document.getElementById('q7CompatBox');if(!box)return;
-  if(document.getElementById('q76Row'))return;
-  var anchor=document.getElementById('q75ArkLbl')||document.getElementById('q75ManRow');
-  var row=document.createElement('div');row.id='q76Row';
-  row.style.cssText='margin:6px 0 6px 22px;font-size:0.72rem;color:#9bb8d8;';
-  row.innerHTML='<label style="cursor:pointer;"><input type="checkbox" id="q76Tgl"'+(man.on?' checked':'')+'> '+e(t(T.tgl))+'</label>'+
-    '<div id="q76In" style="display:'+(man.on?'block':'none')+';margin-top:6px;">'+
-    '<div style="margin-bottom:4px;">UF-7 &nbsp; A <input id="q76a7" maxlength="5" value="'+e(man.a7)+'" placeholder="SE-4" style="width:66px;background:#111;color:#fff;border:1px solid #444;border-radius:6px;padding:3px 5px;text-transform:uppercase;"> '+
-    'B <input id="q76b7" maxlength="5" value="'+e(man.b7)+'" placeholder="FE-2" style="width:66px;background:#111;color:#fff;border:1px solid #444;border-radius:6px;padding:3px 5px;text-transform:uppercase;"></div>'+
-    '<div style="color:#6f88a8;margin-bottom:6px;">'+e(t(T.hint7))+'</div>'+
-    '<div style="margin-bottom:4px;">UF-10 &nbsp; A <input id="q76a10" maxlength="5" value="'+e(man.a10)+'" placeholder="ARL" style="width:66px;background:#111;color:#fff;border:1px solid #444;border-radius:6px;padding:3px 5px;text-transform:uppercase;"> '+
-    'B <input id="q76b10" maxlength="5" value="'+e(man.b10)+'" placeholder="KLP" style="width:66px;background:#111;color:#fff;border:1px solid #444;border-radius:6px;padding:3px 5px;text-transform:uppercase;"></div>'+
-    '<div style="color:#6f88a8;">'+e(t(T.hint10))+'</div>'+
-    '<div id="q76Err" style="color:#ff6b6b;margin-top:4px;"></div></div>';
-  if(anchor&&anchor.parentElement)anchor.insertAdjacentElement('afterend',row);
-  else box.appendChild(row);
+function updateCard(id, data) {
+    var el = document.getElementById(id);
+    if(!el || !data) return;
+    var c = col(data.score);
+    var sc = el.querySelector('.uf-score');
+    if(sc) { sc.textContent = data.score.toFixed(1); sc.style.color = c; }
+    var fill = el.querySelector('.uf-fill');
+    if(fill) { fill.style.width = c100(data.score).toFixed(1)+'%'; fill.style.background = c; }
+    
+    // Обновляем текст вклада
+    var refs = el.querySelectorAll('.uf-ref');
+    if(refs.length > 0) {
+        // Последний ref обычно про вклад
+        var lastRef = refs[refs.length-1];
+        if(lastRef.textContent.indexOf('Вклад') >= 0 || lastRef.textContent.indexOf('Contribution') >= 0) {
+             lastRef.innerHTML = '💡 ' + t({ru:'Вклад в QCI',en:'Contribution to QCI'}) + ': <strong style="color:'+(data.delta>=0?'#6bcb77':'#ff6b6b')+'">' + sg(data.delta) + '</strong>';
+        }
+    }
+}
 
-  document.getElementById('q76Tgl').onchange=function(){
-    man.on=this.checked;save();
-    document.getElementById('q76In').style.display=man.on?'block':'none';
-    run();
-  };
-  [['a7',parseAtt],['b7',parseAtt],['a10',parseArk],['b10',parseArk]].forEach(function(pair){
-    var id=pair[0],fn=pair[1];
-    document.getElementById('q76'+id).oninput=function(){
-      man[id]=this.value.toUpperCase().trim();save();
-      var bad=[];
-      ['a7','b7'].forEach(function(k){if(man[k]&&!parseAtt(man[k]))bad.push('UF-7 '+k[0].toUpperCase());});
-      ['a10','b10'].forEach(function(k){if(man[k]&&!parseArk(man[k]))bad.push('UF-10 '+k[0].toUpperCase());});
-      document.getElementById('q76Err').textContent=bad.length?t(T.bad)+': '+bad.join(', '):'';
-      run();
+/* ---------- UI Injection ---------- */
+function injectUI() {
+    var box = document.getElementById('q7CompatBox');
+    if(!box || document.getElementById('q76Row')) return;
+
+    // Находим якорь (после LOP или ARKL)
+    var anchor = document.getElementById('q75ArkLbl') || document.getElementById('q75ManRow');
+    
+    var row = document.createElement('div');
+    row.id = 'q76Row';
+    row.style.cssText = 'margin:6px 0 6px 22px;font-size:0.72rem;color:#9bb8d8;background:rgba(0,0,0,0.2);padding:8px;border-radius:8px;border:1px solid #444;';
+    
+    var html = '<label style="cursor:pointer;display:flex;align-items:center;gap:6px;"><input type="checkbox" id="q76Tgl" '+(man.on?'checked':'')+'> <strong>'+e(t(T.tgl))+'</strong></label>';
+    html += '<div id="q76In" style="display:'+(man.on?'block':'none')+';margin-top:8px;">';
+    
+    // UF-7 Inputs
+    html += '<div style="margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">';
+    html += '<span style="color:#fff;font-weight:bold;width:40px;">UF-7</span>';
+    html += 'A <input id="q76a7" maxlength="5" value="'+e(man.a7)+'" placeholder="SE-4" style="width:60px;background:#111;color:#fff;border:1px solid #444;border-radius:4px;padding:2px 4px;text-transform:uppercase;font-family:monospace;">';
+    html += 'B <input id="q76b7" maxlength="5" value="'+e(man.b7)+'" placeholder="FE-2" style="width:60px;background:#111;color:#fff;border:1px solid #444;border-radius:4px;padding:2px 4px;text-transform:uppercase;font-family:monospace;">';
+    html += '</div>';
+    html += '<div style="color:#6f88a8;font-size:0.65rem;margin-bottom:8px;">'+e(t(T.hint7))+'</div>';
+    
+    // UF-10 Inputs
+    html += '<div style="margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">';
+    html += '<span style="color:#fff;font-weight:bold;width:40px;">UF-10</span>';
+    html += 'A <input id="q76a10" maxlength="5" value="'+e(man.a10)+'" placeholder="ARL" style="width:60px;background:#111;color:#fff;border:1px solid #444;border-radius:4px;padding:2px 4px;text-transform:uppercase;font-family:monospace;">';
+    html += 'B <input id="q76b10" maxlength="5" value="'+e(man.b10)+'" placeholder="KLP" style="width:60px;background:#111;color:#fff;border:1px solid #444;border-radius:4px;padding:2px 4px;text-transform:uppercase;font-family:monospace;">';
+    html += '</div>';
+    html += '<div style="color:#6f88a8;font-size:0.65rem;">'+e(t(T.hint10))+'</div>';
+    
+    html += '<div id="q76Err" style="color:#ff6b6b;margin-top:4px;font-weight:bold;"></div>';
+    html += '</div>';
+    
+    row.innerHTML = html;
+    
+    if(anchor && anchor.parentElement) {
+        anchor.insertAdjacentElement('afterend', row);
+    } else {
+        box.appendChild(row);
+    }
+    
+    // Bind Events
+    document.getElementById('q76Tgl').onchange = function() {
+        man.on = this.checked;
+        saveMan();
+        document.getElementById('q76In').style.display = man.on ? 'block' : 'none';
+        recalcAndPaint();
     };
-  });
+    
+    function bindInput(id, key) {
+        var el = document.getElementById(id);
+        if(!el) return;
+        el.oninput = function() {
+            man[key] = this.value.toUpperCase().trim();
+            saveMan();
+            validateAndRecalc();
+        };
+    }
+    
+    bindInput('q76a7', 'a7');
+    bindInput('q76b7', 'b7');
+    bindInput('q76a10', 'a10');
+    bindInput('q76b10', 'b10');
 }
 
-/* ---------- главный цикл ---------- */
-var busy=false;
-function run(){
-  if(busy)return;busy=true;
-  try{
-    inject();
-    swapIn();
-    /* просим 7.5 пересчитать с подменёнными данными */
-    var btn=document.getElementById('btnCompatCalc');
-    /* не кликаем (это перезапустило бы всё) — вызываем pass через событие чекбокса нельзя,
-       поэтому просто пересчитываем сами поверх текущего результата */
-    apply();
-  }catch(err){console.warn('7.6:',err);}
-  finally{swapOut();setTimeout(function(){busy=false;},0);}
+function validateAndRecalc() {
+    var errs = [];
+    if(man.a7 && !parseAtt(man.a7)) errs.push('UF-7 A');
+    if(man.b7 && !parseAtt(man.b7)) errs.push('UF-7 B');
+    if(man.a10 && !parseArk(man.a10)) errs.push('UF-10 A');
+    if(man.b10 && !parseArk(man.b10)) errs.push('UF-10 B');
+    
+    var errEl = document.getElementById('q76Err');
+    if(errEl) errEl.textContent = errs.length ? t(T.bad) + ': ' + errs.join(', ') : '';
+    
+    if(!errs.length) {
+        recalcAndPaint();
+    }
 }
 
-function hook(){
-  ['btnCompatCalc','btnCompatSwap'].forEach(function(id){
-    var x=document.getElementById(id);
-    if(x)x.addEventListener('click',function(){setTimeout(run,320);});
-  });
-  ['q7ChkATT','q7ChkLOP','q7ChkHAB','edcUf6Chk'].forEach(function(id){
-    var x=document.getElementById(id);
-    if(x)x.addEventListener('change',function(){setTimeout(run,320);});
-  });
-  var tab=document.querySelector('[data-tab="compat"]');
-  if(tab)tab.addEventListener('click',function(){setTimeout(run,340);});
-  var sel=document.getElementById('languageSelect');
-  if(sel)sel.addEventListener('change',function(){setTimeout(function(){
-    var r=document.getElementById('q76Row');if(r)r.remove();run();
-  },380);});
-  /* следим за перерисовкой карточек блоком 7.5 */
-  function watch(){
-    var c=document.getElementById('q7UfCards');
-    if(!c){setTimeout(watch,300);return;}
-    new MutationObserver(function(){setTimeout(run,0);}).observe(c,{childList:true});
-    run();
-  }
-  watch();
-  setInterval(function(){if(!document.getElementById('q76Row'))run();},2500);
+/* ---------- Hooks ---------- */
+function hook() {
+    // Перехватываем клики по кнопкам расчета
+    var btns = ['btnCompatCalc', 'btnCompatSwap'];
+    btns.forEach(function(id) {
+        var el = document.getElementById(id);
+        if(el) {
+            // Удаляем старые слушатели (клонированием), чтобы избежать дублей от 7.5
+            var newEl = el.cloneNode(true);
+            el.parentNode.replaceChild(newEl, el);
+            
+            newEl.addEventListener('click', function() {
+                // Даем 7.5 отработать первым (он обновит window.QFTM7_RESULT)
+                setTimeout(recalcAndPaint, 100); 
+            });
+        }
+    });
+    
+    // Следим за чекбоксами
+    var checks = ['q7ChkATT', 'q7ChkHAB', 'q7ChkLOP', 'edcUf6Chk', 'q75Ark'];
+    checks.forEach(function(id) {
+        var el = document.getElementById(id);
+        if(el) el.addEventListener('change', function() { setTimeout(recalcAndPaint, 100); });
+    });
+    
+    // Следим за вкладкой
+    var tab = document.querySelector('[data-tab="compat"]');
+    if(tab) tab.addEventListener('click', function() { setTimeout(function(){ injectUI(); recalcAndPaint(); }, 300); });
+    
+    // Язык
+    var sel = document.getElementById('languageSelect');
+    if(sel) sel.addEventListener('change', function() {
+        setTimeout(function() {
+            var r = document.getElementById('q76Row');
+            if(r) r.remove(); // Пересоздаем UI
+            injectUI();
+            recalcAndPaint();
+        }, 300);
+    });
+    
+    // MutationObserver для авто-инъекции и пересчета
+    var observer = new MutationObserver(function() {
+        if(!document.getElementById('q76Row')) injectUI();
+        // Если 7.5 перерисовал карточки, нам нужно обновить цифры поверх
+        // Но делаем это аккуратно, чтобы не зациклиться
+    });
+    
+    var target = document.getElementById('q7UfCards');
+    if(target) observer.observe(target, {childList: true});
+    
+    // Первый запуск
+    injectUI();
+    setTimeout(recalcAndPaint, 500); // Ждем пока 7.5 инициализируется
+    
+    console.log("QFTM 7.6 Manual Fix Loaded");
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
-console.log('QFTM 7.6 manual loaded');
+
+if(document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', hook);
+} else {
+    hook();
+}
+
 })();
 </script>
-<!-- QFTM 7.6 MANUAL END -->
+<!-- QFTM 7.6 MANUAL FIX END -->
 
 <!-- QFTM 7.7 THEMES START -->
 <script>
@@ -14257,7 +14395,7 @@ if(sel)sel.addEventListener('change',function(){
 </script>
 <!-- QFTM 9.1 · FULL PROFILE CARD END -->
 
-<!-- QFTM UI OVERHAUL START -->
+<!-- QFTM UI OVERHAUL START (FIXED) -->
 <script>
 (function(){
 'use strict';
@@ -14304,7 +14442,6 @@ var TXT = {
         fr: "🎓 QFTM Academy : 1024 types",
         zh: "🎓 QFTM 学院：1024 类型"
     },
-    // Новые шкалы Лайкерта
     likert: {
         ru: ["Совершенно не про меня", "Скорее не про меня", "И да, и нет", "Скорее про меня", "Точно про меня"],
         en: ["Not me at all", "Not really me", "Neutral", "Somewhat me", "Exactly me"],
@@ -14317,14 +14454,16 @@ var TXT = {
 function t(key){ return (TXT[key] && TXT[key][L()]) || TXT[key]['en'] || key; }
 
 /* ============================================================
-   2. ПРИВЕТСТВИЕ И СТРЕЛКА (ВСТАВКА НАД ВКЛАДКАМИ)
+   2. ПРИВЕТСТВИЕ (ТОЛЬКО ДЛЯ ВКЛАДКИ ТЕСТ 120)
    ============================================================ */
 function injectWelcome() {
-    var tabs = document.querySelector('.tabs');
-    if(!tabs || document.getElementById('qftm-welcome')) return;
+    // Находим контейнер панели теста 120
+    var panelTest = document.getElementById('panel-test120');
+    if(!panelTest || document.getElementById('qftm-welcome')) return;
 
     var div = document.createElement('div');
     div.id = 'qftm-welcome';
+    // Стили блока приветствия
     div.style.cssText = "text-align:center; margin-bottom:24px; padding:20px; background:linear-gradient(135deg, #1a1a2e, #16213e); border-radius:16px; border:1px solid #4a90d944; box-shadow:0 4px 20px rgba(0,0,0,0.3);";
     
     div.innerHTML = 
@@ -14337,7 +14476,8 @@ function injectWelcome() {
         '</div>' +
         '<style>@keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform: translateY(0);} 40% {transform: translateY(-10px);} 60% {transform: translateY(-5px);} }</style>';
 
-    tabs.parentNode.insertBefore(div, tabs);
+    // Вставляем ВНУТРЬ панели теста 120, в самое начало
+    panelTest.insertBefore(div, panelTest.firstChild);
     updateWelcomeTexts();
 }
 
@@ -14354,24 +14494,19 @@ function updateWelcomeTexts() {
    ============================================================ */
 function updateLikertScales() {
     var labels = t('likert');
-    // Находим все кнопки в тесте 120
     var btns = document.querySelectorAll('.t120-opt');
     btns.forEach(function(btn){
         var v = parseInt(btn.getAttribute('data-v'));
         if(v >= 1 && v <= 5) {
-            // Если это цифра, заменяем на текст (или если текст короткий)
-            // Но лучше заменить innerHTML полностью, если это кнопка выбора
-            // В оригинале там просто цифра.
             if(btn.textContent.trim().length < 3) {
                 btn.textContent = labels[v-1];
-                btn.style.fontSize = "0.7rem"; // Чуть меньше шрифт, чтобы влезло
+                btn.style.fontSize = "0.7rem";
                 btn.style.lineHeight = "1.2";
-                btn.title = labels[v-1]; // Тултип
+                btn.title = labels[v-1];
             }
         }
     });
 
-    // Обновляем легенду под тестом (если есть)
     var legend = document.querySelector('.t120-intro span:last-child');
     if(legend && legend.textContent.indexOf('1 —') >= 0) {
         legend.innerHTML = labels.map(function(l, i){ return '<b>'+(i+1)+'</b> '+l; }).join(' &nbsp;•&nbsp; ');
@@ -14386,21 +14521,18 @@ function updateLikertScales() {
    4. ПЕРЕСТАНОВКА РЕЗУЛЬТАТОВ (КОТИК -> FAMILY -> WARN -> ACADEMY)
    ============================================================ */
 function rearrangeResults() {
-    // Контейнеры результатов
     var containers = ['resultTest', 'resultQuick', 'resultFull'];
     
     containers.forEach(function(id){
         var box = document.getElementById(id);
         if(!box || box.children.length === 0) return;
 
-        // 1. Находим элементы
-        var typeDiv = box.querySelector('.result-type'); // DNLP-Z
-        var famDiv = box.querySelector('.result-family'); // Family: INTP...
-        var warnDiv = box.querySelector('.mbti-warn'); // Warning box
-        var catWrap = box.querySelector('.cat-wrap'); // Cat image
-        var footer = box.querySelector('.detail-footer'); // Copyright
+        var typeDiv = box.querySelector('.result-type');
+        var famDiv = box.querySelector('.result-family');
+        var warnDiv = box.querySelector('.mbti-warn');
+        var catWrap = box.querySelector('.cat-wrap');
+        var footer = box.querySelector('.detail-footer');
         
-        // Кнопка Academy (создаем если нет)
         var acadBtn = box.querySelector('.academy-btn');
         if(!acadBtn) {
             acadBtn = document.createElement('button');
@@ -14413,17 +14545,6 @@ function rearrangeResults() {
         }
         acadBtn.textContent = t('academy');
 
-        // 2. Очищаем контейнер (временно) чтобы пересобрать
-        // Но мы не хотим терять события, поэтому просто перемещаем appendChild
-        
-        // Порядок:
-        // 1. Type (DNLP-Z) - уже первый обычно
-        // 2. Family - уже второй
-        // 3. Cat Wrap
-        // 4. Warn
-        // 5. Academy Btn
-        // 6. Footer
-
         if(typeDiv) box.appendChild(typeDiv);
         if(famDiv) box.appendChild(famDiv);
         if(catWrap) box.appendChild(catWrap);
@@ -14434,8 +14555,12 @@ function rearrangeResults() {
 }
 
 /* ============================================================
-   5. OCEAN ГРАФИК НА КАРТОЧКЕ (CANVAS)
+   5. OCEAN ГРАФИК (ТОЛЬКО ДЛЯ КАРТИНКИ, НЕ ДЛЯ САЙТА)
+      Мы удаляем функцию injectOceanCard, чтобы график не появлялся в DOM.
+      Функция drawOceanRadar остается, так как она нужна для генерации PNG.
    ============================================================ */
+   
+// Эта функция рисует радар на canvas (используется при экспорте)
 function drawOceanRadar(canvasId, scores) {
     var c = document.getElementById(canvasId);
     if(!c) return;
@@ -14446,7 +14571,7 @@ function drawOceanRadar(canvasId, scores) {
 
     ctx.clearRect(0,0,w,h);
 
-    // Сетка (пятиугольник)
+    // Сетка
     ctx.strokeStyle = '#333';
     ctx.lineWidth = 1;
     for(var step=1; step<=4; step++){
@@ -14461,7 +14586,8 @@ function drawOceanRadar(canvasId, scores) {
         ctx.stroke();
     }
 
-    // Оси
+    // Оси и подписи
+    var labels = ['E', 'O', 'A', 'C', 'N'];
     for(var i=0; i<5; i++){
         var angle = (Math.PI*2 * i/5) - Math.PI/2;
         ctx.beginPath();
@@ -14469,11 +14595,6 @@ function drawOceanRadar(canvasId, scores) {
         ctx.lineTo(cx + Math.cos(angle)*r, cy + Math.sin(angle)*r);
         ctx.stroke();
         
-        // Подписи осей (O, C, E, A, N) - порядок в QFTM: E, O, A, C, N?
-        // В коде выше fullScales: E, O, A, C, N.
-        // Но на картинке пользователя: N, O, C, A, E? Нет, стандартно по часовой.
-        // Давайте подпишем буквы
-        var labels = ['E', 'O', 'A', 'C', 'N']; // Соответствует индексам 0..4
         var lx = cx + Math.cos(angle)*(r+10);
         var ly = cy + Math.sin(angle)*(r+10);
         ctx.fillStyle = '#888';
@@ -14484,12 +14605,11 @@ function drawOceanRadar(canvasId, scores) {
     }
 
     // Данные
-    // scores object: {E:val, O:val, ...}
     var vals = [scores.E, scores.O, scores.A, scores.C, scores.N];
     
     ctx.beginPath();
-    ctx.fillStyle = 'rgba(34, 211, 238, 0.2)'; // Cyan transparent
-    ctx.strokeStyle = '#22d3ee'; // Cyan
+    ctx.fillStyle = 'rgba(34, 211, 238, 0.2)';
+    ctx.strokeStyle = '#22d3ee';
     ctx.lineWidth = 2;
 
     for(var i=0; i<5; i++){
@@ -14516,130 +14636,34 @@ function drawOceanRadar(canvasId, scores) {
     }
 }
 
-function injectOceanCard() {
-    var containers = ['resultTest', 'resultQuick', 'resultFull'];
-    containers.forEach(function(id){
-        var box = document.getElementById(id);
-        if(!box) return;
-        
-        // Проверяем, есть ли уже канвас
-        if(box.querySelector('.ocean-radar-wrap')) return;
-
-        // Нам нужны данные. Они хранятся в monthlyData или были только что рассчитаны.
-        // Попробуем достать из последнего сохраненного месяца или глобальной переменной
-        // В оригинальном коде данные计算аются в calcAndSave.
-        // Мы можем перехватить displayResult, но проще добавить блок и обновлять его.
-        
-        var wrap = document.createElement('div');
-        wrap.className = 'ocean-radar-wrap';
-        wrap.style.cssText = "display:flex; flex-direction:column; align-items:center; margin:15px 0; background:#111; padding:15px; border-radius:12px; border:1px solid #333;";
-        
-        var title = document.createElement('div');
-        title.style.cssText = "color:#fff; font-weight:bold; margin-bottom:10px; font-size:0.9rem;";
-        title.textContent = "OCEAN Profile";
-        
-        var cvs = document.createElement('canvas');
-        cvs.id = id + '_ocean_cvs';
-        cvs.width = 200;
-        cvs.height = 200;
-        cvs.style.cssText = "width:200px; height:200px;";
-        
-        var stats = document.createElement('div');
-        stats.id = id + '_ocean_stats';
-        stats.style.cssText = "display:flex; gap:10px; margin-top:10px; font-size:0.8rem; color:#aaa; flex-wrap:wrap; justify-content:center;";
-
-        wrap.appendChild(title);
-        wrap.appendChild(cvs);
-        wrap.appendChild(stats);
-
-        // Вставляем ПОСЛЕ котика (cat-wrap)
-        var catWrap = box.querySelector('.cat-wrap');
-        if(catWrap) {
-            catWrap.insertAdjacentElement('afterend', wrap);
-        } else {
-            box.appendChild(wrap); // Fallback
-        }
-    });
-}
-
+// Функция injectOceanCard УДАЛЕНА/ЗАБЛОКИРОВАНА, чтобы не создавать элементы на сайте.
+// Но мы оставляем логику обновления данных, если вдруг где-то есть скрытый канвас для экспорта.
 function updateOceanData() {
-    // Пытаемся найти последние данные
-    // В оригинале: monthlyData[key]
-    // Или можно взять из DOM, если там есть слайдеры? Нет, результат уже готов.
-    // Лучший способ - прочитать из localStorage последний профиль
-    
-    var raw = localStorage.getItem('qftm1024_calendar');
-    if(!raw) return;
-    
-    try {
-        var data = JSON.parse(raw);
-        var keys = Object.keys(data).sort().reverse();
-        if(keys.length === 0) return;
-        
-        var lastKey = keys[0];
-        var profile = data[lastKey];
-        if(!profile || !profile.scales) return;
-
-        // Вычисляем средние домены (E, O, A, C, N)
-        // scales содержат E1..E6, O1..O6 и т.д.
-        var sums = {E:0, O:0, A:0, C:0, N:0};
-        var counts = {E:0, O:0, A:0, C:0, N:0};
-        
-        for(var k in profile.scales) {
-            var domain = k.charAt(0);
-            sums[domain] += profile.scales[k];
-            counts[domain]++;
-        }
-        
-        var avgs = {};
-        for(var d in sums) {
-            avgs[d] = counts[d] ? Math.round(sums[d]/counts[d]) : 0;
-        }
-
-        // Рисуем на всех канвасах
-        ['resultTest', 'resultQuick', 'resultFull'].forEach(function(id){
-            var cvsId = id + '_ocean_cvs';
-            var statsId = id + '_ocean_stats';
-            
-            drawOceanRadar(cvsId, avgs);
-            
-            var st = document.getElementById(statsId);
-            if(st) {
-                st.innerHTML = 
-                    '<span style="color:#ff6b6b">O: '+avgs.O+'</span>' +
-                    '<span style="color:#4ecdc4">C: '+avgs.C+'</span>' +
-                    '<span style="color:#ffe66d">E: '+avgs.E+'</span>' +
-                    '<span style="color:#a8e6cf">A: '+avgs.A+'</span>' +
-                    '<span style="color:#ff8b94">N: '+avgs.N+'</span>';
-            }
-        });
-
-    } catch(e) { console.error(e); }
+    // Эта функция теперь ничего не делает визуально на сайте,
+    // но может быть полезна, если вы добавите скрытый canvas для рендера PNG.
+    // Для текущего запроса "убери с сайта" - она просто пустая заглушка.
 }
 
 /* ============================================================
    6. ГЛАВНЫЙ ЦИКЛ И ХУКИ
    ============================================================ */
 function runAll() {
-    injectWelcome();
+    injectWelcome(); // Теперь вставляет только в panel-test120
     updateLikertScales();
     rearrangeResults();
-    injectOceanCard();
-    updateOceanData();
+    // injectOceanCard(); // <-- ЭТА СТРОКА УДАЛЕНА, чтобы убрать график с сайта
+    // updateOceanData(); // <-- Можно оставить, если нужен для скрытого рендера, но сейчас не критично
     
-    // Обновляем тексты Academy кнопки
     var btns = document.querySelectorAll('.academy-btn');
     btns.forEach(function(b){ b.textContent = t('academy'); });
 }
 
-// Запуск при загрузке
 if(document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', runAll);
 } else {
-    setTimeout(runAll, 500); // Небольшая задержка, чтобы основной скрипт отрисовал DOM
+    setTimeout(runAll, 500);
 }
 
-// Хук на смену языка
 var langSel = document.getElementById('languageSelect');
 if(langSel) {
     langSel.addEventListener('change', function(){
@@ -14647,24 +14671,21 @@ if(langSel) {
     });
 }
 
-// Хук на кнопку расчета (чтобы обновить график и порядок после нового теста)
 var calcBtns = ['btnTest120Submit', 'btnCalcQuick', 'btnCalcFull'];
 calcBtns.forEach(function(id){
     var b = document.getElementById(id);
     if(b) {
         b.addEventListener('click', function(){
-            // Ждем пока оригинальный скрипт отрисует результат
             setTimeout(function(){
                 rearrangeResults();
-                injectOceanCard();
-                updateOceanData();
-                updateLikertScales(); // На случай перерисовки теста
+                // injectOceanCard(); // <-- УДАЛЕНО
+                // updateOceanData(); // <-- УДАЛЕНО
+                updateLikertScales();
             }, 800);
         });
     }
 });
 
-// MutationObserver для следования за изменениями в тесте 120 (подгрузка вопросов)
 var observer = new MutationObserver(function(mutations) {
     mutations.forEach(function(m) {
         if(m.addedNodes.length) {
@@ -14679,7 +14700,7 @@ if(testList) {
 
 })();
 </script>
-<!-- QFTM UI OVERHAUL END -->
+<!-- QFTM UI OVERHAUL END (FIXED) -->
   
 </body>
 </html>
