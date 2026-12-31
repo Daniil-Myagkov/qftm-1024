@@ -14256,6 +14256,430 @@ if(sel)sel.addEventListener('change',function(){
 })();
 </script>
 <!-- QFTM 9.1 · FULL PROFILE CARD END -->
+
+<!-- QFTM UI OVERHAUL START -->
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   1. ПЕРЕВОДЫ (5 ЯЗЫКОВ)
+   ============================================================ */
+var P = 'qftm1024_';
+function L(){ var l=localStorage.getItem(P+'lang'); return (l&&['ru','en','es','fr','zh'].indexOf(l)>=0)?l:'en'; }
+
+var TXT = {
+    welcomeTitle: {
+        ru: "Добро пожаловать в QFTM-1024",
+        en: "Welcome to QFTM-1024",
+        es: "Bienvenido a QFTM-1024",
+        fr: "Bienvenue sur QFTM-1024",
+        zh: "欢迎来到 QFTM-1024"
+    },
+    welcomeDesc: {
+        ru: "Научная альтернатива MBTI на базе Big Five. 1024 уникальных профилей, процедурные котики и глубокий анализ совместимости.",
+        en: "Scientific MBTI alternative based on Big Five. 1024 unique profiles, procedural cats, and deep compatibility analysis.",
+        es: "Alternativa científica a MBTI basada en Big Five. 1024 perfiles únicos, gatos procedurales y análisis de compatibilidad.",
+        fr: "Alternative scientifique au MBTI basée sur le Big Five. 1024 profils uniques, chats procéduraux et analyse de compatibilité.",
+        zh: "基于大五人格的 MBTI 科学替代方案。1024 种独特档案、程序化猫咪和深度兼容性分析。"
+    },
+    recommend: {
+        ru: "Рекомендуем пройти проверенный научный опросник IPIP-NEO-120 ниже. Он точен и адаптирован специально для этой системы.",
+        en: "We recommend taking the validated IPIP-NEO-120 scientific questionnaire below. It is accurate and adapted specifically for this system.",
+        es: "Recomendamos realizar el cuestionario científico validado IPIP-NEO-120 a continuación. Es preciso y adaptado para este sistema.",
+        fr: "Nous recommandons de passer le questionnaire scientifique validé IPIP-NEO-120 ci-dessous. Il est précis et adapté à ce système.",
+        zh: "建议完成下方经过验证的 IPIP-NEO-120 科学问卷。它准确且专为本系统调整。"
+    },
+    scrollDown: {
+        ru: "Начать тест",
+        en: "Start Test",
+        es: "Iniciar Test",
+        fr: "Commencer le Test",
+        zh: "开始测试"
+    },
+    academy: {
+        ru: "🎓 QFTM Academy: 1024 типа",
+        en: "🎓 QFTM Academy: 1024 types",
+        es: "🎓 QFTM Academy: 1024 tipos",
+        fr: "🎓 QFTM Academy : 1024 types",
+        zh: "🎓 QFTM 学院：1024 类型"
+    },
+    // Новые шкалы Лайкерта
+    likert: {
+        ru: ["Совершенно не про меня", "Скорее не про меня", "И да, и нет", "Скорее про меня", "Точно про меня"],
+        en: ["Not me at all", "Not really me", "Neutral", "Somewhat me", "Exactly me"],
+        es: ["No soy yo", "Poco yo", "Neutral", "Algo yo", "Totalmente yo"],
+        fr: ["Pas moi du tout", "Plutôt pas moi", "Neutre", "Plutôt moi", "Tout à fait moi"],
+        zh: ["完全不是我", "不太像我", "中立", "有点像我", "完全是我"]
+    }
+};
+
+function t(key){ return (TXT[key] && TXT[key][L()]) || TXT[key]['en'] || key; }
+
+/* ============================================================
+   2. ПРИВЕТСТВИЕ И СТРЕЛКА (ВСТАВКА НАД ВКЛАДКАМИ)
+   ============================================================ */
+function injectWelcome() {
+    var tabs = document.querySelector('.tabs');
+    if(!tabs || document.getElementById('qftm-welcome')) return;
+
+    var div = document.createElement('div');
+    div.id = 'qftm-welcome';
+    div.style.cssText = "text-align:center; margin-bottom:24px; padding:20px; background:linear-gradient(135deg, #1a1a2e, #16213e); border-radius:16px; border:1px solid #4a90d944; box-shadow:0 4px 20px rgba(0,0,0,0.3);";
+    
+    div.innerHTML = 
+        '<h2 style="color:#fff; margin:0 0 10px; font-size:1.5rem;" id="wel-title"></h2>' +
+        '<p style="color:#bbb; margin:0 0 15px; font-size:0.95rem; line-height:1.5;" id="wel-desc"></p>' +
+        '<p style="color:#8fd0f5; margin:0 0 20px; font-size:0.9rem; font-weight:600;" id="wel-rec"></p>' +
+        '<div style="display:flex; flex-direction:column; align-items:center; gap:8px;">' +
+            '<span style="color:#ffd93d; font-size:0.8rem; text-transform:uppercase; letter-spacing:1px;" id="wel-scroll-txt"></span>' +
+            '<div style="animation: bounce 2s infinite; color:#fff; font-size:1.5rem;">↓</div>' +
+        '</div>' +
+        '<style>@keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform: translateY(0);} 40% {transform: translateY(-10px);} 60% {transform: translateY(-5px);} }</style>';
+
+    tabs.parentNode.insertBefore(div, tabs);
+    updateWelcomeTexts();
+}
+
+function updateWelcomeTexts() {
+    var el = function(id){ return document.getElementById(id); };
+    if(el('wel-title')) el('wel-title').textContent = t('welcomeTitle');
+    if(el('wel-desc')) el('wel-desc').textContent = t('welcomeDesc');
+    if(el('wel-rec')) el('wel-rec').textContent = t('recommend');
+    if(el('wel-scroll-txt')) el('wel-scroll-txt').textContent = t('scrollDown');
+}
+
+/* ============================================================
+   3. ОБНОВЛЕНИЕ ШКАЛ ЛАЙКЕРТА (ТЕКСТ ВМЕСТО ЦИФР)
+   ============================================================ */
+function updateLikertScales() {
+    var labels = t('likert');
+    // Находим все кнопки в тесте 120
+    var btns = document.querySelectorAll('.t120-opt');
+    btns.forEach(function(btn){
+        var v = parseInt(btn.getAttribute('data-v'));
+        if(v >= 1 && v <= 5) {
+            // Если это цифра, заменяем на текст (или если текст короткий)
+            // Но лучше заменить innerHTML полностью, если это кнопка выбора
+            // В оригинале там просто цифра.
+            if(btn.textContent.trim().length < 3) {
+                btn.textContent = labels[v-1];
+                btn.style.fontSize = "0.7rem"; // Чуть меньше шрифт, чтобы влезло
+                btn.style.lineHeight = "1.2";
+                btn.title = labels[v-1]; // Тултип
+            }
+        }
+    });
+
+    // Обновляем легенду под тестом (если есть)
+    var legend = document.querySelector('.t120-intro span:last-child');
+    if(legend && legend.textContent.indexOf('1 —') >= 0) {
+        legend.innerHTML = labels.map(function(l, i){ return '<b>'+(i+1)+'</b> '+l; }).join(' &nbsp;•&nbsp; ');
+        legend.style.display = "block";
+        legend.style.marginTop = "10px";
+        legend.style.fontSize = "0.8rem";
+        legend.style.color = "#aaa";
+    }
+}
+
+/* ============================================================
+   4. ПЕРЕСТАНОВКА РЕЗУЛЬТАТОВ (КОТИК -> FAMILY -> WARN -> ACADEMY)
+   ============================================================ */
+function rearrangeResults() {
+    // Контейнеры результатов
+    var containers = ['resultTest', 'resultQuick', 'resultFull'];
+    
+    containers.forEach(function(id){
+        var box = document.getElementById(id);
+        if(!box || box.children.length === 0) return;
+
+        // 1. Находим элементы
+        var typeDiv = box.querySelector('.result-type'); // DNLP-Z
+        var famDiv = box.querySelector('.result-family'); // Family: INTP...
+        var warnDiv = box.querySelector('.mbti-warn'); // Warning box
+        var catWrap = box.querySelector('.cat-wrap'); // Cat image
+        var footer = box.querySelector('.detail-footer'); // Copyright
+        
+        // Кнопка Academy (создаем если нет)
+        var acadBtn = box.querySelector('.academy-btn');
+        if(!acadBtn) {
+            acadBtn = document.createElement('button');
+            acadBtn.className = 'btn academy-btn';
+            acadBtn.style.cssText = "margin-top:15px; width:100%; background:transparent; border:1px solid #ffd93d; color:#ffd93d;";
+            acadBtn.onclick = function(){ 
+                var b = document.getElementById('btnAllTypes'); 
+                if(b) b.click(); 
+            };
+        }
+        acadBtn.textContent = t('academy');
+
+        // 2. Очищаем контейнер (временно) чтобы пересобрать
+        // Но мы не хотим терять события, поэтому просто перемещаем appendChild
+        
+        // Порядок:
+        // 1. Type (DNLP-Z) - уже первый обычно
+        // 2. Family - уже второй
+        // 3. Cat Wrap
+        // 4. Warn
+        // 5. Academy Btn
+        // 6. Footer
+
+        if(typeDiv) box.appendChild(typeDiv);
+        if(famDiv) box.appendChild(famDiv);
+        if(catWrap) box.appendChild(catWrap);
+        if(warnDiv) box.appendChild(warnDiv);
+        box.appendChild(acadBtn);
+        if(footer) box.appendChild(footer);
+    });
+}
+
+/* ============================================================
+   5. OCEAN ГРАФИК НА КАРТОЧКЕ (CANVAS)
+   ============================================================ */
+function drawOceanRadar(canvasId, scores) {
+    var c = document.getElementById(canvasId);
+    if(!c) return;
+    var ctx = c.getContext('2d');
+    var w = c.width, h = c.height;
+    var cx = w/2, cy = h/2 + 5;
+    var r = Math.min(w, h)/2 - 15;
+
+    ctx.clearRect(0,0,w,h);
+
+    // Сетка (пятиугольник)
+    ctx.strokeStyle = '#333';
+    ctx.lineWidth = 1;
+    for(var step=1; step<=4; step++){
+        ctx.beginPath();
+        for(var i=0; i<5; i++){
+            var angle = (Math.PI*2 * i/5) - Math.PI/2;
+            var x = cx + Math.cos(angle) * (r * step/4);
+            var y = cy + Math.sin(angle) * (r * step/4);
+            if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+    }
+
+    // Оси
+    for(var i=0; i<5; i++){
+        var angle = (Math.PI*2 * i/5) - Math.PI/2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(angle)*r, cy + Math.sin(angle)*r);
+        ctx.stroke();
+        
+        // Подписи осей (O, C, E, A, N) - порядок в QFTM: E, O, A, C, N?
+        // В коде выше fullScales: E, O, A, C, N.
+        // Но на картинке пользователя: N, O, C, A, E? Нет, стандартно по часовой.
+        // Давайте подпишем буквы
+        var labels = ['E', 'O', 'A', 'C', 'N']; // Соответствует индексам 0..4
+        var lx = cx + Math.cos(angle)*(r+10);
+        var ly = cy + Math.sin(angle)*(r+10);
+        ctx.fillStyle = '#888';
+        ctx.font = '10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(labels[i], lx, ly);
+    }
+
+    // Данные
+    // scores object: {E:val, O:val, ...}
+    var vals = [scores.E, scores.O, scores.A, scores.C, scores.N];
+    
+    ctx.beginPath();
+    ctx.fillStyle = 'rgba(34, 211, 238, 0.2)'; // Cyan transparent
+    ctx.strokeStyle = '#22d3ee'; // Cyan
+    ctx.lineWidth = 2;
+
+    for(var i=0; i<5; i++){
+        var angle = (Math.PI*2 * i/5) - Math.PI/2;
+        var val = (vals[i] || 0) / 100;
+        var x = cx + Math.cos(angle) * (r * val);
+        var y = cy + Math.sin(angle) * (r * val);
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Точки
+    ctx.fillStyle = '#fff';
+    for(var i=0; i<5; i++){
+        var angle = (Math.PI*2 * i/5) - Math.PI/2;
+        var val = (vals[i] || 0) / 100;
+        var x = cx + Math.cos(angle) * (r * val);
+        var y = cy + Math.sin(angle) * (r * val);
+        ctx.beginPath();
+        ctx.arc(x, y, 2, 0, Math.PI*2);
+        ctx.fill();
+    }
+}
+
+function injectOceanCard() {
+    var containers = ['resultTest', 'resultQuick', 'resultFull'];
+    containers.forEach(function(id){
+        var box = document.getElementById(id);
+        if(!box) return;
+        
+        // Проверяем, есть ли уже канвас
+        if(box.querySelector('.ocean-radar-wrap')) return;
+
+        // Нам нужны данные. Они хранятся в monthlyData или были только что рассчитаны.
+        // Попробуем достать из последнего сохраненного месяца или глобальной переменной
+        // В оригинальном коде данные计算аются в calcAndSave.
+        // Мы можем перехватить displayResult, но проще добавить блок и обновлять его.
+        
+        var wrap = document.createElement('div');
+        wrap.className = 'ocean-radar-wrap';
+        wrap.style.cssText = "display:flex; flex-direction:column; align-items:center; margin:15px 0; background:#111; padding:15px; border-radius:12px; border:1px solid #333;";
+        
+        var title = document.createElement('div');
+        title.style.cssText = "color:#fff; font-weight:bold; margin-bottom:10px; font-size:0.9rem;";
+        title.textContent = "OCEAN Profile";
+        
+        var cvs = document.createElement('canvas');
+        cvs.id = id + '_ocean_cvs';
+        cvs.width = 200;
+        cvs.height = 200;
+        cvs.style.cssText = "width:200px; height:200px;";
+        
+        var stats = document.createElement('div');
+        stats.id = id + '_ocean_stats';
+        stats.style.cssText = "display:flex; gap:10px; margin-top:10px; font-size:0.8rem; color:#aaa; flex-wrap:wrap; justify-content:center;";
+
+        wrap.appendChild(title);
+        wrap.appendChild(cvs);
+        wrap.appendChild(stats);
+
+        // Вставляем ПОСЛЕ котика (cat-wrap)
+        var catWrap = box.querySelector('.cat-wrap');
+        if(catWrap) {
+            catWrap.insertAdjacentElement('afterend', wrap);
+        } else {
+            box.appendChild(wrap); // Fallback
+        }
+    });
+}
+
+function updateOceanData() {
+    // Пытаемся найти последние данные
+    // В оригинале: monthlyData[key]
+    // Или можно взять из DOM, если там есть слайдеры? Нет, результат уже готов.
+    // Лучший способ - прочитать из localStorage последний профиль
+    
+    var raw = localStorage.getItem('qftm1024_calendar');
+    if(!raw) return;
+    
+    try {
+        var data = JSON.parse(raw);
+        var keys = Object.keys(data).sort().reverse();
+        if(keys.length === 0) return;
+        
+        var lastKey = keys[0];
+        var profile = data[lastKey];
+        if(!profile || !profile.scales) return;
+
+        // Вычисляем средние домены (E, O, A, C, N)
+        // scales содержат E1..E6, O1..O6 и т.д.
+        var sums = {E:0, O:0, A:0, C:0, N:0};
+        var counts = {E:0, O:0, A:0, C:0, N:0};
+        
+        for(var k in profile.scales) {
+            var domain = k.charAt(0);
+            sums[domain] += profile.scales[k];
+            counts[domain]++;
+        }
+        
+        var avgs = {};
+        for(var d in sums) {
+            avgs[d] = counts[d] ? Math.round(sums[d]/counts[d]) : 0;
+        }
+
+        // Рисуем на всех канвасах
+        ['resultTest', 'resultQuick', 'resultFull'].forEach(function(id){
+            var cvsId = id + '_ocean_cvs';
+            var statsId = id + '_ocean_stats';
+            
+            drawOceanRadar(cvsId, avgs);
+            
+            var st = document.getElementById(statsId);
+            if(st) {
+                st.innerHTML = 
+                    '<span style="color:#ff6b6b">O: '+avgs.O+'</span>' +
+                    '<span style="color:#4ecdc4">C: '+avgs.C+'</span>' +
+                    '<span style="color:#ffe66d">E: '+avgs.E+'</span>' +
+                    '<span style="color:#a8e6cf">A: '+avgs.A+'</span>' +
+                    '<span style="color:#ff8b94">N: '+avgs.N+'</span>';
+            }
+        });
+
+    } catch(e) { console.error(e); }
+}
+
+/* ============================================================
+   6. ГЛАВНЫЙ ЦИКЛ И ХУКИ
+   ============================================================ */
+function runAll() {
+    injectWelcome();
+    updateLikertScales();
+    rearrangeResults();
+    injectOceanCard();
+    updateOceanData();
+    
+    // Обновляем тексты Academy кнопки
+    var btns = document.querySelectorAll('.academy-btn');
+    btns.forEach(function(b){ b.textContent = t('academy'); });
+}
+
+// Запуск при загрузке
+if(document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runAll);
+} else {
+    setTimeout(runAll, 500); // Небольшая задержка, чтобы основной скрипт отрисовал DOM
+}
+
+// Хук на смену языка
+var langSel = document.getElementById('languageSelect');
+if(langSel) {
+    langSel.addEventListener('change', function(){
+        setTimeout(runAll, 300);
+    });
+}
+
+// Хук на кнопку расчета (чтобы обновить график и порядок после нового теста)
+var calcBtns = ['btnTest120Submit', 'btnCalcQuick', 'btnCalcFull'];
+calcBtns.forEach(function(id){
+    var b = document.getElementById(id);
+    if(b) {
+        b.addEventListener('click', function(){
+            // Ждем пока оригинальный скрипт отрисует результат
+            setTimeout(function(){
+                rearrangeResults();
+                injectOceanCard();
+                updateOceanData();
+                updateLikertScales(); // На случай перерисовки теста
+            }, 800);
+        });
+    }
+});
+
+// MutationObserver для следования за изменениями в тесте 120 (подгрузка вопросов)
+var observer = new MutationObserver(function(mutations) {
+    mutations.forEach(function(m) {
+        if(m.addedNodes.length) {
+            updateLikertScales();
+        }
+    });
+});
+var testList = document.getElementById('test120List');
+if(testList) {
+    observer.observe(testList, { childList: true, subtree: true });
+}
+
+})();
+</script>
+<!-- QFTM UI OVERHAUL END -->
   
 </body>
 </html>
