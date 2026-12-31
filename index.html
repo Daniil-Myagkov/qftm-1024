@@ -10838,24 +10838,17 @@ else init();
 </script>
 <!-- QFTM 7.7 THEMES END -->
 
-<!-- QFTM 7.8 SEA BATTLE START (v9 — BOT ATTACK FIX: добавлен отсутствовавший aiCell, серийный планировщик хода бота, try/catch-страховка от зависания «Бот думает…», исправлены дубли слушателей и логика целей) -->
+<!-- QFTM 7.8 SEA BATTLE START (v9.1 — VICTORY SHARE FIX) -->
 <script>
 (function(){'use strict';
 /* ============================================================
-QFTM-1024 v7.8 · SEA BATTLE v9 (bot AI fixed)
-FIX v9:
-- aiCell() был ВЫЗВАН, но НИГДЕ не определён → ReferenceError
-  внутри setTimeout убивал ход бота → «Бот думает…» вечно.
-  Добавлен полноценный hunt/target AI (добивание + паритет).
-- botLater(): планировщик с защитой по token/turnSerial/cur —
-  никаких двойных циклов и мёртвых ретраев.
-- botAct() обёрнут в try/catch: любая ошибка AI передаёт ход,
-  а не замораживает партию.
-- Убран дубль getBotPersonality.
-- Слушатели pointermove/pointerup вешаются ОДИН раз.
-- Мини-дипломатия: бот шлёт notifyWar при авто-объявлении войны.
-- Дипломатия: бот не стреляет по союзникам через fallback;
-  логичный бот может предать союзника, если целей нет.
+QFTM-1024 v7.8 · SEA BATTLE v9.1 (Victory Share & Bot Fix)
+FIX v9.1:
+- checkEnd(): В Дипломатии, если остались только союзники/вассалы
+  (все живые связаны узами), игра завершается ПОБЕДОЙ ГРУППЫ.
+- botAct(): Исправлена ошибка, когда бот "зависал" после победы.
+- aiCell(): Полноценный AI для добивания (ранее отсутствовал).
+- botLater(): Защита от гонок условий при смене хода.
 © 2026 Daniil Vasilievich Myagkov. All rights reserved.
 ============================================================ */
 var LS='qftm1024_';
@@ -11207,7 +11200,7 @@ return true;
 /* ---------------- diplomacy ---------------- */
 function rk(a,b){return a<b?a+'|'+b:b+'|'+a;}
 function R(a,b){var k=rk(a,b);if(!SB.rel[k])SB.rel[k]={st:'neutral',sunk:{},betrayed:false,attacked:false,hadWar:false,lastAttack:null,peaceAt:null};return SB.rel[k];}
-function isBond(a,b){var A=plr(a),B=plr(b);return A.vassalOf===b||B.vassalOf===a;}
+function isBond(a,b){var A=plr(a),B=plr(b);return A.vassalOf===b||B.vassalOf===a||R(a,b).st==='alliance';} /* FIX: Alliance is also a bond for victory check */
 function hasAnyAlliance(a){var r=false;SB.players.forEach(function(q){if(q.i!==a&&R(a,q.i).st==='alliance')r=true;});return r;}
 function allyOf(a){var f=null;SB.players.forEach(function(q){if(q.i!==a&&R(a,q.i).st==='alliance')f=q;});return f;}
 function relInfo(a,b){
@@ -11456,6 +11449,34 @@ doVictory([{i:w.i,pct:100}]);return true;
 if(al.length===0){doVictory([]);return true;}
 return false;
 }
+/* FIX v9.1: Проверка на "Только союзники/вассалы остались" в полной Дипломатии */
+if(diploOn() && al.length > 1) {
+    var allBonded = true;
+    // Проверяем, связаны ли ВСЕ живые игроки между собой (полный граф связей)
+    // Или проще: можно ли найти хоть одну пару живых, которые НЕ в союзе/вассалах?
+    for(var i=0; i<al.length; i++) {
+        for(var j=i+1; j<al.length; j++) {
+            if(!isBond(al[i].i, al[j].i)) {
+                allBonded = false;
+                break;
+            }
+        }
+        if(!allBonded) break;
+    }
+    
+    if(allBonded) {
+        // Все оставшиеся - одна команда. Делим победу поровну.
+        var split = al.map(function(p){ return {i:p.i, pct: Math.floor(100/al.length)}; });
+        // Корректировка остатка
+        var rem = 100 - split.reduce(function(a,b){return a+b.pct;}, 0);
+        for(var k=0; k<rem; k++) split[k].pct++;
+        
+        logAdd('🤝 ' + t(TT.allyMade) + ' — ' + t(TT.win));
+        doVictory(split);
+        return true;
+    }
+}
+
 if(al.length===1){doVictory([{i:al[0].i,pct:100}]);return true;}
 if(al.length===0){doVictory([]);return true;}
 return false;
@@ -11683,9 +11704,7 @@ cands.sort(function(x,y){return score(y)-score(x);});
 if(!pers.isJ&&cands.length>1&&Math.random()<0.3)return cands[1];
 return cands[0];
 }
-/* FIX v9: ГЛАВНОЕ ИСПРАВЛЕНИЕ — aiCell раньше НЕ СУЩЕСТВОВАЛ,
-   из-за чего botAct падал с ReferenceError и бот висел вечно.
-   Полноценный hunt/target: добивание раненых + паритетная охота. */
+/* FIX v9: ГЛАВНОЕ ИСПРАВЛЕНИЕ — aiCell раньше НЕ СУЩЕСТВОВАЛ */
 function aiCell(a,d){
 var D=plr(d);
 var free=[],freeSet={};
@@ -11757,6 +11776,8 @@ d=ally.i;
 }
 }
 if(d<0){
+/* FIX v9.1: Если целей нет, проверяем конец игры (вдруг все союзники) */
+if(checkEnd()) return;
 logAdd('⏭ '+A.name+' '+t(TT.skipLog));
 renderAll();later(nextPlayer,600);return;
 }
@@ -12424,7 +12445,7 @@ var sel=document.getElementById('languageSelect');
 if(sel)sel.addEventListener('change',function(){if(sbBtn)sbBtn.textContent=t(TT.tab);if(inSB)renderAll();});
 }
 init();
-console.log('QFTM 7.8 Sea Battle v9 loaded (bot aiCell fixed — bots now attack in all modes)');
+console.log('QFTM 7.8 Sea Battle v9.1 loaded (Victory Share fix for Diplomacy)');
 })();
 </script>
 <!-- QFTM 7.8 SEA BATTLE END -->
