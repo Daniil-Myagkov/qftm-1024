@@ -10515,12 +10515,12 @@ var THEMES = [
 if(hellUnlocked) THEMES.push({id: 'hell', name: {ru:'🔥 Hell (Секрет)', en:'🔥 Hell (Secret)'}});
 
 var savedTheme = g('theme');
-// Если темы нет в памяти, ставим LUX по умолчанию
-var currentTheme = savedTheme || 'lux'; 
+// Возвращаем логику: если темы нет, ставим default (или рождественскую в сезон)
+var currentTheme = savedTheme || (isXmasTime ? 'christmas' : 'default'); 
 
-if(currentTheme === 'hell' && !hellUnlocked) currentTheme = 'lux'; // Если ад закрыт, тоже люкс
+if(currentTheme === 'hell' && !hellUnlocked) currentTheme = 'default';
 
-// Применяем класс для CSS патча сразу
+// Применяем класс для CSS патча
 if(currentTheme !== 'default') document.body.classList.add('theme-active');
 else document.body.classList.remove('theme-active');
 
