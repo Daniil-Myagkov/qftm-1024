@@ -11614,76 +11614,7 @@ function getBotPersonality(botIndex) {
 }
             
 /* ---------------- bot AI ---------------- */
-function aiTarget(a) {
-    var cands = [];
-    SB.players.forEach(function(q) {
-        if (q.alive && q.i !== a && canAttack(a, q.i)) cands.push(q.i);
-    });
-    if (!cands.length) return -1;
 
-    // === РЕЖИМ БЕЗ ДИПЛОМАТИИ (КЛАССИКА) ===
-    // Характеры НЕ работают. Просто добиваем раненых или рандом.
-    if (!anyDiplo()) {
-        var A = plr(a);
-        // 1. Ищем подбитый корабль (классическая логика)
-        var wounded = null;
-        for(var k=0; k<cands.length; k++) {
-            var tid = cands[k];
-            var T = plr(tid);
-            // Проверяем, есть ли у цели подбитые, но не потопленные корабли, о которых мы знаем
-            // В классике мы видим только свои попадания. 
-            // Упрощенная логика для бота без памяти: просто рандом из доступных, 
-            // НО если мы уже попали в кого-то в этом ходу (цепочка), надо добивать.
-            // Так как aiTarget выбирает ЦЕЛЬ (игрока), а не клетку...
-            // В классике обычно одна цель, пока не убьешь.
-            
-            // Приоритет: тот, у кого меньше кораблей (чтобы быстрее вынести)
-            if (!wounded || shipsLeft(T) < shipsLeft(wounded)) wounded = T;
-        }
-        return wounded ? wounded.i : cands[Math.floor(Math.random() * cands.length)];
-    }
-
-    // === РЕЖИМ ДИПЛОМАТИИ (ХАРАКТЕРЫ MBTI) ===
-    var pers = getBotPersonality(a);
-    var A = plr(a);
-
-    function score(d) {
-        var target = plr(d);
-        var r = R(a, d);
-        var baseScore = 0;
-        var ships = shipsLeft(target);
-        
-        // S (Прагматик) бьет слабых, N (Стратег) бьет сильных/рандом
-        if (pers.isS) {
-            baseScore += (10 - ships) * 10; 
-        } else {
-            baseScore += ships * 5 + Math.random() * 20; 
-        }
-
-        // F (Эмпат) мстит за обиды
-        if (!pers.isT) {
-            if (r.attacked || r.hadWar) baseScore += 50; 
-            if (r.st === 'dislike' || r.st === 'enmity') baseScore += 30;
-        }
-
-        if (r.st === 'war') baseScore += 100; 
-        if (r.betrayed) baseScore += 50; 
-        
-        // J (Рационал) добивает начатое
-        if (pers.isJ && r.lastAttack === SB.round) baseScore += 20; 
-        
-        return baseScore + Math.random() * 5;
-    }
-
-    cands.sort(function(x, y) { return score(y) - score(x); });
-    
-    // P (Иррационал) может передумать и выбрать вторую цель
-    if (!pers.isJ && cands.length > 1 && Math.random() < 0.3) {
-        return cands[1]; 
-    }
-    
-    return cands[0];
-}
 function botDiplo(a){
 var A=plr(a);
 if(!A.alive||A.surrendered)return false; /* dead bots send nothing */
@@ -11701,13 +11632,104 @@ if(gc.length)sendGift(a,gc[Math.floor(Math.random()*gc.length)].i);
 }
 return false;
 }
+
+/* ---------------- bot AI (FIXED v9) ---------------- */
+function getBotPersonality(botIndex) {
+    var p = plr(botIndex);
+    if (!p || !p.type) return { isE:false, isS:true, isT:true, isJ:true };
+    var fam = familyOf(p.type);
+    return {
+        isE: fam[0] === 'E',
+        isS: fam[1] === 'S',
+        isT: fam[2] === 'T',
+        isJ: fam[3] === 'J',
+        fam: fam
+    };
+}
+
+function aiTarget(a) {
+    var cands = [];
+    // Сбор всех живых врагов, по которым можно стрелять
+    SB.players.forEach(function(q) {
+        if (q.alive && q.i !== a && canAttack(a, q.i)) cands.push(q.i);
+    });
+    
+    // Если в дипломатии нет целей (все союзники), пробуем найти хоть кого-то живого
+    // Это костыль, если canAttack слишком строгий, но в классике он должен работать
+    if (!cands.length && anyDiplo()) {
+         SB.players.forEach(function(q) {
+            if (q.alive && q.i !== a) cands.push(q.i);
+        });
+    }
+
+    if (!cands.length) return -1;
+
+    // === РЕЖИМ КЛАССИКИ (БЕЗ ДИПЛОМАТИИ) ===
+    // Характеры НЕ работают. Просто добиваем или рандом.
+    if (!anyDiplo()) {
+        var A = plr(a);
+        // Приоритет: тот, у кого меньше кораблей (чтобы быстрее вынести)
+        var weakest = null;
+        cands.forEach(function(idx) {
+            var T = plr(idx);
+            if (!weakest || shipsLeft(T) < shipsLeft(weakest)) weakest = T;
+        });
+        return weakest ? weakest.i : cands[Math.floor(Math.random() * cands.length)];
+    }
+
+    // === РЕЖИМ ДИПЛОМАТИИ (ХАРАКТЕРЫ MBTI) ===
+    var pers = getBotPersonality(a);
+    var A = plr(a);
+
+    function score(d) {
+        var target = plr(d);
+        var r = R(a, d);
+        var baseScore = 0;
+        var ships = shipsLeft(target);
+        
+        // 1. S (Прагматик) бьет слабых, N (Стратег) бьет сильных/рандом
+        if (pers.isS) {
+            baseScore += (10 - ships) * 10; 
+        } else {
+            baseScore += ships * 5 + Math.random() * 20; 
+        }
+
+        // 2. F (Эмпат) мстит за обиды
+        if (!pers.isT) {
+            if (r.attacked || r.hadWar) baseScore += 50; 
+            if (r.st === 'dislike' || r.st === 'enmity') baseScore += 30;
+        }
+
+        // 3. Статус отношений
+        if (r.st === 'war') baseScore += 100; // Война - приоритет
+        if (r.betrayed) baseScore += 50; // Предатели - в топ
+        
+        // 4. J (Рационал) добивает начатое
+        if (pers.isJ && r.lastAttack === SB.round) baseScore += 20; 
+        
+        return baseScore + Math.random() * 5; // Немного рандома
+    }
+
+    // Сортируем по скору
+    cands.sort(function(x, y) { return score(y) - score(x); });
+    
+    // P (Иррационал) может передумать и выбрать вторую цель
+    if (!pers.isJ && cands.length > 1 && Math.random() < 0.3) {
+        return cands[1]; 
+    }
+    
+    return cands[0];
+}
+
 function botAct() {
     if (SB.phase !== 'battle') return;
     var a = SB.cur, A = plr(a);
+    
+    // Если бот мертв или не бот - пропуск
     if (A.mode !== 'bot' || !A.alive) { nextPlayer(); return; }
-    if (SB.lock) return;
+    if (SB.lock) return; // Если глобальная блокировка - ждем
 
-    // Экономика (только в дипло)
+    // --- ЭКОНОМИКА (если включена) ---
     if (diploOn() && SB.opt.economy && Math.random() < 0.3) {
         var un = [];
         A.cells.forEach(function(c, i) { if (c && !c.explored) un.push(i); });
@@ -11722,25 +11744,44 @@ function botAct() {
         }
     }
 
-    // Дипломатия (только в дипло)
-    if (anyDiplo()) botDiplo(a);
+    // --- ДИПЛОМАТИЯ (если включена) ---
+    if (anyDiplo()) {
+        botDiplo(a);
+    }
+    // Если после дипломатии сработала блокировка (например, фора при объявлении войны)
     if (SB.lock) return;
 
-    // ВЫБОР ЦЕЛИ (работает всегда)
+    // --- ВЫБОР ЦЕЛИ ---
     var d = aiTarget(a);
     
+    // Если целей нет вообще (все союзники в дипло или все мертвы)
     if (d < 0) {
-        logAdd('⏭ ' + A.name + ' ' + t(TT.skipLog));
-        renderAll();
-        later(nextPlayer, 600);
-        return;
+        // В классике это баг, если есть живые враги. В дипло - норма.
+        // Попробуем найти хоть кого-то живого, если canAttack ошибся
+        if (!anyDiplo()) {
+             var fallback = SB.players.find(function(q){ return q.alive && q.i !== a; });
+             if (fallback) d = fallback.i;
+        }
+        
+        if (d < 0) {
+            logAdd('⏭ ' + A.name + ' ' + t(TT.skipLog));
+            renderAll();
+            later(nextPlayer, 600);
+            return;
+        }
     }
 
-    // Объявление войны (только в дипло)
+    // --- ОБЪЯВЛЕНИЕ ВОЙНЫ (только для Дипломатии) ---
+    // В классике мы стреляем без объявления
     if (diploOn() && R(a, d).st !== 'war') {
+        // Пытаемся объявить войну
         var sk = declareWar(a, d);
-        if (sk || SB.lock) return;
+        // Если declareWar вернул true (сработала фора/блок), то ход пропускается
+        if (sk) return; 
+        // Если SB.lock стал true внутри declareWar
+        if (SB.lock) return;
     } else if (miniOn()) {
+        // В мини-дипломатии война объявляется автоматически при атаке
         var r = R(a, d);
         if (r.st !== 'war') {
             r.st = 'war'; r.hadWar = true; r.attacked = true; r.lastAttack = SB.round;
@@ -11751,8 +11792,10 @@ function botAct() {
         }
     }
 
-    // ВЫБОР КЛЕТКИ И ВЫСТРЕЛ (работает всегда)
+    // --- ВЫБОР КЛЕТКИ И ВЫСТРЕЛ ---
     var i = aiCell(a, d);
+    
+    // Если некуда стрелять (поле заполнено)
     if (i < 0) {
         logAdd('⏭ ' + A.name + ' ' + t(TT.skipLog));
         renderAll();
@@ -11760,15 +11803,18 @@ function botAct() {
         return;
     }
 
+    // САМ ВЫСТРЕЛ
     var res = fire(a, d, i);
     SB.shotsLeft--;
     
+    // Логика бонусных выстрелов
     if (res !== 'miss') SB.shotsLeft += (SB.opt.double ? 2 : 1);
     if (res === 'miss' && A.strongCharges > 0) SB.shotsLeft = Math.max(SB.shotsLeft, 1);
 
     renderAll();
     if (checkEnd()) return;
 
+    // Если есть выстрелы - продолжаем, иначе следующий игрок
     if (SB.shotsLeft <= 0) later(nextPlayer, 650);
     else later(botAct, 650);
 }
