@@ -10836,131 +10836,103 @@ else if(currentTheme === 'love'){
     // НЕТ scheduleAnim() — тема статична!
 }
 
-/* ==================== LUX THEME (STATIC PREMIUM v2) ==================== */
+/* ==================== LUX THEME (HEAVY PREMIUM v3) ==================== */
 else if(currentTheme === 'lux'){
-    // 1. Настройки интерфейса (CSS)
-    document.documentElement.style.setProperty('--bg', '#050505');
-    document.documentElement.style.setProperty('--surface', 'rgba(10, 10, 10, 0.95)');
-    document.documentElement.style.setProperty('--border', 'rgba(255, 255, 255, 0.15)');
+    // 1. Настройки интерфейса
+    document.documentElement.style.setProperty('--bg', '#000000'); // Чистый черный
+    document.documentElement.style.setProperty('--surface', 'rgba(15, 15, 15, 0.95)');
+    document.documentElement.style.setProperty('--border', 'rgba(255, 255, 255, 0.2)');
     document.documentElement.style.setProperty('--text', '#ffffff');
-    document.documentElement.style.setProperty('--accent', '#d4af37'); // Золотой акцент для кнопок
+    document.documentElement.style.setProperty('--accent', '#ffd700'); // Яркое золото
 
-    // 2. Фон: Глубокий черный
-    ctx.fillStyle = '#050505';
+    // 2. Фон: Черный холст
+    ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, w, h);
 
-    // 3. Белые ромбики по бокам (паттерн)
+    // 3. БОЛЬШИЕ БЕЛЫЕ РОМБЫ (Сетка по краям)
     ctx.save();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)'; // Тусклые белые линии
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)'; // Более заметный белый
+    ctx.lineWidth = 2; // Толстая линия
     
-    var diamondSize = 60;
-    var cols = Math.ceil(w / diamondSize) + 2;
-    var rows = Math.ceil(h / diamondSize) + 2;
+    var size = 80; // Размер клетки ромба
+    var cols = Math.ceil(w / size) + 2;
+    var rows = Math.ceil(h / size) + 2;
     
-    // Рисуем сетку ромбов только по краям (слева и справа), центр оставляем чистым
     for(var r = -1; r < rows; r++) {
         for(var c = -1; c < cols; c++) {
-            // Пропускаем центральную часть, чтобы текст читался
-            var centerX = w / 2;
-            var currentX = c * diamondSize + (r % 2) * (diamondSize / 2);
+            var x = c * size + ((r % 2) * (size/2));
+            var y = r * size;
             
-            // Если мы в центре (примерно 60% ширины), не рисуем ромбы
-            if (Math.abs(currentX - centerX) < w * 0.35) continue;
+            // Рисуем ромбы только по бокам (оставляем центр свободным для контента)
+            // Если X меньше 30% ширины ИЛИ больше 70% ширины
+            if (x > w*0.25 && x < w*0.75) continue;
 
-            var x = currentX;
-            var y = r * diamondSize;
-            
             ctx.beginPath();
-            ctx.moveTo(x, y - diamondSize/2);
-            ctx.lineTo(x + diamondSize/2, y);
-            ctx.lineTo(x, y + diamondSize/2);
-            ctx.lineTo(x - diamondSize/2, y);
+            ctx.moveTo(x, y - size/2);
+            ctx.lineTo(x + size/2, y);
+            ctx.lineTo(x, y + size/2);
+            ctx.lineTo(x - size/2, y);
             ctx.closePath();
             ctx.stroke();
         }
     }
     ctx.restore();
 
-    // 4. Надписи LUX по бокам (вертикально и горизонтально)
+    // 4. ОГРОМНАЯ НАДПИСЬ LUX ПО БОКАМ (Золотая)
     ctx.save();
-    ctx.fillStyle = 'rgba(212, 175, 55, 0.06)'; // Очень тусклое золото
-    ctx.font = '900 140px "Georgia", serif';
+    ctx.font = '900 160px "Georgia", serif'; // Очень жирный шрифт
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-
-    // Левая сторона (вертикально)
-    ctx.translate(80, h/2);
-    ctx.rotate(-Math.PI / 2);
-    ctx.fillText('LUX', 0, 0);
-    ctx.rotate(Math.PI / 2);
-    ctx.translate(-80, -h/2);
-
-    // Правая сторона (вертикально)
-    ctx.translate(w - 80, h/2);
-    ctx.rotate(Math.PI / 2);
-    ctx.fillText('LUX', 0, 0);
-    ctx.rotate(-Math.PI / 2);
-    ctx.translate(-(w - 80), -h/2);
     
-    // Много мелких надписей LUX на фоне (как водяной знак)
-    ctx.font = '700 24px "Segoe UI", sans-serif';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.03)'; // Почти невидимый белый
-    for(var i=0; i<30; i++) {
-        // Псевдо-рандом позиции
-        var lx = (Math.sin(i * 45.2) * 0.5 + 0.5) * w;
-        var ly = (Math.cos(i * 12.9) * 0.5 + 0.5) * h;
-        
-        // Не рисуем в самом центре
-        if (Math.abs(lx - w/2) < 200 && Math.abs(ly - h/2) < 200) continue;
-        
-        ctx.fillText('LUX', lx, ly);
-    }
+    // Градиент золота для букв
+    var goldGrad = ctx.createLinearGradient(0, 0, 0, h);
+    goldGrad.addColorStop(0, '#bf953f');
+    goldGrad.addColorStop(0.5, '#fcf6ba'); // Блик
+    goldGrad.addColorStop(1, '#b38728');
+    ctx.fillStyle = goldGrad;
 
+    // Левый бок (Вертикально)
+    ctx.translate(100, h/2); // Отодвигаем от края, чтобы не обрезало
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('LUX', 0, 0);
+    
+    // Правый бок (Вертикально)
+    ctx.rotate(Math.PI / 2); // Возврат
+    ctx.translate(w - 200, -h/2); // Переход на правую сторону
+    ctx.rotate(Math.PI / 2);
+    ctx.fillText('LUX', 0, 0);
+    
     ctx.restore();
 
-    // 5. Центральная композиция (Премиум лого)
+    // 5. Центральная эмблема (Ромб + Текст)
     ctx.save();
     ctx.translate(w/2, h/2);
     
     // Большой золотой ромб в центре
-    ctx.strokeStyle = '#d4af37';
-    ctx.lineWidth = 2;
-    ctx.shadowBlur = 20;
-    ctx.shadowColor = 'rgba(212, 175, 55, 0.3)';
+    ctx.strokeStyle = '#ffd700';
+    ctx.lineWidth = 3;
+    ctx.shadowBlur = 15;
+    ctx.shadowColor = 'rgba(255, 215, 0, 0.5)';
     
     ctx.beginPath();
-    ctx.moveTo(0, -100);
-    ctx.lineTo(100, 0);
-    ctx.lineTo(0, 100);
-    ctx.lineTo(-100, 0);
+    ctx.moveTo(0, -120);
+    ctx.lineTo(120, 0);
+    ctx.lineTo(0, 120);
+    ctx.lineTo(-120, 0);
     ctx.closePath();
     ctx.stroke();
     
-    // Внутренний ромб
-    ctx.beginPath();
-    ctx.moveTo(0, -80);
-    ctx.lineTo(80, 0);
-    ctx.lineTo(0, 80);
-    ctx.lineTo(-80, 0);
-    ctx.closePath();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
-    ctx.stroke();
-
     // Текст внутри
     ctx.shadowBlur = 0;
-    ctx.fillStyle = '#d4af37';
-    ctx.font = '700 48px "Georgia", serif';
-    ctx.fillText('LUX', 0, 5);
+    ctx.fillStyle = '#ffd700';
+    ctx.font = 'bold 60px "Georgia", serif';
+    ctx.fillText('LUX', 0, 10);
     
     ctx.fillStyle = '#fff';
-    ctx.font = '300 14px "Segoe UI", sans-serif';
-    ctx.letterSpacing = '4px';
-    ctx.fillText('VERSION 10.0', 0, 40);
+    ctx.font = '300 16px sans-serif';
+    ctx.fillText('VERSION 10.0', 0, 50);
     
     ctx.restore();
-    
-    // НЕТ scheduleAnim() — тема полностью статична!
 }
       
     else if(currentTheme === 'hell'){
@@ -14695,11 +14667,11 @@ bindEvents();
 
 /* === GAME LOGIC === */
 function nextRound(){
-    // 1. Выбираем случайное семейство
+    // 1. Выбираем случайное семейство из фиксированной матрицы
     var targetFamily = MATRIX[Math.floor(Math.random()*MATRIX.length)];
     ctsTarget = targetFamily;
     
-    // 2. Генерируем ПОЛНЫЙ случайный код (все 1024 варианта) для разнообразия котиков
+    // 2. Генерируем ПОЛНЫЙ случайный код (для разнообразия цветов котика)
     var neuroLetters = ['B', 'R', 'Z', 'V'];
     var randomNeuro = neuroLetters[Math.floor(Math.random() * neuroLetters.length)];
     
@@ -14716,31 +14688,31 @@ function nextRound(){
     
     var fullCode = lettersE[eIdx] + lettersO[oIdx] + lettersA[aIdx] + lettersC[cIdx] + '-' + randomNeuro;
     
-    // 3. УБИРАЕМ ПОДСКАЗКУ. Только общая фраза "Найди этого кота!" без кода семейства.
+    // 3. Текст подсказки (убираем код семейства, оставляем только "Найди кота!")
     document.getElementById('ctsPrompt').textContent = t('find'); 
     
-    // 4. Рисуем котика с полным кодом (разные цвета/морды), но БЕЗ текста кода на самом SVG (cleanCat логика)
-    // Чтобы убрать текст кода с картинки, как в Академии, используем window.QFTM_CATSVG и удаляем текст
+    // 4. Рисуем котика
     var svg = getCatHTML(fullCode, 180, '');
-    // Удаляем текстовые элементы из SVG, чтобы не было подсказки кодом
-    svg = svg.replace(/<text[\s\S]*?<\/text>/g, '');
-    // Возвращаем бейдж семейства сверху, если он был удален, или оставляем чистым как в академии
-    // В Академии cleanCat удаляет все text. Сделаем так же.
+    // Удаляем текст кода с картинки, чтобы не спойлерить
+    svg = svg.replace(/<text[\s\S]*?<\/text>/g, ''); 
     document.getElementById('ctsTargetCat').innerHTML = svg;
     
     var grid = document.getElementById('ctsGrid');
     grid.innerHTML = '';
     
-    // Перемешиваем кнопки ответов
-    var shuffled = MATRIX.slice().sort(function(){return Math.random()-0.5;});
-    shuffled.forEach(function(fam){
+    // 5. СТАТИЧНЫЕ КНОПКИ (БЕЗ ПЕРЕМЕШИВАНИЯ!)
+    // Используем исходный массив MATRIX, который задан как INTJ...ENTP / INFJ...ENFP и т.д.
+    MATRIX.forEach(function(fam){
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.style.cssText = 'padding:12px 4px;border-radius:10px;border:2px solid #333;background:#141414;color:#fff;font:800 0.82rem ui-monospace,Menlo,Consolas,monospace;cursor:pointer;transition:all 0.15s;';
         btn.textContent = fam;
+        
+        // Обработчики кликов
         btn.addEventListener('click', function(){handleAnswer(fam, btn);});
         btn.addEventListener('mouseenter', function(){btn.style.borderColor='#8fd0f5';});
         btn.addEventListener('mouseleave', function(){if(!btn.classList.contains('ok')&&!btn.classList.contains('bad'))btn.style.borderColor='#333';});
+        
         grid.appendChild(btn);
     });
 }
